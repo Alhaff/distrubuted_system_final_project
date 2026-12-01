@@ -76,6 +76,98 @@ DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кож
 
 Адреси конкретних сервісів, які залежать від розкладки (`COORD_ADDR`, `SHARD_<N>_PRIMARY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`, `REDIS_QUEUE_ADDR`), додає `plan.py` у S7.
 
+## Змінні оточення сервісів
+
+`.env` DC (розділ вище) описує, що є де. Сервіс натомість читає узагальнені змінні (`PG_ADDR`, `REDIS_ADDR`, `KAFKA_ADDR`), а role-файл заповнює їх з `.env`, наприклад `PG_ADDR: ${BOOKING_DB_ADDR}`, `REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}`. Так код не знає ні про DC, ні про розкладку.
+Значення за замовчуванням нижче - це значення в коді. Експериментальні перемикачі задає скрипт `experiments/E<N>.sh` через override-файл або env, role-файли для цього не змінюються.
+
+### Спільні
+
+| Змінна | Хто читає | За замовчуванням | Що |
+|---|---|---|---|
+| `DC_NAME` | усі сервіси | `local` | мітка `dc` у метриках і подіях |
+| `PG_USER`, `PG_PASSWORD`, `PG_DB` | усі, хто ходить у PG | `uz` | облікові дані PostgreSQL / Citus |
+| `MONGO_RS_MEMBERS` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | - | `host:port,host:port,...` членів rs0 з `.env` |
+| `REDIS_ADDR` | Search API, Projector, Admission | - | локальний Redis DC, `HOST_ADDR:REDIS_PORT` |
+| `KAFKA_ADDR` | Outbox Relay, Projector | - | Redpanda з `.env` (генерує `plan.py`) |
+
+### Адреси PostgreSQL, які генерує `plan.py`
+
+| Змінна в `.env` | Що |
+|---|---|
+| `COORD_ADDR` | поточний primary coordinator |
+| `SHARD_<N>_PRIMARY_ADDR`, `SHARD_<N>_STANDBY_ADDR` | primary і standby кожного шарда |
+| `BOOKING_DB_ADDR` | куди ходить Booking API цього DC: `COORD_ADDR` або worker свого DC ("query from any node", ARCHITECTURE.md 10.4). Вибір у S6 |
+
+### Booking API (Р2)
+
+| Змінна | За замовчуванням | Що |
+|---|---|---|
+| `PG_ADDR` | `localhost:15432` | БД; role-файл ставить `${BOOKING_DB_ADDR}` |
+| `POOL_MIN`, `POOL_MAX` | `2`, `20` | пул psycopg |
+| `HOLD_TTL_S` | `600` | тривалість hold |
+| `PAYMENT_STUB` | `1` | `1` вбудована заглушка, `0` Payment Mock |
+| `PAYMENT_ADDR` | `localhost:18040` | Payment Mock, `HOST_ADDR:PAYMENT_PORT` |
+| `PAYMENT_TIMEOUT_S` | `2` | таймаут одного виклику Payment Mock |
+| `PAYMENT_ATTEMPTS` | `3` | спроб з тим самим `Idempotency-Key` |
+| `PG_SYNC` | `on` | лише мітка `sync` для `booking_confirm_seconds` (E5); виставляє скрипт експерименту разом з `set_sync.sh` |
+| `INVENTORY_BACKEND` | `pg` | `pg` / `mongo` (E3) |
+| `INVENTORY_KEY` | `trip_id` | `trip_id` / `trip_wagon`: таблиця `seat_inventory` або `seat_inventory_tw` (E4) |
+
+### Payment Mock (Р4)
+
+| Змінна | За замовчуванням | Що |
+|---|---|---|
+| `PAYMENT_DELAY_MIN_MS`, `PAYMENT_DELAY_MAX_MS` | `100`, `800` | рівномірна затримка відповіді |
+| `PAYMENT_FAIL_RATE` | `0.10` | частка відмов (`FAILED`) |
+| `PAYMENT_TIMEOUT_RATE` | `0.05` | частка таймаутів |
+| `PAYMENT_HANG_S` | `5` | скільки чекає "таймаут"; має бути більше за `PAYMENT_TIMEOUT_S` Booking API |
+
+Для E2: обидві затримки `0`, обидві частки `0`.
+
+### Hold Expirer (Р4)
+
+| Змінна | За замовчуванням | Що |
+|---|---|---|
+| `PG_ADDR` | - | `${COORD_ADDR}` |
+| `HOLD_EXPIRER_INTERVAL_S` | `1` | період циклу |
+| `HOLD_EXPIRER_BATCH` | `500` | holds за один цикл |
+
+### Admission (Р1) і nginx
+
+| Змінна | Хто | За замовчуванням | Що |
+|---|---|---|---|
+| `QUEUE_MODE` | Admission | `global` | `global` (один Redis `REDIS_QUEUE_ADDR`) / `per-dc` (локальний `REDIS_ADDR`) |
+| `REDIS_QUEUE_ADDR` | Admission | - | Redis спільної черги з `.env` (генерує `plan.py`) |
+| `ADMIT_RATE` | Admission | `100` | користувачів/с на всю систему; у `per-dc` ділиться на кількість DC з `DCS` |
+| `ADMISSION_SECRET` | Admission | - | ключ HMAC, однаковий у всіх DC |
+| `ADMISSION_TOKEN_TTL_S` | Admission | `900` | TTL токена |
+| `ADMISSION` | nginx, k6 | `on` | `off` вимикає `auth_request` (E3, E4) і чергу в k6 |
+
+### Search API, події (Р3)
+
+| Змінна | Хто | За замовчуванням | Що |
+|---|---|---|---|
+| `SEARCH_CACHE_TTL_S` | Search API | `1` | TTL кешу наявності в Redis |
+| `PG_ADDR` | Outbox Relay | - | `${COORD_ADDR}` |
+| `RELAY_BATCH` | Outbox Relay | `500` | `LIMIT` одного циклу |
+| `SEED` | `data/seed.py` | `42` | детермінованість (dataset.md) |
+| `START_DATE` | `data/seed.py` | завтра | день 0 рейсів |
+
+### k6 (Р1)
+
+| Змінна | За замовчуванням | Що |
+|---|---|---|
+| `BASE` | `http://${HOST_ADDR}:${EDGE_PORT}` | точка входу (для `regions.js` по одній на DC) |
+| `DCS` | з `.env` | список DC для `regions.js` |
+| `RATE`, `DURATION` | залежить від сценарію | arrival-rate і тривалість |
+| `HOT_TRIPS` | `129,229,329,429,529` | гарячі рейси (dataset.md) |
+| `FORMAT` | `json` | `json` / `proto` (E2) |
+| `ADMISSION` | `on` | див. вище |
+| `FOREIGN_SHARE` | `0` | частка запитів до рейсів, чий шард в іншому DC (`regions.js`, E5) |
+
+Нова змінна = рядок у цій таблиці в тому самому PR, що й код.
+
 ## Інвентар (`deploy/inventory.local.yml`, `deploy/inventory.yml`)
 
 ```yaml

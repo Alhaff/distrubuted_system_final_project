@@ -1,6 +1,8 @@
-# Роль edge: точка входу DC. Зараз лише nginx-заглушка (S0).
-# Далі сюди додаються Admission, Redis, Search API, Booking API (contracts/roles.md).
-# Запуск: podman-compose -p dc-a --env-file deploy/hosts/dc-a.env -f deploy/roles/edge.yml up -d
+# Роль edge: точка входу DC (contracts/roles.md).
+# S2: nginx-заглушка, Booking API (1 копія, напряму на BOOKING_PORT), Redis.
+# Upstream і limit_req у nginx робить Р1 у S4, Admission і Search API додаються пізніше.
+# Інші ролі (PG, Payment Mock) лише за адресою з .env.
+# Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
   nginx:
     image: docker.io/library/nginx:1.27-alpine
@@ -14,6 +16,47 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  booking-api:
+    image: localhost/uz-booking-api:dev
+    build: ../../services/booking_api
+    environment:
+      DC_NAME: ${DC_NAME}
+      PG_ADDR: ${HOST_ADDR}:${PG_COORD_PORT}   # у S6 стане ${BOOKING_DB_ADDR} з plan.py
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      POOL_MIN: ${POOL_MIN:-2}
+      POOL_MAX: ${POOL_MAX:-20}
+      HOLD_TTL_S: ${HOLD_TTL_S:-600}
+      PAYMENT_STUB: "0"
+      PAYMENT_ADDR: ${HOST_ADDR}:${PAYMENT_PORT}
+      PAYMENT_TIMEOUT_S: ${PAYMENT_TIMEOUT_S:-2}
+      PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
+      PG_SYNC: ${PG_SYNC:-on}
+    ports:
+      - "${BOOKING_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  redis:
+    image: docker.io/library/redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb",
+              "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "${REDIS_PORT}:6379"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 3s
       retries: 3

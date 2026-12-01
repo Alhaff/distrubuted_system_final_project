@@ -1,0 +1,24 @@
+# Шаблон: render.sh підставляє ${...} зі змінних оточення контейнера (з .env DC).
+# Targets лише за адресою HOST_ADDR:PORT, як інші ролі (contracts/roles.md).
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+  external_labels:
+    dc: ${DC_NAME}
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+  - job_name: booking
+    static_configs:
+      - targets: ["${HOST_ADDR}:${BOOKING_PORT}"]
+  - job_name: payment
+    static_configs:
+      - targets: ["${HOST_ADDR}:${PAYMENT_PORT}"]
+  - job_name: expirer
+    static_configs:
+      - targets: ["${HOST_ADDR}:${EXPIRER_PORT}"]
+  - job_name: postgres
+    static_configs:
+      - targets: ["${HOST_ADDR}:${PG_EXPORTER_PORT}"]

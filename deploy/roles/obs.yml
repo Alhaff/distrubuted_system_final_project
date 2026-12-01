@@ -1,0 +1,43 @@
+# Роль obs: Prometheus і postgres_exporter (Grafana у S10).
+# Конфіг Prometheus: infra/prometheus/prometheus.yml.template, адреси targets
+# підставляються з .env при старті контейнера (sed), Prometheus сам env не читає.
+services:
+  prometheus:
+    image: docker.io/prom/prometheus:v3.5.0
+    environment:
+      DC_NAME: ${DC_NAME}
+      HOST_ADDR: ${HOST_ADDR}
+      BOOKING_PORT: ${BOOKING_PORT}
+      PAYMENT_PORT: ${PAYMENT_PORT}
+      EXPIRER_PORT: ${EXPIRER_PORT}
+      PG_EXPORTER_PORT: ${PG_EXPORTER_PORT}
+    entrypoint: ["/bin/sh", "/etc/prometheus/render.sh"]
+    volumes:
+      - ../../infra/prometheus:/etc/prometheus:ro,Z
+      - promdata:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT}:9090"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_URI: ${HOST_ADDR}:${PG_COORD_PORT}/${PG_DB:-uz}?sslmode=disable
+      DATA_SOURCE_USER: ${PG_USER:-uz}
+      DATA_SOURCE_PASS: ${PG_PASSWORD:-uz}
+    ports:
+      - "${PG_EXPORTER_PORT}:9187"
+    networks: [dc]
+    restart: unless-stopped
+
+volumes:
+  promdata: {}
+
+networks:
+  dc: {}
