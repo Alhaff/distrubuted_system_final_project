@@ -1,0 +1,79 @@
+# Метрики і порти спостереження
+
+Власник: Р4. Порти: `roles.md`. Кожен HTTP-сервіс віддає `GET /metrics` (формат Prometheus) і `GET /healthz` на своєму порту.
+
+## Загальні правила
+
+- Префікс метрики = сервіс: `booking_`, `search_`, `admission_`, `payment_`, `expirer_`, `relay_`, `projector_`.
+- Обов'язкова мітка `dc` (значення `DC_NAME` з `.env`). Prometheus додає `instance` і `job` сам.
+- Тривалості в секундах (`_seconds`, histogram), лічильники з `_total`.
+- Бакети histogram для HTTP і БД: `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5`.
+- Мітки з малою кардинальністю: ніколи `trip_id`, `user_id`, `hold_id` у мітках.
+
+## Спільні для всіх HTTP-сервісів
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `http_requests_total` | counter | `dc, service, route, method, code` | `route` = шаблон шляху (`/api/booking/trips/{trip_id}/holds`) |
+| `http_request_seconds` | histogram | `dc, service, route, method` | повний час обробки |
+| `http_request_bytes` | histogram | `dc, service, route, format` | розмір тіла запиту, `format` = `json` / `proto` (E2) |
+
+## Booking API (Р2)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `booking_hold_total` | counter | `dc, result` | `result` = `ok`, `replay`, `seat_taken`, `shard_unavailable`, `error` |
+| `booking_hold_seconds` | histogram | `dc, result` | час `book_hold` разом з round trip до БД |
+| `booking_pay_total` | counter | `dc, result` | `ticketed`, `payment_failed`, `hold_expired`, `refunded_late`, `error` |
+| `booking_pay_seconds` | histogram | `dc` | оплата + confirm |
+| `booking_confirm_seconds` | histogram | `dc, sync` | лише транзакція confirm, `sync` = `on` / `off` (E5) |
+| `booking_payment_retries_total` | counter | `dc` | ретраї до Payment Mock з тим самим ключем |
+| `booking_db_pool_in_use` | gauge | `dc` | зайняті з'єднання пулу |
+
+## Admission (Р1)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `admission_queue_length` | gauge | `dc, sale_id` | розмір черги |
+| `admission_admitted_total` | counter | `dc, sale_id` | видані токени |
+| `admission_check_total` | counter | `dc, result` | `auth_request`: `ok`, `missing`, `invalid`, `expired` |
+| `admission_admit_rate` | gauge | `dc` | поточний `ADMIT_RATE` (з урахуванням `QUEUE_MODE`) |
+
+## Search API (Р3)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `search_cache_total` | counter | `dc, result` | `hit`, `miss` (Redis) |
+| `search_mongo_seconds` | histogram | `dc, op` | `op` = `search`, `trip`, `seats` |
+
+## Події (Р3)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `relay_published_total` | counter | `dc` | опубліковано подій |
+| `relay_batch_seconds` | histogram | `dc` | один цикл SELECT, produce, UPDATE |
+| `relay_outbox_backlog` | gauge | `dc` | неопубліковані рядки outbox |
+| `projector_applied_total` | counter | `dc, type, result` | `result` = `applied`, `duplicate` |
+| `projector_lag_seconds` | histogram | `dc` | `now - occurred_at_ms` у момент застосування |
+| `projector_consumer_lag` | gauge | `dc, partition` | відставання в повідомленнях |
+
+## Фонові процеси і Payment Mock (Р4)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `expirer_released_seats_total` | counter | `dc` | звільнено місць |
+| `expirer_cycle_seconds` | histogram | `dc` | один прохід |
+| `payment_requests_total` | counter | `dc, result` | `succeeded`, `failed`, `timeout`, `replay` |
+
+## nginx і інфраструктура
+
+| Джерело | Метрики |
+|---|---|
+| nginx | лог у JSON з полями `dc`, `route`, `status`, `request_time`, `upstream_addr`; RPS і коди рахує Prometheus з `http_requests_total` сервісів, `429` від `limit_req` видно в лозі nginx (і в `nginx_*` exporter, якщо додамо) |
+| postgres_exporter | `pg_replication_lag` (секунди, на standby), `pg_stat_activity_count`, стандартні `pg_*` |
+| mongodb_exporter | `mongodb_rs_members_state`, лаг реплікації secondary |
+| Redpanda | вбудований `/public_metrics` на порту Admin |
+
+## Дашборд Grafana (мінімум)
+
+RPS за `dc` і `route`; p95 / p99 `http_request_seconds`; помилки за кодом (`409`, `410`, `429`, `503`); `admission_queue_length`; `pg_replication_lag`; `projector_lag_seconds` p95; `booking_hold_total` за `result`.

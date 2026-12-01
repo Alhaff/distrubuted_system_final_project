@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Генерує deploy/hosts/<dc>.env з інвентаря за схемою портів (contracts/roles.md).
+
+S0: лише .env і список ролей з інвентаря. Автоматична розкладка ролей
+(primary/standby, coordinator, голоси Mongo) додається в S7.
+
+Використання:
+    python3 deploy/plan.py deploy/inventory.local.yml          # згенерувати .env усіх DC
+    python3 deploy/plan.py deploy/inventory.local.yml --list   # імена DC
+    python3 deploy/plan.py deploy/inventory.local.yml --files dc-a  # аргументи -f для podman-compose
+"""
+import argparse
+import pathlib
+import sys
+
+import yaml
+
+ROOT = pathlib.Path(__file__).resolve().parent
+ROLES_DIR = ROOT / "roles"
+HOSTS_DIR = ROOT / "hosts"
+
+# Змінна .env -> суфікс порту (4 цифри). Порт = <префікс DC><суфікс>.
+PORTS = {
+    "EDGE_PORT": 8080,
+    "ADMISSION_PORT": 8010,
+    "SEARCH_PORT": 8020,
+    "BOOKING_PORT": 8030,
+    "PAYMENT_PORT": 8040,
+    "EXPIRER_PORT": 8050,
+    "RELAY_PORT": 8060,
+    "PROJECTOR_PORT": 8070,
+    "REDIS_PORT": 6379,
+    "PG_COORD_PORT": 5432,
+    "PG_SHARD_PRIMARY_PORT": 5433,
+    "PG_SHARD_STANDBY_PORT": 5434,
+    "MONGO_PORT": 7017,
+    "MONGO_ARBITER_PORT": 7018,
+    "KAFKA_PORT": 9092,
+    "KAFKA_ADMIN_PORT": 9644,
+    "PROMETHEUS_PORT": 9090,
+    "GRAFANA_PORT": 3000,
+    "PG_EXPORTER_PORT": 9187,
+    "MONGO_EXPORTER_PORT": 9216,
+}
+
+
+def port(prefix: int, suffix: int) -> int:
+    p = int(f"{prefix}{suffix:04d}")
+    assert 1024 < p < 65536, f"порт {p} поза межами (rootless, < 65536)"
+    return p
+
+
+def env_key(dc_name: str) -> str:
+    return dc_name.upper().replace("-", "_")  # dc-a -> DC_A
+
+
+def load(path: str) -> list[dict]:
+    inv = yaml.safe_load(pathlib.Path(path).read_text())
+    dcs = inv["dcs"]
+    names = [d["name"] for d in dcs]
+    prefixes = [d["port_prefix"] for d in dcs]
+    if len(set(names)) != len(names):
+        sys.exit("plan.py: імена DC повторюються")
+    if len(set(prefixes)) != len(prefixes):
+        sys.exit("plan.py: port_prefix повторюються")
+    for d in dcs:
+        if d["port_prefix"] not in range(1, 7):
+            sys.exit(f"plan.py: port_prefix {d['port_prefix']} для {d['name']} має бути 1..6")
+        for r in d.get("roles", []):
+            if not (ROLES_DIR / f"{r}.yml").exists():
+                sys.exit(f"plan.py: немає role-файлу deploy/roles/{r}.yml для {d['name']}")
+        if not d.get("roles"):
+            sys.exit(f"plan.py: для {d['name']} не задано roles (автоматична розкладка буде в S7)")
+    return dcs
+
+
+def render(dc: dict, dcs: list[dict]) -> str:
+    lines = [
+        "# Згенеровано deploy/plan.py. Не редагувати вручну.",
+        f"DC_NAME={dc['name']}",
+        f"DC_PREFIX={dc['port_prefix']}",
+        f"HOST_ADDR={dc['host']}",
+        f"ROLES={','.join(dc['roles'])}",
+        "",
+        "# Власні опубліковані порти",
+    ]
+    lines += [f"{k}={port(dc['port_prefix'], s)}" for k, s in PORTS.items()]
+    lines += ["", "# Адреси всіх DC (HOST:PORT)", f"DCS={','.join(d['name'] for d in dcs)}"]
+    for d in dcs:
+        key = env_key(d["name"])
+        lines.append(f"{key}_HOST={d['host']}")
+        for k, s in PORTS.items():
+            lines.append(f"{key}_{k.removesuffix('_PORT')}_ADDR={d['host']}:{port(d['port_prefix'], s)}")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("inventory")
+    ap.add_argument("--list", action="store_true", help="вивести імена DC")
+    ap.add_argument("--files", metavar="DC", help="вивести -f аргументи role-файлів для DC")
+    a = ap.parse_args()
+    dcs = load(a.inventory)
+
+    if a.list:
+        print(" ".join(d["name"] for d in dcs))
+        return
+    if a.files:
+        dc = next((d for d in dcs if d["name"] == a.files), None)
+        if dc is None:
+            sys.exit(f"plan.py: DC {a.files} немає в інвентарі")
+        print(" ".join(f"-f deploy/roles/{r}.yml" for r in dc["roles"]))
+        return
+
+    HOSTS_DIR.mkdir(exist_ok=True)
+    for dc in dcs:
+        out = HOSTS_DIR / f"{dc['name']}.env"
+        out.write_text(render(dc, dcs))
+        print(f"{out.relative_to(ROOT.parent)}: edge :{port(dc['port_prefix'], PORTS['EDGE_PORT'])}, roles {dc['roles']}")
+
+
+if __name__ == "__main__":
+    main()

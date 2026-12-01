@@ -1,0 +1,22 @@
+# Роль edge: точка входу DC. Зараз лише nginx-заглушка (S0).
+# Далі сюди додаються Admission, Redis, Search API, Booking API (contracts/roles.md).
+# Запуск: podman-compose -p dc-a --env-file deploy/hosts/dc-a.env -f deploy/roles/edge.yml up -d
+services:
+  nginx:
+    image: docker.io/library/nginx:1.27-alpine
+    environment:
+      DC_NAME: ${DC_NAME}
+    volumes:
+      - ../../infra/nginx/stub.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
+    ports:
+      - "${EDGE_PORT}:8080"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  dc: {}

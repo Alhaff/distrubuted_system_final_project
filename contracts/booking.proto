@@ -1,0 +1,112 @@
+// contracts/booking.proto
+// Protobuf-повідомлення API і подій UZ Booking. Власник: Р1.
+// Content-Type у HTTP: application/x-protobuf (JSON-варіант описано в openapi.yaml,
+// імена полів у JSON збігаються з іменами тут, snake_case).
+// Правило еволюції: номери полів не перевикористовуємо, нові поля лише додаємо.
+
+syntax = "proto3";
+
+package uz.booking.v1;
+
+// ---------- Hold ----------
+
+// POST /api/booking/trips/{trip_id}/holds
+// trip_id дублюється в тілі, бо так рахували розмір у ARCHITECTURE.md розділ 8;
+// має збігатися з trip_id у шляху, інакше 400.
+message HoldRequest {
+  int64 trip_id = 1;
+  int32 wagon_no = 2;
+  repeated int32 seats = 3;      // packed, 1..4 місця одного вагона
+  int64 user_id = 4;
+}
+
+message HoldResponse {
+  string hold_id = 1;            // uuid
+  string order_id = 2;           // uuid
+  int64 trip_id = 3;
+  int32 wagon_no = 4;
+  repeated int32 seats = 5;
+  int64 expires_at_ms = 6;       // unix ms
+  int64 amount_kop = 7;          // сума в копійках
+  bool replayed = 8;             // true, якщо відповідь повторена за Idempotency-Key
+}
+
+// ---------- Оплата ----------
+
+// POST /api/booking/trips/{trip_id}/orders/{order_id}/pay
+message Passenger {
+  int32 seat_no = 1;
+  string name = 2;
+}
+
+message PayRequest {
+  int64 trip_id = 1;
+  string order_id = 2;
+  repeated Passenger passengers = 3;   // по одному на кожне місце hold
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  CREATED = 1;
+  PAYMENT_PENDING = 2;
+  PAID = 3;
+  TICKETED = 4;
+  PAYMENT_FAILED = 5;
+  EXPIRED = 6;
+  REFUNDED = 7;
+}
+
+message Ticket {
+  string ticket_id = 1;
+  int32 wagon_no = 2;
+  int32 seat_no = 3;
+  string passenger_name = 4;
+  int64 price_kop = 5;
+}
+
+message PayResponse {
+  string order_id = 1;
+  OrderStatus status = 2;
+  repeated Ticket tickets = 3;
+}
+
+// ---------- Помилки ----------
+
+// Тіло для 4xx/5xx (і в JSON, і в Protobuf)
+message ErrorResponse {
+  string code = 1;               // SEAT_TAKEN | HOLD_EXPIRED | RATE_LIMITED | SHARD_UNAVAILABLE | ...
+  string message = 2;
+  int32 retry_after_s = 3;       // для 429 і 503, дублює заголовок Retry-After
+  repeated int32 unavailable_seats = 4;  // для SEAT_TAKEN
+}
+
+// ---------- Події (топік seat-events, див. events.md) ----------
+
+enum SeatEventType {
+  SEAT_EVENT_TYPE_UNSPECIFIED = 0;
+  SEAT_HELD = 1;
+  SEAT_RELEASED = 2;
+  SEAT_SOLD = 3;
+}
+
+enum ReleaseReason {
+  RELEASE_REASON_UNSPECIFIED = 0;
+  RELEASE_CANCELLED = 1;           // DELETE hold
+  RELEASE_EXPIRED = 2;             // Hold Expirer
+  RELEASE_EXPIRED_TAKEOVER = 3;    // прострочене місце забрав новий hold
+  RELEASE_PAYMENT_FAILED = 4;
+  RELEASE_REFUND = 5;              // SOLD -> FREE
+}
+
+message SeatEvent {
+  int64 event_id = 1;            // outbox.event_id, унікальний у межах trip_id
+  SeatEventType type = 2;
+  int64 trip_id = 3;
+  int32 wagon_no = 4;
+  repeated int32 seats = 5;
+  string seat_class = 6;
+  string hold_id = 7;
+  ReleaseReason reason = 8;      // лише для SEAT_RELEASED
+  int64 occurred_at_ms = 9;      // $now транзакції
+  string dc = 10;                // DC, де виконано транзакцію (dc-a | dc-b | dc-c)
+}

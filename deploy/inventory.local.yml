@@ -1,0 +1,15 @@
+# Усі DC на одному хості (базовий варіант). Формат: contracts/roles.md.
+# host: адреса, за якою інші DC і контейнери бачать цей хост.
+dcs:
+  - name: dc-a
+    host: host.containers.internal
+    port_prefix: 1
+    roles: [edge]
+  - name: dc-b
+    host: host.containers.internal
+    port_prefix: 2
+    roles: [edge]
+  - name: dc-c
+    host: host.containers.internal
+    port_prefix: 3
+    roles: [edge]

@@ -1,0 +1,511 @@
+openapi: 3.1.0
+info:
+  title: UZ Booking API
+  version: 0.1.0
+  description: |
+    Публічний API через nginx (edge, порт x8080). Власники: Р1 (queue), Р3 (search), Р2 (booking).
+
+    Шляхи на nginx:
+      /api/queue/*    -> Admission Service
+      /api/search, /api/trips/*  -> Search API (локально в DC, без токена)
+      /api/booking/*  -> Booking API (з X-Admission-Token, trip-aware routing у DC шарда за {trip_id} у шляху)
+
+    trip_id стоїть у шляху всіх booking-запитів, щоб nginx міг вибрати DC шарда без розбору тіла.
+
+    Формат тіла: application/json (за замовчуванням) або application/x-protobuf
+    (повідомлення з booking.proto, імена полів однакові). Формат відповіді обирається за Accept.
+
+    Коди помилок (тіло ErrorResponse):
+      400 VALIDATION_ERROR, 401 ADMISSION_REQUIRED, 402 PAYMENT_FAILED, 404 NOT_FOUND,
+      409 SEAT_TAKEN, 410 HOLD_EXPIRED, 422 IDEMPOTENCY_KEY_REUSED,
+      429 RATE_LIMITED, 503 SHARD_UNAVAILABLE.
+servers:
+  - url: http://localhost:18080
+    description: dc-a локально
+  - url: http://localhost:28080
+    description: dc-b локально
+  - url: http://localhost:38080
+    description: dc-c локально
+
+tags:
+  - name: queue
+  - name: search
+  - name: booking
+  - name: internal
+
+paths:
+  # ---------------------------------------------------------------- queue (Р1)
+  /api/queue/join:
+    post:
+      tags: [queue]
+      summary: Стати в чергу на відкриття продажу
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sale_id, user_id]
+              properties:
+                sale_id: { type: string, example: open-sale-1 }
+                user_id: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Позиція в черзі (повторний join повертає ту саму позицію)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QueueStatus" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/queue/status:
+    get:
+      tags: [queue]
+      summary: Позиція в черзі; коли допущено, повертає токен
+      parameters:
+        - { name: sale_id, in: query, required: true, schema: { type: string } }
+        - { name: user_id, in: query, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        "200":
+          description: Статус. Клієнт опитує раз на poll_after_s секунд
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QueueStatus" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  # ---------------------------------------------------------------- search (Р3)
+  /api/search:
+    get:
+      tags: [search]
+      summary: Пошук рейсів (eventual, з Mongo secondary / Redis)
+      parameters:
+        - { name: from, in: query, required: true, schema: { type: string, example: KYIV } }
+        - { name: to, in: query, required: true, schema: { type: string, example: LVIV } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+        - { name: seat_class, in: query, required: false, schema: { $ref: "#/components/schemas/SeatClass" } }
+      responses:
+        "200":
+          description: Рейси з наближеною наявністю
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  trips:
+                    type: array
+                    items: { $ref: "#/components/schemas/TripSummary" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/trips/{trip_id}:
+    get:
+      tags: [search]
+      summary: Рейс зі складом вагонів і наявністю по вагонах
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+      responses:
+        "200":
+          description: Рейс
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TripDetails" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /api/trips/{trip_id}/wagons/{wagon_no}/seats:
+    get:
+      tags: [search]
+      summary: Схема вагона зі станом місць (eventual)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - $ref: "#/components/parameters/WagonNo"
+      responses:
+        "200":
+          description: Місця вагона
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WagonSeats" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------------------------------------------------------------- booking (Р2)
+  /api/booking/trips/{trip_id}/holds:
+    post:
+      tags: [booking]
+      summary: Hold 1-4 місць одного вагона на 10 хв (один round trip, book_hold)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AdmissionToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/HoldRequest" }
+          application/x-protobuf:
+            schema: { type: string, format: binary, description: "uz.booking.v1.HoldRequest" }
+      responses:
+        "201":
+          description: Hold створено
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HoldResponse" }
+            application/x-protobuf:
+              schema: { type: string, format: binary, description: "uz.booking.v1.HoldResponse" }
+        "200":
+          description: Повтор з тим самим Idempotency-Key, повертаємо той самий hold (replayed = true)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HoldResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/AdmissionRequired" }
+        "409":
+          description: SEAT_TAKEN, хоча б одне місце зайняте; нічого не захоплено
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "422": { $ref: "#/components/responses/IdempotencyKeyReused" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ShardUnavailable" }
+
+  /api/booking/trips/{trip_id}/holds/{hold_id}:
+    delete:
+      tags: [booking]
+      summary: Скасувати hold (місця FREE, замовлення EXPIRED)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - $ref: "#/components/parameters/HoldId"
+        - $ref: "#/components/parameters/AdmissionToken"
+      responses:
+        "204": { description: Скасовано (повторний DELETE теж 204) }
+        "401": { $ref: "#/components/responses/AdmissionRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "410": { $ref: "#/components/responses/HoldExpired" }
+        "503": { $ref: "#/components/responses/ShardUnavailable" }
+
+  /api/booking/trips/{trip_id}/orders/{order_id}:
+    get:
+      tags: [booking]
+      summary: Стан замовлення (сильна узгодженість, з primary шарда)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/AdmissionToken"
+      responses:
+        "200":
+          description: Замовлення
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Order" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ShardUnavailable" }
+
+  /api/booking/trips/{trip_id}/orders/{order_id}/pay:
+    post:
+      tags: [booking]
+      summary: Оплата і confirm (Payment Mock з тим самим Idempotency-Key при ретраях)
+      description: |
+        Успіх: місця SOLD, квитки ACTIVE, подія SeatSold, усе однією транзакцією (synchronous_commit = on).
+        Якщо оплата пройшла, а hold уже прострочений і місце забрали, робимо refund і повертаємо 410.
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - $ref: "#/components/parameters/OrderId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AdmissionToken"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PayRequest" }
+          application/x-protobuf:
+            schema: { type: string, format: binary, description: "uz.booking.v1.PayRequest" }
+      responses:
+        "200":
+          description: TICKETED (або повтор за Idempotency-Key)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PayResponse" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/AdmissionRequired" }
+        "402":
+          description: PAYMENT_FAILED, місця звільнено
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResponse" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "410": { $ref: "#/components/responses/HoldExpired" }
+        "422": { $ref: "#/components/responses/IdempotencyKeyReused" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/ShardUnavailable" }
+
+  /api/booking/trips/{trip_id}/tickets/{ticket_id}/refund:
+    post:
+      tags: [booking]
+      summary: Повернення квитка (місце FREE, подія SeatReleased reason=RELEASE_REFUND)
+      parameters:
+        - $ref: "#/components/parameters/TripId"
+        - { name: ticket_id, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/AdmissionToken"
+      responses:
+        "200":
+          description: Повернено (повтор теж 200)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ticket" }
+        "401": { $ref: "#/components/responses/AdmissionRequired" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "503": { $ref: "#/components/responses/ShardUnavailable" }
+
+  # ---------------------------------------------------------------- internal
+  /check:
+    get:
+      tags: [internal]
+      summary: Admission, перевірка токена для nginx auth_request (без Redis, лише HMAC)
+      parameters:
+        - $ref: "#/components/parameters/AdmissionToken"
+      responses:
+        "200": { description: Токен дійсний }
+        "401": { description: Немає токена, підпис невірний або TTL минув }
+
+  /payments:
+    post:
+      tags: [internal]
+      summary: Payment Mock (затримка 100-800 мс, 10 % відмов, 5 % таймаутів)
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, amount_kop]
+              properties:
+                order_id: { type: string, format: uuid }
+                amount_kop: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Результат (повтор з тим самим ключем повертає той самий результат)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  provider_ref: { type: string }
+                  status: { type: string, enum: [SUCCEEDED, FAILED] }
+
+  /healthz:
+    get:
+      tags: [internal]
+      summary: Liveness кожного сервісу
+      responses:
+        "200": { description: OK }
+
+  /metrics:
+    get:
+      tags: [internal]
+      summary: Метрики Prometheus кожного сервісу (observability.md)
+      responses:
+        "200": { description: text/plain; version=0.0.4 }
+
+components:
+  parameters:
+    TripId:
+      { name: trip_id, in: path, required: true, schema: { type: integer, format: int64 } }
+    WagonNo:
+      { name: wagon_no, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 31 } }
+    HoldId:
+      { name: hold_id, in: path, required: true, schema: { type: string, format: uuid } }
+    OrderId:
+      { name: order_id, in: path, required: true, schema: { type: string, format: uuid } }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Генерує клієнт (uuid). Той самий ключ з іншим тілом дає 422.
+      schema: { type: string, maxLength: 64 }
+    AdmissionToken:
+      name: X-Admission-Token
+      in: header
+      required: true
+      description: Токен з /api/queue/status. HMAC, TTL 15 хв, перевіряється в будь-якому DC.
+      schema: { type: string }
+
+  responses:
+    ValidationError:
+      description: VALIDATION_ERROR
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    AdmissionRequired:
+      description: ADMISSION_REQUIRED, немає або недійсний X-Admission-Token
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    NotFound:
+      description: NOT_FOUND
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    HoldExpired:
+      description: HOLD_EXPIRED, hold прострочений або вже звільнений (при оплаті зроблено refund)
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    IdempotencyKeyReused:
+      description: IDEMPOTENCY_KEY_REUSED, ключ уже використано з іншим тілом
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    RateLimited:
+      description: RATE_LIMITED (nginx limit_req)
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    ShardUnavailable:
+      description: SHARD_UNAVAILABLE, primary шарда рейсу недоступний (failover)
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+
+  schemas:
+    SeatClass:
+      type: string
+      enum: ["П", "К", "СВ"]
+    SeatState:
+      type: string
+      enum: [FREE, HELD, SOLD]
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [VALIDATION_ERROR, ADMISSION_REQUIRED, PAYMENT_FAILED, NOT_FOUND, SEAT_TAKEN,
+                 HOLD_EXPIRED, IDEMPOTENCY_KEY_REUSED, RATE_LIMITED, SHARD_UNAVAILABLE]
+        message: { type: string }
+        retry_after_s: { type: integer }
+        unavailable_seats:
+          type: array
+          items: { type: integer }
+
+    QueueStatus:
+      type: object
+      required: [sale_id, user_id, position, admitted]
+      properties:
+        sale_id: { type: string }
+        user_id: { type: integer, format: int64 }
+        position: { type: integer, description: "0 = вже допущено" }
+        admitted: { type: boolean }
+        token: { type: string, description: "лише коли admitted = true" }
+        token_expires_at_ms: { type: integer, format: int64 }
+        poll_after_s: { type: integer, default: 5 }
+
+    TripSummary:
+      type: object
+      properties:
+        trip_id: { type: integer, format: int64 }
+        train_no: { type: string, example: "743К" }
+        from: { type: string }
+        to: { type: string }
+        departure: { type: string, format: date-time }
+        arrival: { type: string, format: date-time }
+        free_by_class:
+          type: object
+          additionalProperties: { type: integer }
+          example: { "П": 318, "К": 112, "СВ": 9 }
+
+    TripDetails:
+      allOf:
+        - $ref: "#/components/schemas/TripSummary"
+        - type: object
+          properties:
+            wagons:
+              type: array
+              items:
+                type: object
+                properties:
+                  no: { type: integer }
+                  type: { $ref: "#/components/schemas/SeatClass" }
+                  layout_id: { type: string }
+                  free: { type: integer }
+
+    WagonSeats:
+      type: object
+      properties:
+        trip_id: { type: integer, format: int64 }
+        wagon_no: { type: integer }
+        type: { $ref: "#/components/schemas/SeatClass" }
+        as_of: { type: string, format: date-time, description: "час останньої застосованої події" }
+        seats:
+          type: array
+          items:
+            type: object
+            properties:
+              no: { type: integer }
+              berth: { type: string, enum: ["нижнє", "верхнє", "сидяче"] }
+              compartment: { type: integer }
+              price_uah: { type: number }
+              status: { $ref: "#/components/schemas/SeatState" }
+
+    HoldRequest:
+      type: object
+      required: [trip_id, wagon_no, seats, user_id]
+      properties:
+        trip_id: { type: integer, format: int64, description: "має збігатися з шляхом" }
+        wagon_no: { type: integer }
+        seats:
+          type: array
+          minItems: 1
+          maxItems: 4
+          uniqueItems: true
+          items: { type: integer }
+        user_id: { type: integer, format: int64 }
+
+    HoldResponse:
+      type: object
+      properties:
+        hold_id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        trip_id: { type: integer, format: int64 }
+        wagon_no: { type: integer }
+        seats: { type: array, items: { type: integer } }
+        expires_at_ms: { type: integer, format: int64 }
+        amount_kop: { type: integer, format: int64 }
+        replayed: { type: boolean }
+
+    PayRequest:
+      type: object
+      required: [trip_id, order_id, passengers]
+      properties:
+        trip_id: { type: integer, format: int64 }
+        order_id: { type: string, format: uuid }
+        passengers:
+          type: array
+          items:
+            type: object
+            required: [seat_no, name]
+            properties:
+              seat_no: { type: integer }
+              name: { type: string }
+
+    Ticket:
+      type: object
+      properties:
+        ticket_id: { type: string, format: uuid }
+        wagon_no: { type: integer }
+        seat_no: { type: integer }
+        passenger_name: { type: string }
+        price_kop: { type: integer, format: int64 }
+        status: { type: string, enum: [ACTIVE, REFUNDED] }
+
+    PayResponse:
+      type: object
+      properties:
+        order_id: { type: string, format: uuid }
+        status: { type: string, enum: [CREATED, PAYMENT_PENDING, PAID, TICKETED, PAYMENT_FAILED, EXPIRED, REFUNDED] }
+        tickets:
+          type: array
+          items: { $ref: "#/components/schemas/Ticket" }
+
+    Order:
+      type: object
+      properties:
+        order_id: { type: string, format: uuid }
+        trip_id: { type: integer, format: int64 }
+        hold_id: { type: string, format: uuid }
+        status: { type: string, enum: [CREATED, PAYMENT_PENDING, PAID, TICKETED, PAYMENT_FAILED, EXPIRED, REFUNDED] }
+        amount_kop: { type: integer, format: int64 }
+        expires_at_ms: { type: integer, format: int64 }
+        tickets:
+          type: array
+          items: { $ref: "#/components/schemas/Ticket" }
