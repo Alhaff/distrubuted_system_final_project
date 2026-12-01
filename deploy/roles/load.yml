@@ -1,0 +1,23 @@
+# Роль load: k6 (contracts/roles.md). Не входить в up-local, запускається разово:
+#   podman-compose -p dc-a --env-file deploy/hosts/dc-a.env -f deploy/roles/load.yml \
+#     run --rm k6 run --summary-export=/results/smoke/summary.json /load/smoke.js
+# Сценарії в load/, результати в results/. Параметри (RATE, DURATION, HOT_TRIPS) через env.
+# user 0: у rootless podman це користувач хоста, інакше k6 (uid 12345) не пише в results/.
+services:
+  k6:
+    image: docker.io/grafana/k6:1.4.2
+    user: "0:0"
+    environment:
+      BASE: ${BASE:-http://${HOST_ADDR}:${EDGE_PORT}}
+      DC_NAME: ${DC_NAME}
+      RATE: ${RATE:-}
+      DURATION: ${DURATION:-}
+      HOT_TRIPS: ${HOT_TRIPS:-129,229,329,429,529}
+      K6_NO_USAGE_REPORT: "true"
+    volumes:
+      - ../../load:/load:ro,Z
+      - ../../results:/results:Z
+    networks: [dc]
+
+networks:
+  dc: {}

@@ -1,0 +1,92 @@
+# nginx ролі edge (S4). ${DC_NAME} підставляє envsubst образу nginx (лише змінні оточення контейнера,
+# тому $remote_addr, $uri і т. д. лишаються змінними nginx).
+# Upstream за іменами контейнерів: це дозволено лише всередині ролі edge (contracts/roles.md).
+# auth_request /check і /api/queue/ додаються в S5, trip-aware routing у S9.
+
+limit_req_zone $binary_remote_addr zone=perip:10m rate=50r/s;
+limit_req_status 429;
+limit_req_log_level warn;
+
+# Шаблон маршруту для логу (як route у метриках сервісів), щоб не плодити кардинальність trip_id/uuid
+map $uri $route {
+    default                                                   "other";
+    "/healthz"                                                "/healthz";
+    "/api/search"                                             "/api/search";
+    "~^/api/trips/\d+$"                                       "/api/trips/{trip_id}";
+    "~^/api/trips/\d+/wagons/\d+/seats$"                      "/api/trips/{trip_id}/wagons/{wagon_no}/seats";
+    "~^/api/booking/trips/\d+/holds$"                         "/api/booking/trips/{trip_id}/holds";
+    "~^/api/booking/trips/\d+/holds/[^/]+$"                   "/api/booking/trips/{trip_id}/holds/{hold_id}";
+    "~^/api/booking/trips/\d+/orders/[^/]+$"                  "/api/booking/trips/{trip_id}/orders/{order_id}";
+    "~^/api/booking/trips/\d+/orders/[^/]+/pay$"              "/api/booking/trips/{trip_id}/orders/{order_id}/pay";
+    "~^/api/booking/trips/\d+/tickets/[^/]+/refund$"          "/api/booking/trips/{trip_id}/tickets/{ticket_id}/refund";
+}
+
+log_format json escape=json '{"time":"$time_iso8601","dc":"${DC_NAME}","route":"$route",'
+    '"method":"$request_method","uri":"$request_uri","status":$status,'
+    '"request_time":$request_time,"upstream_addr":"$upstream_addr",'
+    '"upstream_status":"$upstream_status","upstream_response_time":"$upstream_response_time",'
+    '"remote_addr":"$remote_addr","bytes_sent":$bytes_sent}';
+
+upstream booking {
+    server booking-api:8000;
+    keepalive 32;
+}
+
+upstream search {
+    server search-api-1:8000;
+    server search-api-2:8000;
+    keepalive 32;
+}
+
+server {
+    listen 8080;
+    default_type application/json;
+    access_log /dev/stdout json;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-DC ${DC_NAME};
+    proxy_connect_timeout 2s;
+    proxy_read_timeout 30s;   # оплата: до PAYMENT_ATTEMPTS x PAYMENT_TIMEOUT_S
+
+    # Відповіді, які генерує сам nginx, у форматі ErrorResponse (openapi.yaml)
+    error_page 429 = @rate_limited;
+    error_page 502 503 504 = @unavailable;
+
+    location = /healthz {
+        access_log off;
+        return 200 '{"status":"ok","dc":"${DC_NAME}","role":"edge"}\n';
+    }
+
+    location /api/booking/ {
+        limit_req zone=perip burst=100 nodelay;
+        proxy_pass http://booking;
+    }
+
+    location = /api/search {
+        limit_req zone=perip burst=100 nodelay;
+        proxy_pass http://search;
+    }
+
+    location /api/trips/ {
+        limit_req zone=perip burst=100 nodelay;
+        proxy_pass http://search;
+    }
+
+    location / {
+        return 404 '{"code":"NOT_FOUND","message":"no route"}\n';
+    }
+
+    location @rate_limited {
+        add_header Retry-After 1 always;
+        return 429 '{"code":"RATE_LIMITED","message":"too many requests","retry_after_s":1}\n';
+    }
+
+    location @unavailable {
+        add_header Retry-After 1 always;
+        return 503 '{"code":"SHARD_UNAVAILABLE","message":"upstream unavailable","retry_after_s":1}\n';
+    }
+}

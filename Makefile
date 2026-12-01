@@ -5,7 +5,10 @@
 #   make reset             down з томами (дані PG, Mongo, Prometheus) і up-local
 #   make ps                стан контейнерів усіх DC
 #   make check-local       curl edge кожного DC
-#   make smoke             curl /healthz усіх HTTP-сервісів усіх DC
+#   make health            curl /healthz усіх HTTP-сервісів усіх DC
+#   make smoke             k6 load/smoke.js через nginx dc-a (RATE, DURATION) і tools/invariant_checker.py
+#   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
+#   make check-invariants  лише invariant_checker.py проти PG dc-a
 #   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
 #   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432)
 #   make test-services     pytest Payment Mock і Hold Expirer
@@ -20,7 +23,7 @@ PG_ADDR   ?= 127.0.0.1:15432
 MONGO_ADDR ?= 127.0.0.1:17017
 SEED_ARGS ?= --truncate
 
-.PHONY: plan up-local up down down-v reset ps check-local smoke seed venv test-booking test-services test-search
+.PHONY: plan up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv test-booking test-services test-search
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -57,11 +60,32 @@ check-local:
 	  printf '%s :%s ' $$dc $$port; curl -s -o /dev/null -w '%{http_code}\n' http://localhost:$$port/; \
 	done
 
-smoke:
+health:
 	@sh deploy/smoke.sh $$($(PLAN) $(INVENTORY) --list)
 
+# k6 у ролі load проєкту LOAD_DC (BASE за замовчуванням http://HOST_ADDR:EDGE_PORT цього DC).
+# Контейнер k6 видаляється після прогону (run з прапорцем видалення).
+LOAD_DC ?= dc-a
+K6 = mkdir -p results/$(1) && RATE=$(RATE) DURATION=$(DURATION) $(COMPOSE) -p $(LOAD_DC) \
+	--env-file deploy/hosts/$(LOAD_DC).env -f deploy/roles/load.yml run --rm k6 run --quiet \
+	--summary-export=/results/$(1)/summary.json /load/$(1).js
+
+smoke: venv
+	$(call K6,smoke)
+	@$(MAKE) --no-print-directory check-invariants
+
+ratelimit:
+	$(call K6,ratelimit)
+
+check-invariants: venv
+	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py
+
 # З хоста члени rs0 (host.containers.internal) не резолвляться, тому directConnection до MONGO_ADDR
-seed: venv
+seed: venv wait-ready
+
+# Після reset rs0 ініціалізує healthcheck mongo (до ~15 с), тому seed чекає PRIMARY і PG
+wait-ready: venv
+	@PG_ADDR=$(PG_ADDR) MONGO_ADDR=$(MONGO_ADDR) .venv/bin/python tools/wait_ready.py
 	PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 .venv/bin/python data/seed.py $(SEED_ARGS)
 
 venv:

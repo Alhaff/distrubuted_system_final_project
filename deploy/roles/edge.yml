@@ -1,8 +1,9 @@
 # Роль edge: точка входу DC (contracts/roles.md).
-# S2: nginx-заглушка, Booking API (1 копія, напряму на BOOKING_PORT), Redis.
+# S2: Booking API (1 копія, також напряму на BOOKING_PORT), Redis.
 # S3: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
-# ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx (S4).
-# Upstream і limit_req у nginx робить Р1 у S4, Admission додається пізніше.
+# ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx.
+# S4: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
+# Admission і auth_request додаються в S5.
 # Інші ролі (PG, Payment Mock) лише за адресою з .env.
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
@@ -11,10 +12,11 @@ services:
     environment:
       DC_NAME: ${DC_NAME}
     volumes:
-      - ../../infra/nginx/stub.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
+      - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
     ports:
       - "${EDGE_PORT}:8080"
     networks: [dc]
+    depends_on: [booking-api, search-api-1, search-api-2]   # nginx резолвить upstream при старті
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
