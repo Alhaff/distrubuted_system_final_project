@@ -4,12 +4,14 @@
 #   make down              зупинити й видалити всі DC-проєкти інвентаря
 #   make ps                стан контейнерів усіх DC
 #   make check-local       curl edge кожного DC
+#   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432)
 
 INVENTORY ?= deploy/inventory.local.yml
 PLAN      := python3 deploy/plan.py
 COMPOSE   := podman-compose
+PG_ADDR   ?= 127.0.0.1:15432
 
-.PHONY: plan up-local up down ps check-local
+.PHONY: plan up-local up down ps check-local venv test-booking
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -40,3 +42,10 @@ check-local:
 	  port=$$(grep '^EDGE_PORT=' deploy/hosts/$$dc.env | cut -d= -f2); \
 	  printf '%s :%s ' $$dc $$port; curl -s -o /dev/null -w '%{http_code}\n' http://localhost:$$port/; \
 	done
+
+venv:
+	test -d .venv || python3 -m venv .venv
+	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt
+
+test-booking: venv
+	cd services/booking_api && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q

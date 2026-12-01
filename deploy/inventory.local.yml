@@ -4,7 +4,7 @@ dcs:
   - name: dc-a
     host: host.containers.internal
     port_prefix: 1
-    roles: [edge]
+    roles: [edge, pg]
   - name: dc-b
     host: host.containers.internal
     port_prefix: 2

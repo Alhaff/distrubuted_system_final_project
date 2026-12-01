@@ -1,0 +1,32 @@
+# Роль pg: один PostgreSQL 18 без Citus (S1, S2). Порт PG_COORD_PORT з .env.
+# У S6 її замінюють ролі coord і shard-primary (Citus), схема та функції ті самі.
+# Схема з contracts/schema.sql і функції з db/booking_functions.sql накочуються
+# лише при першому старті з порожнім томом (docker-entrypoint-initdb.d).
+# Скинути дані: podman-compose -p dc-a ... down -v
+services:
+  pg:
+    image: docker.io/library/postgres:18.7
+    environment:
+      POSTGRES_USER: ${PG_USER:-uz}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
+      POSTGRES_DB: ${PG_DB:-uz}
+    command: ["postgres", "-c", "max_connections=200", "-c", "synchronous_commit=on"]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ../../contracts/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro,Z
+      - ../../db/booking_functions.sql:/docker-entrypoint-initdb.d/02-booking_functions.sql:ro,Z
+    ports:
+      - "${PG_COORD_PORT}:5432"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PG_USER:-uz}", "-d", "${PG_DB:-uz}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata: {}
+
+networks:
+  dc: {}
