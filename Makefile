@@ -6,9 +6,10 @@
 #   make ps                стан контейнерів усіх DC
 #   make check-local       curl edge кожного DC
 #   make smoke             curl /healthz усіх HTTP-сервісів усіх DC
-#   make seed              заглушка до S3
+#   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
 #   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432)
 #   make test-services     pytest Payment Mock і Hold Expirer
+#   make test-search       pytest Search API (сам робить малий seed у Mongo-базу uz_test)
 # Образи сервісів (uz-*:dev) збираються в up (--build, кеш шарів), але podman-compose
 # не перестворює контейнер з незмінним конфігом: після зміни коду make up-local UP_FLAGS=--force-recreate.
 
@@ -16,8 +17,10 @@ INVENTORY ?= deploy/inventory.local.yml
 PLAN      := python3 deploy/plan.py
 COMPOSE   := podman-compose
 PG_ADDR   ?= 127.0.0.1:15432
+MONGO_ADDR ?= 127.0.0.1:17017
+SEED_ARGS ?= --truncate
 
-.PHONY: plan up-local up down down-v reset ps check-local smoke seed venv test-booking test-services
+.PHONY: plan up-local up down down-v reset ps check-local smoke seed venv test-booking test-services test-search
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -57,13 +60,15 @@ check-local:
 smoke:
 	@sh deploy/smoke.sh $$($(PLAN) $(INVENTORY) --list)
 
-seed:
-	@echo "seed: заглушка, генератор даних data/seed.py буде в S3"
+# З хоста члени rs0 (host.containers.internal) не резолвляться, тому directConnection до MONGO_ADDR
+seed: venv
+	PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 .venv/bin/python data/seed.py $(SEED_ARGS)
 
 venv:
 	test -d .venv || python3 -m venv .venv
 	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt \
-	  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt
+	  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+	  -r services/search_api/requirements-dev.txt
 
 test-booking: venv
 	cd services/booking_api && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q
@@ -71,3 +76,6 @@ test-booking: venv
 test-services: venv
 	cd services/payment_mock && ../../.venv/bin/pytest -q
 	cd services/hold_expirer && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q
+
+test-search: venv
+	cd services/search_api && MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 ../../.venv/bin/pytest -q

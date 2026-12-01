@@ -88,6 +88,8 @@ DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кож
 | `DC_NAME` | усі сервіси | `local` | мітка `dc` у метриках і подіях |
 | `PG_USER`, `PG_PASSWORD`, `PG_DB` | усі, хто ходить у PG | `uz` | облікові дані PostgreSQL / Citus |
 | `MONGO_RS_MEMBERS` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | - | `host:port,host:port,...` членів rs0 з `.env` |
+| `MONGO_DB` | Search API, Projector, seed | `uz` | база MongoDB; тести Search API беруть `uz_test` |
+| `MONGO_DIRECT` | Search API, seed | `0` (Search API), `1` (seed) | `1` = `directConnection` до одного члена rs0 (з хоста, де `host.containers.internal` не резолвиться), `0` = `replicaSet=rs0` |
 | `REDIS_ADDR` | Search API, Projector, Admission | - | локальний Redis DC, `HOST_ADDR:REDIS_PORT` |
 | `KAFKA_ADDR` | Outbox Relay, Projector | - | Redpanda з `.env` (генерує `plan.py`) |
 

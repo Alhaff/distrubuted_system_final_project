@@ -1,6 +1,8 @@
 # Роль edge: точка входу DC (contracts/roles.md).
 # S2: nginx-заглушка, Booking API (1 копія, напряму на BOOKING_PORT), Redis.
-# Upstream і limit_req у nginx робить Р1 у S4, Admission і Search API додаються пізніше.
+# S3: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
+# ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx (S4).
+# Upstream і limit_req у nginx робить Р1 у S4, Admission додається пізніше.
 # Інші ролі (PG, Payment Mock) лише за адресою з .env.
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
@@ -46,6 +48,29 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+
+  search-api-1: &search
+    image: localhost/uz-search-api:dev
+    build: ../../services/search_api
+    environment:
+      DC_NAME: ${DC_NAME}
+      MONGO_RS_MEMBERS: ${HOST_ADDR}:${MONGO_PORT}   # у S7/S8 стане ${MONGO_RS_MEMBERS} з plan.py
+      MONGO_DIRECT: "0"
+      REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
+      SEARCH_CACHE_TTL_S: ${SEARCH_CACHE_TTL_S:-1}
+    ports:
+      - "${SEARCH_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  search-api-2:
+    <<: *search
+    ports: []
 
   redis:
     image: docker.io/library/redis:7.4-alpine
