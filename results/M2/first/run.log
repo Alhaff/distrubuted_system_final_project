@@ -1,0 +1,9 @@
+[2026-12-02 17:59:17] make reset
+[2026-12-02 18:00:37] make seed
+  pg: commit                      0.10 с
+  pg: analyze                     3.49 с
+seed: готово за 33.2 с
+[2026-12-02 18:01:22] regions.js: DCS=dc-a,dc-b,dc-c RATE=5/DC DURATION=15m FOREIGN_SHARE=0.2
+[2026-12-02 18:18:13] regions rc=2 (1010 с)
+[2026-12-02 18:18:13] готово: results/M2/summary.md
+[2026-12-02 18:18:13] дашборд: http://127.0.0.1:33000/d/uz-main/uz-booking?from=1796227282131&to=1796228293035

@@ -21,14 +21,15 @@
 | coord-standby | `coord-standby.yml` | hot standby coordinator | Р4 |
 | shard-primary | `shard-primary.yml` | Citus worker (primary шарда) | Р2 / Р4 |
 | shard-standby | `shard-standby.yml` | hot standby worker | Р4 |
-| mongo | `mongo.yml` | член rs0 | Р3 |
+| mongo | `mongo.yml` | член rs0 і mongodb_exporter (S10) | Р3 |
 | mongo-arbiter | `mongo-arbiter.yml` | arbiter rs0 (лише для 2 DC) | Р3 |
 | events | `events.yml` | Redpanda, Outbox Relay, Availability Projector | Р3 |
 | services | `services.yml` | Payment Mock, Hold Expirer | Р4 |
-| obs | `obs.yml` | Prometheus, Grafana, exporters | Р4 |
+| obs | `obs.yml` | Prometheus (один на систему, targets усіх DC з file_sd, S10), Grafana, postgres_exporter у режимі multi-target (усі PG) | Р4 |
+| hostmon | `hostmon.yml` | prometheus-podman-exporter: CPU, пам'ять, стан контейнерів хоста (S10). Один на фізичний хост: `plan.py` дає роль першому DC кожного `host`, в інвентарі не задається | Р4 |
 | load | `load.yml` | k6 | Р1 |
 
-Існують (S8): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `coord-standby.yml`, `shard-primary.yml`, `shard-standby.yml`, `mongo.yml`, `mongo-arbiter.yml`, `events.yml` (з одноразовим `redpanda-init`), `services.yml`, `obs.yml`, `load.yml`. Тимчасову `edge-stub.yml` видалено в S7: `edge` стоїть у кожному DC з БД.
+Існують (S8): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `coord-standby.yml`, `shard-primary.yml`, `shard-standby.yml`, `mongo.yml`, `mongo-arbiter.yml`, `events.yml` (з одноразовим `redpanda-init`), `services.yml`, `obs.yml`, `hostmon.yml` (S10), `load.yml`. Тимчасову `edge-stub.yml` видалено в S7: `edge` стоїть у кожному DC з БД.
 
 ## Схема портів
 
@@ -55,8 +56,11 @@
 | Redpanda Admin | `KAFKA_ADMIN_PORT` | 9644 | 19644 | 29644 | 39644 |
 | Prometheus | `PROMETHEUS_PORT` | 9090 | 19090 | 29090 | 39090 |
 | Grafana | `GRAFANA_PORT` | 3000 | 13000 | 23000 | 33000 |
-| postgres_exporter | `PG_EXPORTER_PORT` | 9187 | 19187 | 29187 | 39187 |
-| mongodb_exporter | `MONGO_EXPORTER_PORT` | 9216 | 19216 | 29216 | 39216 |
+| postgres_exporter (лише в DC з obs, multi-target `/probe`) | `PG_EXPORTER_PORT` | 9187 | 19187 | 29187 | 39187 |
+| mongodb_exporter (роль mongo) | `MONGO_EXPORTER_PORT` | 9216 | 19216 | 29216 | 39216 |
+| prometheus-podman-exporter (роль hostmon, S10) | `CONTAINER_EXPORTER_PORT` | 9882 | 19882 | 29882 | 39882 |
+
+Порти з префіксом 3 і більше лежать в ефемерному діапазоні Linux (32768-60999): на хості такого DC їх резервує `net.ipv4.ip_local_reserved_ports` (рядок друкує `deploy/check_host.sh`), інакше вихідне з'єднання може зайняти порт до старту контейнера (S10).
 
 Coordinator і його standby ніколи не стоять в одному DC, тому ділять суфікс 5432. Так само на одному DC не більше одного shard primary і одного shard standby (правила розкладки в ARCHITECTURE.md 10.3).
 

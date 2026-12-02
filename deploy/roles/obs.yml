@@ -1,23 +1,18 @@
-# Роль obs: Prometheus і postgres_exporter (Grafana у S10).
-# Конфіг Prometheus: infra/prometheus/prometheus.yml.template, адреси targets
-# підставляються з .env при старті контейнера (sed), Prometheus сам env не читає.
+# Роль obs (S10): один Prometheus на систему (DC, який вибрав plan.py), scrape-ить усі DC; Grafana з
+# provisioning (infra/grafana/); postgres_exporter у режимі multi-target для кожного PG.
+# Targets генерує plan.py у deploy/hosts/prometheus/*.json (file_sd, мітка dc у кожного), Prometheus
+# підхоплює зміни файлів сам. У шаблоні infra/prometheus/prometheus.yml.template лише адреса
+# postgres_exporter (render.sh підставляє ${...}, Prometheus сам env не читає).
 services:
   prometheus:
     image: docker.io/prom/prometheus:v3.5.0
     environment:
-      DC_NAME: ${DC_NAME}
       HOST_ADDR: ${HOST_ADDR}
-      BOOKING_PORT: ${BOOKING_PORT}
-      ADMISSION_PORT: ${ADMISSION_PORT}
-      SEARCH_PORT: ${SEARCH_PORT}
-      PAYMENT_PORT: ${PAYMENT_PORT}
-      EXPIRER_PORT: ${EXPIRER_PORT}
-      RELAY_PORT: ${RELAY_PORT}
-      PROJECTOR_PORT: ${PROJECTOR_PORT}
       PG_EXPORTER_PORT: ${PG_EXPORTER_PORT}
     entrypoint: ["/bin/sh", "/etc/prometheus/render.sh"]
     volumes:
       - ../../infra/prometheus:/etc/prometheus:ro,z
+      - ../hosts/prometheus:/etc/prometheus-sd:ro,z
       - promdata:/prometheus
     ports:
       - "${PROMETHEUS_PORT}:9090"
@@ -31,17 +26,43 @@ services:
 
   postgres-exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
-    environment:
-      DATA_SOURCE_URI: ${COORD_ADDR}/${PG_DB:-uz}?sslmode=disable
-      DATA_SOURCE_USER: ${PG_USER:-uz}
-      DATA_SOURCE_PASS: ${PG_PASSWORD:-uz}
+    command: ["--config.file=/etc/postgres_exporter.yml"]
+    volumes:
+      - ../../infra/prometheus/postgres_exporter.yml:/etc/postgres_exporter.yml:ro,z
     ports:
       - "${PG_EXPORTER_PORT}:9187"
     networks: [dc]
     restart: unless-stopped
 
+  # Анонімний перегляд з правами Editor (стенд для демо), admin / GRAFANA_ADMIN_PASSWORD (admin) для API
+  # (tools/chaos.sh ставить анотації). Дашборд: infra/grafana/dashboards/uz.json, /d/uz-main.
+  grafana:
+    image: docker.io/grafana/grafana:12.3.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Editor
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/uz.json
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ../../infra/grafana/provisioning:/etc/grafana/provisioning:ro,z
+      - ../../infra/grafana/dashboards:/var/lib/grafana/dashboards:ro,z
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT}:3000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
 volumes:
   promdata: {}
+  grafanadata: {}
 
 networks:
   dc: {}

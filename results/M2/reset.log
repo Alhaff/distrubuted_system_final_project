@@ -1,0 +1,611 @@
+make[1]: Entering directory '/home/alhaff/Code/uni/distrubuted_systems/final_project'
+python3 deploy/plan.py deploy/inventory.local.yml
+deploy/hosts/dc-a.env: edge, coord-standby, shard-1-primary, shard-2-standby, mongo, hostmon, load
+deploy/hosts/dc-b.env: edge, shard-2-primary, shard-1-standby, mongo, load
+deploy/hosts/dc-c.env: edge, coord, mongo, events, services, obs, load
+deploy/hosts/prometheus/*.json: targets Prometheus (file_sd)
+== dc-a
+== dc-b
+== dc-c
+== dc-a
+d6cd7a74308d8a6b9b34434bf893babf6ca19f6db3e28b2c2afc65c35e556356
+6769dc3a703c719c1d2756bda113659be28ae16cf0da58dd5fd823d6b9a050ea
+2aedba2b99bfece4bed713a710c85a22880e298da4a53c8f28991d4134ea7ad7
+bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0
+e5d4f450ea262f258d06f8e1acc476916f21577065d5e57e5f291cdb14a365f6
+1fed2639d96bd201ae488ebbdf230eac0db912c4c597d0f15f3b5f1a8d274262
+STEP 1/9: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 2/9: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+STEP 3/9: COPY services/booking_api/requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+STEP 5/8: COPY app ./app
+--> Using cache 6046791aa8bb4ee0b701e619ce1c1ce3445a1409174805c7ddbd60c691ebfaf9
+--> 6046791aa8bb
+--> Using cache 634389c1e1c1f36ac18d9934b125490fb534ff9968632a5a6ef06cf3914b0dae
+--> 634389c1e1c1
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 2fb69afa4dfa9a1377654c34ce54a6ad01b747ff9c6606a7a6d8d568147bf760
+--> 2fb69afa4dfa
+STEP 4/9: RUN pip install --no-cache-dir -r requirements.txt
+STEP 5/8: COPY app ./app
+--> Using cache cea0ca9f1630f4968d16eb0c39f283f6109df6a596e52a1aad59805048d82138
+--> cea0ca9f1630
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+STEP 5/9: COPY common ./common
+--> Using cache 5a31d3ae1f914b7da3e095c6f7fa528784ccc89e6027b42320789b1f2f842098
+--> 5a31d3ae1f91
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+STEP 5/8: COPY app ./app
+--> Using cache f27a9f97a2e96a4183a07eaba482abdbc2eb31d66cf7db749b24aabba35af1ba
+--> f27a9f97a2e9
+STEP 5/8: COPY app ./app
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+STEP 7/8: EXPOSE 8000
+--> Using cache 79c3adc47805b9de7089496ff85148de658e4ab9278ec0bd45f12d1649609503
+--> 79c3adc47805
+STEP 6/9: COPY services/booking_api/app ./app
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+--> Using cache 3c6593ce9736c49a48449045641bb1ee6ede8c0487ded73dd98714c6fe1b64a9
+--> 3c6593ce9736
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+--> Using cache 9394156b55a0d60d6a10ea163a3a458da1fe6dac68b6468d0f6f010c5d399740
+--> 9394156b55a0
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache efa99a141f10c7f0b4dc5ed949636a73694e93fc5011d5ee58b69880e05a49ac
+--> efa99a141f10
+--> Using cache d137062fc2e7179c3eb795ab3db28fd928d2f804dc4ab240d55c8bc57dcda69a
+--> d137062fc2e7
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+STEP 7/8: EXPOSE 8000
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> Using cache d064b71ec6132ad954bf3e837706e8ac05524c99591911a35238741e53d89ed3
+--> d064b71ec613
+--> Using cache 4c97547926a3edda4d2444e27b619837c4e2b93ab03b01d60f0a50919a509941
+--> 4c97547926a3
+--> Using cache b2b5fea87c5889d998bc218d37e04acc7de10732d68b56a229e621e783da9683
+--> b2b5fea87c58
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 7/9: ENV PYTHONUNBUFFERED=1
+--> Using cache 468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+COMMIT localhost/uz-admission:dev
+--> Using cache 1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+COMMIT localhost/uz-router:dev
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache 574c6f72e12b2d3ab7113824af66e8a2e08a0599dab2b1b45db4cdf7b3454d22
+--> 574c6f72e12b
+STEP 8/9: EXPOSE 8000
+--> Using cache afa0315fa73d1414293b4387c064bfec4bd676f01c20c63a68432fec1cf2c273
+--> afa0315fa73d
+--> 468be77a7adf
+Successfully tagged localhost/uz-admission:dev
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+STEP 9/9: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> 1c8226ae5dd9
+Successfully tagged localhost/uz-router:dev
+468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+--> Using cache 684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+COMMIT localhost/uz-booking-api:dev
+--> 684eabc993c4
+Successfully tagged localhost/uz-booking-api:dev
+684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+8302efd61adc01cf1bc7cbfc5067c05b2a789c7b77428b7cd100d49fc1bbdc3a
+818e04ad573edfd95fce14f3e2ab7cd5175433f42fa143bca298d11e74f487f8
+2ca23f2b7e1b96db3917be21c54a0f06550f4be2d15b2c4e68bfc4155646bbe9
+b09d8ca3aa3ccd6e356f9f4554dc0447d5fde1c5a29f113666052efaf50ee22c
+8b425e81bb63171739288060cb121663e74fc1e0c985c95e5a51cf018a8cd748
+6786b16caa5b4d858f16e0ee9e8b7b5dac75671b0058a186eaba2a8003b342c6
+8bb845d731fa69ae3e338b8ce50446287d472f09d0fb240e785bd7398d6fc2bf
+d50a3e2fec071df197b713aa6dfa157dca8c8da74b314f67fff087cbf9a0aa27
+a695bd463e1a39efe4eec8e861256d703d6f398b2fb107370397eaa0bbe68746
+a5a3c2efcc48c19a528e9e94109342aae12203f6be126e12580e1336ba349806
+e9a662433c0c13c88f4b7fcc92675beade2113c2423b001d1cae7817ff23a1b6
+6da75e7e9139974e3f5237f3897f2dd1c50924d5becf742f888ba0e13b81c6ca
+6883538ca87f3c66ab9cc31a00ae82e94593a09bad59eb09064f41aab69ec2d9
+b6a1cfb9adec7277bcada7299075d4e87b4ff1e35a6843b27de04c76aa7ddfe8
+dc-a_router_1
+dc-a_booking-api_1
+dc-a_admission_1
+dc-a_search-api-1_1
+dc-a_search-api-2_1
+dc-a_redis_1
+dc-a_coord-standby_1
+dc-a_shard-primary_1
+dc-a_shard-standby_1
+dc-a_mongo_1
+dc-a_mongodb-exporter_1
+dc-a_podman-exporter_1
+dc-a_nginx_1
+== dc-b
+d6cd7a74308d8a6b9b34434bf893babf6ca19f6db3e28b2c2afc65c35e556356
+bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0
+6769dc3a703c719c1d2756bda113659be28ae16cf0da58dd5fd823d6b9a050ea
+e5d4f450ea262f258d06f8e1acc476916f21577065d5e57e5f291cdb14a365f6
+1fed2639d96bd201ae488ebbdf230eac0db912c4c597d0f15f3b5f1a8d274262
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/9: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/9: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/9: COPY services/booking_api/requirements.txt .
+STEP 3/8: COPY requirements.txt .
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 634389c1e1c1f36ac18d9934b125490fb534ff9968632a5a6ef06cf3914b0dae
+--> 634389c1e1c1
+STEP 4/9: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+--> Using cache cea0ca9f1630f4968d16eb0c39f283f6109df6a596e52a1aad59805048d82138
+--> cea0ca9f1630
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 6046791aa8bb4ee0b701e619ce1c1ce3445a1409174805c7ddbd60c691ebfaf9
+--> 6046791aa8bb
+STEP 5/9: COPY common ./common
+--> Using cache 5a31d3ae1f914b7da3e095c6f7fa528784ccc89e6027b42320789b1f2f842098
+--> 5a31d3ae1f91
+STEP 5/8: COPY app ./app
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+--> Using cache 2fb69afa4dfa9a1377654c34ce54a6ad01b747ff9c6606a7a6d8d568147bf760
+--> 2fb69afa4dfa
+--> Using cache f27a9f97a2e96a4183a07eaba482abdbc2eb31d66cf7db749b24aabba35af1ba
+--> f27a9f97a2e9
+STEP 5/8: COPY app ./app
+STEP 5/8: COPY app ./app
+STEP 5/8: COPY app ./app
+--> Using cache 79c3adc47805b9de7089496ff85148de658e4ab9278ec0bd45f12d1649609503
+--> 79c3adc47805
+STEP 6/9: COPY services/booking_api/app ./app
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 9394156b55a0d60d6a10ea163a3a458da1fe6dac68b6468d0f6f010c5d399740
+--> 9394156b55a0
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 3c6593ce9736c49a48449045641bb1ee6ede8c0487ded73dd98714c6fe1b64a9
+--> 3c6593ce9736
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+STEP 7/8: EXPOSE 8000
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache efa99a141f10c7f0b4dc5ed949636a73694e93fc5011d5ee58b69880e05a49ac
+--> efa99a141f10
+STEP 7/8: EXPOSE 8000
+--> Using cache d137062fc2e7179c3eb795ab3db28fd928d2f804dc4ab240d55c8bc57dcda69a
+--> d137062fc2e7
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> Using cache d064b71ec6132ad954bf3e837706e8ac05524c99591911a35238741e53d89ed3
+--> d064b71ec613
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache 4c97547926a3edda4d2444e27b619837c4e2b93ab03b01d60f0a50919a509941
+--> 4c97547926a3
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> Using cache b2b5fea87c5889d998bc218d37e04acc7de10732d68b56a229e621e783da9683
+--> b2b5fea87c58
+STEP 7/9: ENV PYTHONUNBUFFERED=1
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache 468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+COMMIT localhost/uz-admission:dev
+--> Using cache 1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+COMMIT localhost/uz-router:dev
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+--> Using cache 574c6f72e12b2d3ab7113824af66e8a2e08a0599dab2b1b45db4cdf7b3454d22
+--> 574c6f72e12b
+STEP 8/9: EXPOSE 8000
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+--> 1c8226ae5dd9
+Successfully tagged localhost/uz-router:dev
+--> Using cache afa0315fa73d1414293b4387c064bfec4bd676f01c20c63a68432fec1cf2c273
+--> afa0315fa73d
+--> 468be77a7adf
+Successfully tagged localhost/uz-admission:dev
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+STEP 9/9: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+--> Using cache 684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+COMMIT localhost/uz-booking-api:dev
+--> 684eabc993c4
+Successfully tagged localhost/uz-booking-api:dev
+684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+5a9f21c69de4f50b7b91166e0ea32b39797df98d80b25bc14b005d7d1e8a581e
+5c7693f1ae68619b3764aa458725171565290d0f24c53c99d6450695df308e0e
+22cfa7e39271a663b627a205ee4bfee6b6151f97fea08b54f5f81120aff1c702
+353fb2b2fe55acc76c1e90c2d2f04f16286f70a518f0789196b7ec8f12be2e56
+4c550f3bc6961547abd4142abad34b85b5f54701e3d0a257e6250994bb8b1f78
+1bb8bad11bbc26dbb7407bb752507e280a753dc580a5235ed90277541e129da7
+a7de7cb31ba5cbac3dbb33fa12ada361cf922af4cba70aab15f56a1c01d8baeb
+ee0b24347ad23c680a6296a51b795739c17d472be55c04bff6c0477cd88ee540
+cd3998f162db9fee1dbc071d056c50ddfedf5926596af84dd1fdbb430b29d971
+db67d4a68f5482fd268074f74afe458bdc4136fd29754d61a080d0fb612b8b8b
+9128eb59ab816a6a04071ef7032c39537d07a5b364149017414c1b6772614e02
+db5aa77b7461f65f45ad45132ce384e13fc55f14e331e8f67c8bd59274541262
+dc-b_router_1
+dc-b_booking-api_1
+dc-b_admission_1
+dc-b_search-api-1_1
+dc-b_search-api-2_1
+dc-b_redis_1
+dc-b_shard-primary_1
+dc-b_shard-standby_1
+dc-b_mongo_1
+dc-b_mongodb-exporter_1
+dc-b_nginx_1
+== dc-c
+00c363ef1ad18d7cd5dbca15219ed2d6c2d07b9c9205afd2e117377375198cea
+d6cd7a74308d8a6b9b34434bf893babf6ca19f6db3e28b2c2afc65c35e556356
+583ff939dd0da677e361d93008af1511b2efc71550c796e6b734d6b06619dd69
+e5d4f450ea262f258d06f8e1acc476916f21577065d5e57e5f291cdb14a365f6
+6769dc3a703c719c1d2756bda113659be28ae16cf0da58dd5fd823d6b9a050ea
+d65277dbf54f2f7570e7889aa48a0d19df9c1c6a0a36eabfa770a8828bfecc14
+bb8953020f6597e47d5d699a9910a25d77a69608dbd58e0f722940598ed85fc0
+a3bc50fcb50fb1409287c32773d8fe799f6cad5511c4ba3e2e851784e7a05026
+1fed2639d96bd201ae488ebbdf230eac0db912c4c597d0f15f3b5f1a8d274262
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/9: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 1/9: FROM docker.io/library/python:3.14-slim
+STEP 1/8: FROM docker.io/library/python:3.14-slim
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/9: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/8: WORKDIR /srv
+STEP 2/9: WORKDIR /srv
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+--> Using cache 291d6272914d33ee73ccae7d8db4d878f25f2df3d333193103368458e745b795
+--> 291d6272914d
+STEP 3/8: COPY requirements.txt .
+STEP 3/9: COPY services/booking_api/requirements.txt .
+STEP 3/9: COPY services/availability_projector/requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+STEP 3/8: COPY requirements.txt .
+--> Using cache 5a31d3ae1f914b7da3e095c6f7fa528784ccc89e6027b42320789b1f2f842098
+--> 5a31d3ae1f91
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache f27a9f97a2e96a4183a07eaba482abdbc2eb31d66cf7db749b24aabba35af1ba
+--> f27a9f97a2e9
+STEP 5/8: COPY app ./app
+--> Using cache 5bc3fc274f566a2a131100ab4f418d675315b4592ee9dad9f628cff120c8b80c
+--> 5bc3fc274f56
+STEP 4/9: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 1103d4112a37f5b8845b96bc7d6f261a5c246299e8b0ff0853bdd9813632c9bb
+--> 1103d4112a37
+--> Using cache e5bfcbc7f008d92b2320e7805456f95a8a96aa0c17027312b496a4d50524fe29
+--> e5bfcbc7f008
+--> Using cache 6046791aa8bb4ee0b701e619ce1c1ce3445a1409174805c7ddbd60c691ebfaf9
+--> 6046791aa8bb
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache b3ea116522d481b4ae9f692c1bf3769c7ef48e6298cf615881ba1870b56eed55
+--> b3ea116522d4
+STEP 5/9: COPY common ./common
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 634389c1e1c1f36ac18d9934b125490fb534ff9968632a5a6ef06cf3914b0dae
+--> 634389c1e1c1
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+--> Using cache 4c9270e0784840b3252af6a217c32415875dad8f653c8e305c059f9813eab834
+--> 4c9270e07848
+STEP 4/9: RUN pip install --no-cache-dir -r requirements.txt
+--> Using cache 22818c7b20c23cbec67e5dc1fbc8d9397fd7f21a0c12558347a94d2ea8595163
+--> Using cache 6046791aa8bb4ee0b701e619ce1c1ce3445a1409174805c7ddbd60c691ebfaf9
+--> 6046791aa8bb
+--> Using cache 2fb69afa4dfa9a1377654c34ce54a6ad01b747ff9c6606a7a6d8d568147bf760
+--> 2fb69afa4dfa
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+--> 22818c7b20c2
+--> Using cache 8fec91831acd552908e80fe9127e74d457e3bb773b3d8bc97e945f87d1029b66
+--> 8fec91831acd
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+STEP 5/8: COPY app ./app
+STEP 4/8: RUN pip install --no-cache-dir -r requirements.txt
+STEP 5/8: COPY app ./app
+STEP 5/8: COPY app ./app
+--> Using cache cea0ca9f1630f4968d16eb0c39f283f6109df6a596e52a1aad59805048d82138
+--> cea0ca9f1630
+--> Using cache 2fb69afa4dfa9a1377654c34ce54a6ad01b747ff9c6606a7a6d8d568147bf760
+--> 2fb69afa4dfa
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+STEP 5/9: COPY common ./common
+--> Using cache c7e7d8b9541c038f81ccc724e1fa4a51248ef586772eaf608a6822b16b4655e4
+--> c7e7d8b9541c
+STEP 5/8: COPY app ./app
+STEP 5/8: COPY app ./app
+STEP 5/8: COPY app ./app
+--> Using cache 9394156b55a0d60d6a10ea163a3a458da1fe6dac68b6468d0f6f010c5d399740
+--> 9394156b55a0
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache efa99a141f10c7f0b4dc5ed949636a73694e93fc5011d5ee58b69880e05a49ac
+--> efa99a141f10
+STEP 7/8: EXPOSE 8000
+--> Using cache 62257ff6aea93420dbb9a59372acf220ef125dd6dedf8fdfd47707aa7f314a37
+--> 62257ff6aea9
+STEP 6/9: COPY services/availability_projector/app ./app
+--> Using cache d064b71ec6132ad954bf3e837706e8ac05524c99591911a35238741e53d89ed3
+--> d064b71ec613
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> Using cache 468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+COMMIT localhost/uz-admission:dev
+--> Using cache 3c6593ce9736c49a48449045641bb1ee6ede8c0487ded73dd98714c6fe1b64a9
+--> 3c6593ce9736
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> 468be77a7adf
+Successfully tagged localhost/uz-admission:dev
+--> Using cache d137062fc2e7179c3eb795ab3db28fd928d2f804dc4ab240d55c8bc57dcda69a
+--> d137062fc2e7
+--> Using cache 79c3adc47805b9de7089496ff85148de658e4ab9278ec0bd45f12d1649609503
+--> 79c3adc47805
+STEP 7/8: EXPOSE 8000
+468be77a7adfa8b09a7d2c20c8375a639be33429da78095ccce8234a7c59e19e
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+--> Using cache b2dc3cfe95f640ef9656eda3500c68c14ccae94d07bbb77d61468beabc907dba
+--> b2dc3cfe95f6
+STEP 6/9: COPY services/booking_api/app ./app
+--> Using cache 32d6169d5206b062a895e076548d44528d8e5ee75f6a7a9535a5923de193f221
+--> 32d6169d5206
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 286e947eed0cfd97f99fe3c2cb21d928a18cb47b2ab7dc644f8d225b0ed322b2
+--> 286e947eed0c
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache dd5415e4f81b1e758c11b298eb051a07d2da4755ca56bddb7b523a3f22698e94
+--> dd5415e4f81b
+--> Using cache 4c97547926a3edda4d2444e27b619837c4e2b93ab03b01d60f0a50919a509941
+--> 4c97547926a3
+STEP 6/8: ENV PYTHONUNBUFFERED=1
+--> Using cache 2f87294e4cc1c7fb068f7c8b49d85b64d40dc9e5182641852880d083142515ed
+--> 2f87294e4cc1
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+--> Using cache ab5300c8930e594671dbdf39d9088c5cb553be1df83e23bd1af3e25240f76ae1
+--> ab5300c8930e
+--> Using cache a32756340e5961f6090ababe5a00ced67c6d5686d6b32e0b629cdc2c8861c6ac
+--> a32756340e59
+--> Using cache 5e1958eaac69c17591121c357a2a81305b16613c0288b69b3413f215110a6685
+--> 5e1958eaac69
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 7/9: ENV PYTHONUNBUFFERED=1
+--> Using cache 9d9d6fc0826bcc7dafbfa916dcd759601285361a25ca2539ea851d8841d1ed82
+--> 9d9d6fc0826b
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+STEP 7/8: EXPOSE 8000
+--> Using cache b2b5fea87c5889d998bc218d37e04acc7de10732d68b56a229e621e783da9683
+--> b2b5fea87c58
+STEP 7/9: ENV PYTHONUNBUFFERED=1
+--> Using cache 1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+COMMIT localhost/uz-router:dev
+--> Using cache 3759153b5e28e38a2e9267c336c2328f5b717c2c5376e4f66db3d51ea70a58fc
+--> 3759153b5e28
+--> Using cache 15fbae402e76536b4ffbfdc5a4c65df892ac32eb0ced0f38e1975d2f00cd13d4
+--> 15fbae402e76
+--> Using cache a4ece42e9b17c7b9a6ccb6bda62caafe8e33b877c9fb969e05e59b1565b8511d
+--> a4ece42e9b17
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+--> Using cache ce62230c1e366fb0f0db98e5b063cbdfb8a9246399e172a50c16274f222bb6cc
+--> ce62230c1e36
+--> Using cache f427584b0a74e14ecdb3a86d4c14ede18448f8fc8ca59e821f51f52ab647823e
+--> f427584b0a74
+--> Using cache 574c6f72e12b2d3ab7113824af66e8a2e08a0599dab2b1b45db4cdf7b3454d22
+--> 574c6f72e12b
+STEP 8/9: EXPOSE 8000
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/8: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+STEP 8/9: EXPOSE 8000
+--> 1c8226ae5dd9
+Successfully tagged localhost/uz-router:dev
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache c30f7a909f77e7b3c003a4c7281105224d3acff8aa6f511f4bcc1ff3ab5a23e8
+--> c30f7a909f77
+--> Using cache 9924eb3a18965390bc0da06120edc43d74c037c4874dff5fc708a3f1b2d0b939
+COMMIT localhost/uz-hold-expirer:dev
+--> Using cache 97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+COMMIT localhost/uz-search-api:dev
+--> Using cache f0f7d077dc0b2cf0daca2d4ac57b522a20c3ffc31b11c0c2d9e7b22ef63d4482
+COMMIT localhost/uz-payment-mock:dev
+STEP 9/9: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+1c8226ae5dd9ddc85126f5ffa09f7bf38b0b079916f5b1ac45d8959933b1bae2
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+--> Using cache bcf4f7252f0b4459b285ece6b59f201db83a72d85f21ee7e9ca1841f31141f87
+COMMIT localhost/uz-outbox-relay:dev
+--> Using cache afa0315fa73d1414293b4387c064bfec4bd676f01c20c63a68432fec1cf2c273
+--> afa0315fa73d
+--> 97cbbf44c464
+Successfully tagged localhost/uz-search-api:dev
+--> Using cache b1d3654209646d931cfe236f069660367b508c8d21a678e5269fa88761b52a1f
+COMMIT localhost/uz-availability-projector:dev
+--> 9924eb3a1896
+Successfully tagged localhost/uz-hold-expirer:dev
+STEP 9/9: CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--no-access-log"]
+--> f0f7d077dc0b
+Successfully tagged localhost/uz-payment-mock:dev
+--> bcf4f7252f0b
+Successfully tagged localhost/uz-outbox-relay:dev
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+97cbbf44c464e278157d0a51894ddf0ff6bd9d04ef2aee8b6725753f185588d3
+--> b1d365420964
+Successfully tagged localhost/uz-availability-projector:dev
+--> Using cache 684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+COMMIT localhost/uz-booking-api:dev
+9924eb3a18965390bc0da06120edc43d74c037c4874dff5fc708a3f1b2d0b939
+f0f7d077dc0b2cf0daca2d4ac57b522a20c3ffc31b11c0c2d9e7b22ef63d4482
+bcf4f7252f0b4459b285ece6b59f201db83a72d85f21ee7e9ca1841f31141f87
+b1d3654209646d931cfe236f069660367b508c8d21a678e5269fa88761b52a1f
+--> 684eabc993c4
+Successfully tagged localhost/uz-booking-api:dev
+684eabc993c48c126af4d16517087033d0624144840b003466da10f92ab6e345
+8a989a05bcd283c9322078b9464e60e297d0ecacda9155688bfed05f2b3c768a
+1d438f5622b70331abe23ccec77b328d6d34e14eb4555f4b3957b6127e7857ef
+58368359ca3c900496798622ffa2041ec1acd929842d3c91b9752790509a6cbe
+8f5ba1aca5a2085b25f7524495b6e9c16e68267c91077f16afeda3a7bcb39a4e
+9fcb48e037d00bf7e77efe31bb94a074c21b6cca79e7c29863480ccb2d020231
+240a3c230e71515950737e9f00e525643a9b0e27b0506a287db8c464170c7452
+a19277cf2e7e0b686b9c4c5bb8c4f70c322016f7db0b2da6e301d94ed1d81197
+3885d1f6405ce6a9e0f9cfa24ea0346d8cc235cee1edb81fb3c3bcbfc670eab7
+bf8f7365cc4ff0fcc6f6f722f74d55f83c59a9624ffa33911ecbf8069d887422
+dff0e1b3e76ab36afaf7ad01ff4794ee117ef40d435debeba4298a39ef07edd2
+f44154632d2c4d4bdb5937939a142bc5df4aa0db3a6802a6b33ca0b1aec56d9f
+b52fb2334ee0b5a5cbfe940d9cd5ad42bcd9d593597600fb682fbcf816f2aeaa
+81d6914c7f9b0f9a37626d658ffd0a004870218c40d5cfe44cc68d69cb269dc6
+cdc00cdf99ab70c99c9ab3a4f81e793025799fbe5048948616b335701ab051be
+ed3b2faeb5d472de68573f7e742fee5a28a0401befdd230ceccbea3039bc566c
+67b1cea76fc2ccda4f29b53b25d2f855b10dc82e100199fedb305dbca3918dda
+c21501d2c349ab1257b9a893731feba8f70dfc9a2cbb93181c8db5497a33fc0d
+edeb5e3d190c53b692bf0472292fa7718bc2fa7e4295b4b3916adb326f1602dd
+861bbc352d19ce43150bf086cd8e169b1278cc84890e2a4d946f9f0a5f71e0f5
+0f9295fc1c443cb958e0fb9da94a0ee1cc11635df344727a196a583890714768
+14882cbd290536bb5036848d7c73ba37196eddaa0b00ac7493d16262a319ff55
+dc-c_router_1
+dc-c_booking-api_1
+dc-c_admission_1
+dc-c_search-api-1_1
+dc-c_search-api-2_1
+dc-c_redis_1
+dc-c_coord_1
+dc-c_mongo_1
+dc-c_mongodb-exporter_1
+dc-c_redpanda_1
+dc-c_payment-mock_1
+dc-c_hold-expirer_1
+dc-c_prometheus_1
+dc-c_postgres-exporter_1
+dc-c_grafana_1
+dc-c_coord-init_1
+dc-c_redpanda-init_1
+dc-c_outbox-relay_1
+dc-c_availability-projector_1
+dc-c_nginx_1
+make[1]: Leaving directory '/home/alhaff/Code/uni/distrubuted_systems/final_project'

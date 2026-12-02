@@ -132,7 +132,9 @@ export function buy(base, trip, opts) {
     m.paysOk.add(1, tags);
     const pd = decode('pay', p);
     check(pd, { 'ticketed': (x) => x.status === 'TICKETED' && x.tickets.length === seats.length });
-    for (const t of pd.tickets) console.log(`TICKET ${trip.id} ${t.ticket_id} ${orderId}`);
+    // один виклик console.log на все замовлення: кінець gracefulStop перериває ітерацію між викликами,
+    // і в лозі лишалась частина квитків замовлення (S10, 6 "відсутніх" квитків у прогоні M2)
+    if (pd.tickets.length) console.log(pd.tickets.map((t) => `TICKET ${trip.id} ${t.ticket_id} ${orderId}`).join('\n'));
     m.tickets.add(pd.tickets.length, tags);
   } else if (p.status === 402 || p.status === 410) {
     (p.status === 402 ? m.paysFailed : m.paysExpired).add(1, tags);

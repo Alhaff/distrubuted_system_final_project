@@ -21,6 +21,14 @@
 #   make test-booking      pytest Booking API проти Citus coordinator (PG_ADDR з plan.py, локально 127.0.0.1:35432)
 #   make test-admission    pytest Admission проти Redis черги (REDIS_QUEUE_ADDR з plan.py)
 #   make plan-check        перевірити правила розкладки ролей (deploy/plan.py --check)
+# S10: спостереження і відмови
+#   make check-host        deploy/check_host.sh: чекліст хоста (helper.md), таблиця OK / FAIL, код виходу
+#   make run15             M2 у фоні: reset, seed, regions.js 15 хв (RATE 5 на DC, FOREIGN_SHARE 0.2), checker,
+#                          рестарти, посилання на дашборд: results/M2/summary.md (лог results/M2/run.log);
+#                          RUN15_FG=1 на передньому плані, DURATION, RATE, SKIP_RESET=1
+#   make dashboard         перегенерувати infra/grafana/dashboards/uz.json (gen_dashboard.py)
+#   tools/chaos.sh stop|pause|unpause|start <контейнер> | dc-down|dc-up <dc> | net-down|net-up (results/chaos.log)
+# Grafana: GRAFANA_PORT DC з роллю obs (локально 127.0.0.1:33000), дашборд /d/uz-main
 # Mongo rs0 (S8): tools/mongo_rs.sh status|primary|add|remove, MONGO_ADDR = поточний PRIMARY з хоста.
 # Адреси з хоста (COORD_ADDR, PG_ADDR, MONGO_ADDR, REDIS_ADDR) за замовчуванням з plan.py, host.containers.internal
 #   замінено на 127.0.0.1. Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port>,
@@ -49,7 +57,7 @@ REDIS_ADDR ?= $(call LOCAL,REDIS_QUEUE_ADDR)
 FORMAT    ?= json
 ADMISSION ?= on
 
-.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit open-sale read-only regions test-router check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
+.PHONY: check-host run15 dashboard podman-socket plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit open-sale read-only regions test-router check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -57,14 +65,18 @@ plan:
 plan-check:
 	$(PLAN) $(INVENTORY) --check
 
+# Роль hostmon (S10) читає сокет Podman користувача
+podman-socket:
+	@systemctl --user is-active -q podman.socket || systemctl --user enable --now podman.socket
+
 up-local: INVENTORY = deploy/inventory.local.yml
-up-local: plan
+up-local: plan podman-socket
 	@set -e; for dc in $$($(PLAN) $(INVENTORY) --list); do \
 	  echo "== $$dc"; \
 	  $(COMPOSE) -p $$dc --env-file deploy/hosts/$$dc.env $$($(PLAN) $(INVENTORY) --files $$dc) up -d --build $(UP_FLAGS); \
 	done
 
-up: plan
+up: plan podman-socket
 	@test -n "$(HOST)" || { echo "вкажи HOST=dc-a"; exit 1; }
 	$(COMPOSE) -p $(HOST) --env-file deploy/hosts/$(HOST).env $$($(PLAN) $(INVENTORY) --files $(HOST)) up -d --build $(UP_FLAGS)
 
@@ -123,6 +135,18 @@ read-only:
 regions: venv
 	-$(call K6,regions)
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py --k6-log results/regions/k6.log
+
+check-host:
+	@deploy/check_host.sh --inventory $(INVENTORY)
+
+dashboard:
+	python3 infra/grafana/gen_dashboard.py
+
+run15:
+	@mkdir -p results/M2
+	@if [ "$(RUN15_FG)" = 1 ]; then tools/run15.sh 2>&1 | tee results/M2/run.log; else \
+	  nohup tools/run15.sh > results/M2/run.log 2>&1 & \
+	  echo "run15 у фоні (pid $$!): tail -f results/M2/run.log, підсумок results/M2/summary.md"; fi
 
 check-invariants: venv
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py

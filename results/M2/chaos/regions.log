@@ -1,0 +1,428 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+mkdir -p results/regions && rm -f results/regions/k6.log && RATE=3 DURATION=4m FORMAT=json ADMISSION=on podman-compose -p dc-a --env-file deploy/hosts/dc-a.env -f deploy/roles/load.yml run --rm k6 run --quiet --summary-export=/results/regions/summary.json --console-output=/results/regions/k6.log /load/regions.js
+time="2026-12-02T18:38:26+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0073] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51258->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0073] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51270->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0074] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51282->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0074] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51288->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0074] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51298->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0074] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:51312->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0075] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0075] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0075] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0076] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0076] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0076] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0077] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0077] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0077] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0078] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0078] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0078] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0079] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0079] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0079] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0080] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0080] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0080] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0081] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0081] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0081] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0082] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0082] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0082] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0083] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0083] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0083] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0084] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0084] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0084] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0085] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0085] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0085] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0086] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0086] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0086] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0087] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0087] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0087] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0088] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0088] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0088] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0089] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0089] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0089] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0091] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0091] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0091] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0092] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0092] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0092] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0093] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0093] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0093] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0094] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0094] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0094] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0095] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0095] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0095] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0096] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0096] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0096] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0097] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0097] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0097] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0098] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0098] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0098] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0099] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0099] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0099] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0100] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0100] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0100] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0101] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0101] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0101] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0102] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0102] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0102] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0103] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0103] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0103] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0104] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0104] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0104] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0105] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0105] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0105] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0106] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0106] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0106] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0107] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0107] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0107] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0108] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0108] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0108] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0109] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0109] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0109] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0110] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0110] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0110] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0111] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0111] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0111] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0112] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0112] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0112] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0113] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0113] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0113] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0114] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0114] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0114] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0115] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0115] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0115] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0116] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0116] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0116] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0117] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0117] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0117] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0118] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0118] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0118] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0119] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0119] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0119] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0135] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0135] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0135] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0136] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0136] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0136] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0137] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0137] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0137] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0138] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0138] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0138] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0139] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0139] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0139] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0140] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0140] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0140] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0141] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0141] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0141] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0142] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0142] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0142] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0143] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0143] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0143] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0144] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0144] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0144] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0145] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0145] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0145] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0146] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0146] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0146] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0147] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0147] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0147] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0166] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0166] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0166] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0167] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0167] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0167] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0168] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0168] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0168] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0169] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0169] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": dial tcp 169.254.1.2:28080: connect: connection refused"[0K
+[33mWARN[0m[0170] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:32998->169.254.1.2:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0170] Request Failed                                [33merror[0m="Post \"http://host.containers.internal:28080/api/queue/join\": read tcp 10.89.4.16:33000->169.254.1.2:28080: read: connection reset by peer"[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [31m✗[0m [37m'rate>0.99'[0m [37mrate[0m=[36m98.03%[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m443.62ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m142.01ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m553.65ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.03s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.12s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.56s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.1s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.19s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.41s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [31m✗[0m [37m'count==0'[0m [37mcount[0m=[36m507[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m10325[0m  [2;36m42.374081/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m98.03%[0m [2;36m10122 out of 10325[0m[0K
+    checks_failed[2;37m......:[0m [36m1.96%[0m  [2;36m203 out of 10325[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [31m✗ hold 201 or 409[0m[0K
+      [31m↳  89% — ✓ 1648 / ✗ 203[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [32m✓ pay 200, 402 or 410[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    admission_rejected[2;37m.......................:[0m [36m304[0m    [2;36m1.247624/s[0m[0K
+    holds_conflict[2;37m...........................:[0m [36m8[0m      [2;36m0.032832/s[0m[0K
+    holds_created[2;37m............................:[0m [36m1648[0m   [2;36m6.763437/s[0m[0K
+    pays_failed[2;37m..............................:[0m [36m172[0m    [2;36m0.705893/s[0m[0K
+    pays_ticketed[2;37m............................:[0m [36m1476[0m   [2;36m6.057544/s[0m[0K
+    queue_wait[2;37m...............................:[0m avg=[36m1.01s[0m    p(50)=[36m1s[0m       p(95)=[36m1.03s[0m    p(99)=[36m1.05s[0m    max=[36m1.15s[0m   [0K
+    rate_limited[2;37m.............................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    server_errors[2;37m............................:[0m [36m507[0m    [2;36m2.080742/s[0m[0K
+    tickets_issued[2;37m...........................:[0m [36m2223[0m   [2;36m9.123252/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m........................:[0m avg=[36m94.73ms[0m  p(50)=[36m5.33ms[0m   p(95)=[36m636.82ms[0m p(99)=[36m1.01s[0m    max=[36m2.56s[0m   [0K
+      { expected_response:true }[2;37m.............:[0m avg=[36m99.46ms[0m  p(50)=[36m6.04ms[0m   p(95)=[36m650.43ms[0m p(99)=[36m980ms[0m    max=[36m2.56s[0m   [0K
+      { name:hold,dc:dc-a,region:foreign }[2;37m...:[0m avg=[36m24.32ms[0m  p(50)=[36m2.8ms[0m    p(95)=[36m73ms[0m     p(99)=[36m190.31ms[0m max=[36m2s[0m      [0K
+      { name:hold,dc:dc-a,region:local }[2;37m.....:[0m avg=[36m21.68ms[0m  p(50)=[36m9.97ms[0m   p(95)=[36m60.09ms[0m  p(99)=[36m205.64ms[0m max=[36m443.62ms[0m[0K
+      { name:hold,dc:dc-b,region:foreign }[2;37m...:[0m avg=[36m25.46ms[0m  p(50)=[36m14.27ms[0m  p(95)=[36m81.94ms[0m  p(99)=[36m137.32ms[0m max=[36m142.01ms[0m[0K
+      { name:hold,dc:dc-b,region:local }[2;37m.....:[0m avg=[36m25.27ms[0m  p(50)=[36m10.17ms[0m  p(95)=[36m73.87ms[0m  p(99)=[36m250.76ms[0m max=[36m553.65ms[0m[0K
+      { name:hold,dc:dc-c,region:foreign }[2;37m...:[0m avg=[36m30.59ms[0m  p(50)=[36m7.82ms[0m   p(95)=[36m87.35ms[0m  p(99)=[36m226.28ms[0m max=[36m2.03s[0m   [0K
+      { name:hold,dc:dc-c,region:local }[2;37m.....:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+      { name:pay,dc:dc-a,region:foreign }[2;37m....:[0m avg=[36m631.05ms[0m p(50)=[36m582.63ms[0m p(95)=[36m2.02s[0m    p(99)=[36m2.11s[0m    max=[36m2.12s[0m   [0K
+      { name:pay,dc:dc-a,region:local }[2;37m......:[0m avg=[36m578.39ms[0m p(50)=[36m520.49ms[0m p(95)=[36m1.31s[0m    p(99)=[36m2.11s[0m    max=[36m2.56s[0m   [0K
+      { name:pay,dc:dc-b,region:foreign }[2;37m....:[0m avg=[36m648.31ms[0m p(50)=[36m622.68ms[0m p(95)=[36m1.06s[0m    p(99)=[36m2.09s[0m    max=[36m2.1s[0m    [0K
+      { name:pay,dc:dc-b,region:local }[2;37m......:[0m avg=[36m582.79ms[0m p(50)=[36m513.15ms[0m p(95)=[36m2.07s[0m    p(99)=[36m2.14s[0m    max=[36m2.19s[0m   [0K
+      { name:pay,dc:dc-c,region:foreign }[2;37m....:[0m avg=[36m605.21ms[0m p(50)=[36m529.29ms[0m p(95)=[36m2.07s[0m    p(99)=[36m2.12s[0m    max=[36m2.41s[0m   [0K
+      { name:pay,dc:dc-c,region:local }[2;37m......:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+    http_req_failed[2;37m..........................:[0m [36m7.80%[0m  [2;36m913 out of 11705[0m[0K
+    http_reqs[2;37m................................:[0m [36m11705[0m  [2;36m48.037638/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.......................:[0m [36m8[0m      [2;36m0.032832/s[0m[0K
+    iteration_duration[2;37m.......................:[0m avg=[36m1.37s[0m    p(50)=[36m1.47s[0m    p(95)=[36m2.23s[0m    p(99)=[36m3.18s[0m    max=[36m5.14s[0m   [0K
+    iterations[2;37m...............................:[0m [36m2155[0m   [2;36m8.844179/s[0m[0K
+    vus[2;37m......................................:[0m [36m4[0m      [2;36mmin=4[0m            [2;36mmax=21[0m[0K
+    vus_max[2;37m..................................:[0m [36m26[0m     [2;36mmin=18[0m           [2;36mmax=26[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m............................:[0m [36m11 MB[0m  [2;36m44 kB/s[0m[0K
+    data_sent[2;37m................................:[0m [36m3.4 MB[0m [2;36m14 kB/s[0m[0K
+[0K
+[0K
+[0K
+[31mERRO[0m[0243] thresholds on metrics 'checks, server_errors' have been crossed [0K
+make: [Makefile:136: regions] Error 99 (ignored)
+Invariant Checker v1, PG 127.0.0.1:35432, усі рейси
+  місця: SOLD 19799
+  holds: CONFIRMED 13202, CANCELLED 1438
+  orders: TICKETED 13202, PAYMENT_FAILED 1438
+  payments: FAILED 1438, SUCCEEDED 13202
+  tickets: ACTIVE 19799
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 2223 квитків у лозі, рейсів 40, вікно 16:38:25..16:42:31 UTC, у tickets за вікном і id 2223
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

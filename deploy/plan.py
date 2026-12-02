@@ -9,6 +9,8 @@
   4. кожен DC з db є точкою входу (edge) і має свій k6 (load);
   5. k6 по можливості не на хості з БД: окремий клієнт (db: false) отримує load.
 Події (events), Payment Mock і Hold Expirer (services), спостереження (obs) стоять з coordinator.
+S10: роль hostmon (CPU і пам'ять контейнерів) отримує перший DC кожного host; поруч з .env пишуться
+targets Prometheus deploy/hosts/prometheus/*.json (file_sd, мітка dc у кожного).
 Якщо roles задано хоча б в одному DC, явні списки мають бути в усіх (ручна розкладка); standby шарда
 тоді йде за першим primary з іншого DC, який ще не має standby, або за standby_of: <dc>.
 
@@ -24,10 +26,13 @@ EDGE_REDIS_ADDRS (S8: Redis усіх DC з edge, для інвалідації �
     python3 deploy/plan.py INV --check         # перевірити правила (код 1, якщо порушено)
     python3 deploy/plan.py INV --list          # DC, які мають що піднімати (up)
     python3 deploy/plan.py INV --files dc-a    # аргументи -f для podman-compose
+    python3 deploy/plan.py INV --role obs      # DC з роллю (S10)
+    python3 deploy/plan.py INV --ports dc-a    # VAR=порт усіх ролей DC, що піднімаються (S10)
     python3 deploy/plan.py INV --get COORD_ADDR [--dc dc-a] [--local]   # значення з .env;
                                                # --local: host.containers.internal -> 127.0.0.1
 """
 import argparse
+import json
 import os
 import pathlib
 import sys
@@ -61,6 +66,7 @@ PORTS = {
     "GRAFANA_PORT": 3000,
     "PG_EXPORTER_PORT": 9187,
     "MONGO_EXPORTER_PORT": 9216,
+    "CONTAINER_EXPORTER_PORT": 9882,   # S10: prometheus-podman-exporter (роль hostmon, один на хост)
 }
 
 # Порти, які роль публікує (для таблиці). Ролі в порядку виводу.
@@ -70,11 +76,12 @@ ROLE_PORTS = {
     "coord-standby": ["PG_COORD_PORT"],
     "shard-primary": ["PG_SHARD_PRIMARY_PORT"],
     "shard-standby": ["PG_SHARD_STANDBY_PORT"],
-    "mongo": ["MONGO_PORT"],
+    "mongo": ["MONGO_PORT", "MONGO_EXPORTER_PORT"],
     "mongo-arbiter": ["MONGO_ARBITER_PORT"],
     "events": ["KAFKA_PORT", "KAFKA_ADMIN_PORT", "RELAY_PORT", "PROJECTOR_PORT"],
     "services": ["PAYMENT_PORT", "EXPIRER_PORT"],
-    "obs": ["PROMETHEUS_PORT", "PG_EXPORTER_PORT"],
+    "obs": ["PROMETHEUS_PORT", "GRAFANA_PORT", "PG_EXPORTER_PORT"],
+    "hostmon": ["CONTAINER_EXPORTER_PORT"],
     "load": [],
 }
 RUN_ONLY = {"load"}          # не входить в up: k6 запускається разово (make smoke)
@@ -185,7 +192,18 @@ def load(path: str) -> tuple[list[dict], dict, bool]:
         manual_layout(dcs)
     else:
         auto_layout(dcs)
+    assign_hostmon(dcs)
     return dcs, shared_env(inv, dcs), manual
+
+
+def assign_hostmon(dcs: list[dict]) -> None:
+    """S10: CPU і пам'ять контейнерів знімає prometheus-podman-exporter, по одному на фізичний хост
+    (він бачить усі контейнери користувача). Роль отримує перший DC кожного host, не з інвентаря."""
+    seen = set()
+    for d in dcs:
+        if d["host"] not in seen and "hostmon" not in d["roles"]:
+            d["roles"].insert(len(d["roles"]) - ("load" in d["roles"]), "hostmon")
+        seen.add(d["host"])
 
 
 def first(dcs: list[dict], role: str) -> dict | None:
@@ -355,6 +373,42 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+# ---------- targets Prometheus (S10) ----------
+
+# Сервіси з /metrics: роль -> [(job, змінна порту)]. search: лише search-api-1 (друга копія без порту).
+SERVICE_JOBS = {
+    "edge": [("booking", "BOOKING_PORT"), ("admission", "ADMISSION_PORT"), ("search", "SEARCH_PORT"),
+             ("router", "ROUTER_PORT")],
+    "services": [("payment", "PAYMENT_PORT"), ("expirer", "EXPIRER_PORT")],
+    "events": [("relay", "RELAY_PORT"), ("projector", "PROJECTOR_PORT")],
+}
+PG_ROLES = {"coord": "PG_COORD_PORT", "coord-standby": "PG_COORD_PORT",
+            "shard-primary": "PG_SHARD_PRIMARY_PORT", "shard-standby": "PG_SHARD_STANDBY_PORT"}
+
+
+def prom_targets(dcs: list[dict]) -> dict[str, list[dict]]:
+    """file_sd для Prometheus ролі obs: файл -> [{targets, labels}], мітка dc у кожного target.
+    postgres.json: адреси самих PG (host:port/db), Prometheus ходить до них через postgres_exporter
+    ролі obs (multi-target /probe), тому окремий exporter біля кожного PG не потрібен."""
+    out = {k: [] for k in ("services", "postgres", "mongodb", "redpanda", "containers")}
+    for d in dcs:
+        base = {"dc": d["name"]}
+        for r in d["roles"]:
+            for job, var in SERVICE_JOBS.get(r, []):
+                out["services"].append({"targets": [addr(d, var)], "labels": {**base, "job": job}})
+            if r in PG_ROLES:
+                out["postgres"].append({"targets": [f"{addr(d, PG_ROLES[r])}/uz"],
+                                        "labels": {**base, "pg_role": role_label(d, r)}})
+        if "mongo" in d["roles"]:
+            out["mongodb"].append({"targets": [addr(d, "MONGO_EXPORTER_PORT")], "labels": base})
+        if "events" in d["roles"]:
+            out["redpanda"].append({"targets": [addr(d, "KAFKA_ADMIN_PORT")], "labels": base})
+        if "hostmon" in d["roles"]:
+            out["containers"].append({"targets": [addr(d, "CONTAINER_EXPORTER_PORT")],
+                                      "labels": {"host_dc": d["name"]}})
+    return out
+
+
 def env_of(text: str) -> dict:
     return dict(l.split("=", 1) for l in text.splitlines() if l and not l.startswith("#") and "=" in l)
 
@@ -369,6 +423,8 @@ def main() -> None:
     ap.add_argument("--get", metavar="VAR", help="значення змінної з .env DC")
     ap.add_argument("--dc", help="DC для --get (за замовчуванням перший)")
     ap.add_argument("--local", action="store_true", help="--get: host.containers.internal -> 127.0.0.1")
+    ap.add_argument("--role", metavar="ROLE", help="DC, у яких є роль (S10: obs для Grafana)")
+    ap.add_argument("--ports", metavar="DC", help="порти, які публікують ролі DC (S10: check_host.sh)")
     a = ap.parse_args()
     dcs, shared, manual = load(a.inventory)
     by_name = {d["name"]: d for d in dcs}
@@ -388,6 +444,14 @@ def main() -> None:
         if v is None:
             sys.exit(f"plan.py: змінної {a.get} немає в .env {dc['name']}")
         print(v.replace("host.containers.internal", "127.0.0.1") if a.local else v)
+        return
+    if a.role:
+        print(" ".join(d["name"] for d in dcs if a.role in d["roles"]))
+        return
+    if a.ports:
+        dc = by_name.get(a.ports) or sys.exit(f"plan.py: DC {a.ports} немає в інвентарі")
+        print(" ".join(f"{v}={port(dc['port_prefix'], PORTS[v])}" for r in up_roles(dc)
+                       for v in ROLE_PORTS.get(r, [])))
         return
     if a.table:
         print(table(dcs))
@@ -410,6 +474,11 @@ def main() -> None:
         out = HOSTS_DIR / f"{dc['name']}.env"
         out.write_text(render(dc, dcs, shared))
         print(f"{out.relative_to(ROOT.parent)}: {', '.join(role_label(dc, r) for r in dc['roles'])}")
+    sd = HOSTS_DIR / "prometheus"
+    sd.mkdir(exist_ok=True)
+    for name, groups in prom_targets(dcs).items():
+        (sd / f"{name}.json").write_text(json.dumps(groups, indent=1) + "\n")
+    print(f"{sd.relative_to(ROOT.parent)}/*.json: targets Prometheus (file_sd)")
 
 
 if __name__ == "__main__":

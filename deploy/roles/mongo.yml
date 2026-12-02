@@ -29,6 +29,16 @@ services:
       retries: 12
       start_period: 10s
 
+  # S10: метрики члена rs0 (mongodb_members_state, optimeDate для лагу), за адресою хоста, як інші ролі
+  mongodb-exporter:
+    image: docker.io/percona/mongodb_exporter:0.47.1
+    command: ["--mongodb.uri=mongodb://${HOST_ADDR}:${MONGO_PORT}/?directConnection=true",
+              "--collector.replicasetstatus", "--compatible-mode"]
+    ports:
+      - "${MONGO_EXPORTER_PORT}:9216"
+    networks: [dc]
+    restart: unless-stopped
+
 volumes:
   mongodata: {}
 
