@@ -3,7 +3,8 @@
 # S3: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
 # ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx.
 # S4: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
-# Admission і auth_request додаються в S5.
+# S5: Admission (черга допуску, /check для auth_request), ADMISSION=off вимикає перевірку токена в nginx
+# (infra/nginx/admission.envsh). Booking API збирається з контексту кореня (common/booking_pb2.py).
 # Інші ролі (PG, Payment Mock) лише за адресою з .env.
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
@@ -11,12 +12,14 @@ services:
     image: docker.io/library/nginx:1.27-alpine
     environment:
       DC_NAME: ${DC_NAME}
+      ADMISSION: ${ADMISSION:-on}
     volumes:
       - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
+      - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,Z
     ports:
       - "${EDGE_PORT}:8080"
     networks: [dc]
-    depends_on: [booking-api, search-api-1, search-api-2]   # nginx резолвить upstream при старті
+    depends_on: [booking-api, search-api-1, search-api-2, admission]   # nginx резолвить upstream при старті
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
@@ -26,7 +29,9 @@ services:
 
   booking-api:
     image: localhost/uz-booking-api:dev
-    build: ../../services/booking_api
+    build:
+      context: ../..
+      dockerfile: services/booking_api/Dockerfile
     environment:
       DC_NAME: ${DC_NAME}
       PG_ADDR: ${HOST_ADDR}:${PG_COORD_PORT}   # у S6 стане ${BOOKING_DB_ADDR} з plan.py
@@ -43,6 +48,28 @@ services:
       PG_SYNC: ${PG_SYNC:-on}
     ports:
       - "${BOOKING_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  admission:
+    image: localhost/uz-admission:dev
+    build: ../../services/admission
+    environment:
+      DC_NAME: ${DC_NAME}
+      DCS: ${DCS}
+      QUEUE_MODE: ${QUEUE_MODE:-global}
+      REDIS_QUEUE_ADDR: ${REDIS_QUEUE_ADDR}
+      REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
+      ADMIT_RATE: ${ADMIT_RATE:-100}
+      ADMISSION_SECRET: ${ADMISSION_SECRET}
+      ADMISSION_TOKEN_TTL_S: ${ADMISSION_TOKEN_TTL_S:-900}
+    ports:
+      - "${ADMISSION_PORT}:8000"
     networks: [dc]
     restart: unless-stopped
     healthcheck:

@@ -35,7 +35,7 @@
 | Метрика | Тип | Мітки | Що |
 |---|---|---|---|
 | `admission_queue_length` | gauge | `dc, sale_id` | розмір черги |
-| `admission_admitted_total` | counter | `dc, sale_id` | видані токени |
+| `admission_admitted_total` | counter | `dc, sale_id` | допущені користувачі (приріст `admitted`, рахує лише лідер циклу), а не кожна відповідь status з токеном |
 | `admission_check_total` | counter | `dc, result` | `auth_request`: `ok`, `missing`, `invalid`, `expired` |
 | `admission_admit_rate` | gauge | `dc` | поточний `ADMIT_RATE` (з урахуванням `QUEUE_MODE`) |
 

@@ -1,7 +1,9 @@
 """Booking API (Р2): hold, оплата з confirm, скасування hold, стан замовлення.
 
 Контракт: contracts/openapi.yaml (tag booking). SQL-функції: db/booking_functions.sql.
-Поки лише JSON; Protobuf додається в S5. Токен допуску перевіряє nginx (auth_request, S5).
+Формат: JSON за замовчуванням, application/x-protobuf (common/booking_pb2.py з contracts/booking.proto)
+для тіла hold і pay за Content-Type; відповідь і ErrorResponse у Protobuf, якщо Accept містить
+application/x-protobuf. Токен допуску перевіряє nginx (auth_request до Admission), сюди він не доходить.
 
 Змінні оточення:
     DC_NAME        мітка dc у метриках і подіях
@@ -14,6 +16,7 @@
     PG_SYNC        on / off, лише мітка sync для booking_confirm_seconds (E5)
 """
 import asyncio
+import json
 import os
 import time
 import uuid
@@ -30,7 +33,10 @@ from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
-from pydantic import BaseModel, Field, field_validator
+from google.protobuf.message import DecodeError
+from pydantic import BaseModel, Field, ValidationError, field_validator
+
+from common import booking_pb2 as pb
 
 from . import metrics as m
 
@@ -88,11 +94,63 @@ class ApiError(Exception):
         self.status, self.code, self.message, self.extra = status, code, message, extra
 
 
-def err(status: int, code: str, message: str, **extra) -> JSONResponse:
+PROTO = "application/x-protobuf"
+
+
+def wants_proto(request: Request | None) -> bool:
+    return request is not None and PROTO in request.headers.get("accept", "")
+
+
+def err(status: int, code: str, message: str, request: Request | None = None, **extra) -> Response:
     headers = {}
     if "retry_after_s" in extra:
         headers["Retry-After"] = str(extra["retry_after_s"])
+    if wants_proto(request):
+        body = pb.ErrorResponse(code=code, message=message, retry_after_s=extra.get("retry_after_s", 0),
+                                unavailable_seats=extra.get("unavailable_seats", []))
+        return Response(body.SerializeToString(), status_code=status, headers=headers, media_type=PROTO)
     return JSONResponse({"code": code, "message": message, **extra}, status_code=status, headers=headers)
+
+
+# --------------------------------------------------------------------- кодування
+# Proto -> dict з тими самими іменами полів, що в JSON; далі однакова валідація pydantic.
+def hold_req_dict(msg: pb.HoldRequest) -> dict:
+    return {"trip_id": msg.trip_id, "wagon_no": msg.wagon_no, "seats": list(msg.seats), "user_id": msg.user_id}
+
+
+def pay_req_dict(msg: pb.PayRequest) -> dict:
+    return {"trip_id": msg.trip_id, "order_id": msg.order_id,
+            "passengers": [{"seat_no": p.seat_no, "name": p.name} for p in msg.passengers]}
+
+
+def hold_resp_pb(d: dict) -> pb.HoldResponse:
+    return pb.HoldResponse(**d)
+
+
+def pay_resp_pb(d: dict) -> pb.PayResponse:
+    return pb.PayResponse(
+        order_id=d["order_id"], status=pb.OrderStatus.Value(d["status"]),
+        tickets=[pb.Ticket(**{k: t[k] for k in ("ticket_id", "wagon_no", "seat_no", "passenger_name", "price_kop")})
+                 for t in d["tickets"]])
+
+
+async def parse_body(request: Request, model, pb_cls, to_dict):
+    raw = await request.body()
+    try:
+        if request.headers.get("content-type", "").startswith(PROTO):
+            data = to_dict(pb_cls.FromString(raw))
+        else:
+            data = json.loads(raw)
+        return model.model_validate(data)
+    except (DecodeError, ValueError) as e:   # ValidationError теж ValueError
+        msg = str(e.errors()[:3]) if isinstance(e, ValidationError) else f"bad body: {type(e).__name__}"
+        raise ApiError(400, "VALIDATION_ERROR", msg)
+
+
+def respond(request: Request, payload: dict, status: int, to_pb) -> Response:
+    if wants_proto(request):
+        return Response(to_pb(payload).SerializeToString(), status_code=status, media_type=PROTO)
+    return JSONResponse(payload, status_code=status)
 
 
 def ms(ts: datetime) -> int:
@@ -157,23 +215,24 @@ async def observe(request: Request, call_next):
 
 
 @app.exception_handler(RequestValidationError)
-async def on_validation(_: Request, exc: RequestValidationError):
-    return err(400, "VALIDATION_ERROR", str(exc.errors()[:3]))
+async def on_validation(request: Request, exc: RequestValidationError):
+    return err(400, "VALIDATION_ERROR", str(exc.errors()[:3]), request)
 
 
 @app.exception_handler(ApiError)
-async def on_api_error(_: Request, exc: ApiError):
-    return err(exc.status, exc.code, exc.message, **exc.extra)
+async def on_api_error(request: Request, exc: ApiError):
+    return err(exc.status, exc.code, exc.message, request, **exc.extra)
 
 
 @app.exception_handler(psycopg.OperationalError)
-async def on_db_down(_: Request, exc: psycopg.OperationalError):
-    return err(503, "SHARD_UNAVAILABLE", f"database unavailable: {type(exc).__name__}", retry_after_s=2)
+async def on_db_down(request: Request, exc: psycopg.OperationalError):
+    return err(503, "SHARD_UNAVAILABLE", f"database unavailable: {type(exc).__name__}", request,
+               retry_after_s=2)
 
 
 @app.exception_handler(TimeoutError)
-async def on_pool_timeout(_: Request, exc: TimeoutError):
-    return err(503, "SHARD_UNAVAILABLE", "database pool timeout", retry_after_s=2)
+async def on_pool_timeout(request: Request, exc: TimeoutError):
+    return err(503, "SHARD_UNAVAILABLE", "database pool timeout", request, retry_after_s=2)
 
 
 @app.get("/healthz")
@@ -194,9 +253,10 @@ def need_key(key: str | None) -> str:
 
 # --------------------------------------------------------------------- hold
 @app.post("/api/booking/trips/{trip_id}/holds", status_code=201)
-async def create_hold(trip_id: int, body: HoldRequest,
+async def create_hold(request: Request, trip_id: int,
                       idempotency_key: str | None = Header(default=None)):
     key = need_key(idempotency_key)
+    body = await parse_body(request, HoldRequest, pb.HoldRequest, hold_req_dict)
     if body.trip_id != trip_id:
         raise ApiError(400, "VALIDATION_ERROR", "trip_id in body does not match path")
     t0 = time.perf_counter()
@@ -234,7 +294,7 @@ async def create_hold(trip_id: int, body: HoldRequest,
             "expires_at_ms": ms(row["expires_at"]), "amount_kop": kop(row["amount_uah"]),
             "replayed": result == "replay",
         }
-        return JSONResponse(payload, status_code=200 if result == "replay" else 201)
+        return respond(request, payload, 200 if result == "replay" else 201, hold_resp_pb)
     except (psycopg.OperationalError, TimeoutError):
         result = "shard_unavailable"
         raise
@@ -315,16 +375,17 @@ async def refund(provider_ref: str) -> None:
 
 
 @app.post("/api/booking/trips/{trip_id}/orders/{order_id}/pay")
-async def pay(trip_id: int, order_id: uuid.UUID, body: PayRequest,
+async def pay(request: Request, trip_id: int, order_id: uuid.UUID,
               idempotency_key: str | None = Header(default=None)):
     key = need_key(idempotency_key)
+    body = await parse_body(request, PayRequest, pb.PayRequest, pay_req_dict)
     if body.trip_id != trip_id or body.order_id != order_id:
         raise ApiError(400, "VALIDATION_ERROR", "trip_id / order_id in body do not match path")
     t0 = time.perf_counter()
     result = "error"
     try:
         result, resp = await _pay(trip_id, order_id, body, key)
-        return resp
+        return respond(request, resp, 200, pay_resp_pb)
     except ApiError as e:
         result = {402: "payment_failed", 410: "hold_expired"}.get(e.status, "error")
         if e.extra.pop("_late", False):

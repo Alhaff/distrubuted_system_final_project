@@ -1,0 +1,8 @@
+#!/bin/sh
+# Виконується (source) образом nginx до envsubst шаблонів: ADMISSION=on|off -> ADMISSION_AUTH для
+# директиви auth_request у nginx.conf.template ("/_check" або "off"). off потрібен для E3, E4.
+case "${ADMISSION:-on}" in
+  off) export ADMISSION_AUTH=off ;;
+  *)   export ADMISSION_AUTH=/_check ;;
+esac
+echo "admission.envsh: ADMISSION=${ADMISSION:-on}, auth_request ${ADMISSION_AUTH}"

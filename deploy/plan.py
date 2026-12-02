@@ -3,6 +3,9 @@
 
 S0: лише .env і список ролей з інвентаря. Автоматична розкладка ролей
 (primary/standby, coordinator, голоси Mongo) додається в S7.
+S5: REDIS_QUEUE_ADDR (Redis спільної черги: DC queue_dc з інвентаря, інакше перший DC з роллю edge)
+і ADMISSION_SECRET (змінна оточення ADMISSION_SECRET, інакше admission_secret з інвентаря, інакше
+локальний ключ розробки). На всіх хостах plan.py має отримати той самий секрет.
 
 Використання:
     python3 deploy/plan.py deploy/inventory.local.yml          # згенерувати .env усіх DC
@@ -10,6 +13,7 @@ S0: лише .env і список ролей з інвентаря. Автома
     python3 deploy/plan.py deploy/inventory.local.yml --files dc-a  # аргументи -f для podman-compose
 """
 import argparse
+import os
 import pathlib
 import sys
 
@@ -54,7 +58,10 @@ def env_key(dc_name: str) -> str:
     return dc_name.upper().replace("-", "_")  # dc-a -> DC_A
 
 
-def load(path: str) -> list[dict]:
+DEV_SECRET = "uz-local-dev-secret"
+
+
+def load(path: str) -> tuple[list[dict], dict]:
     inv = yaml.safe_load(pathlib.Path(path).read_text())
     dcs = inv["dcs"]
     names = [d["name"] for d in dcs]
@@ -71,10 +78,18 @@ def load(path: str) -> list[dict]:
                 sys.exit(f"plan.py: немає role-файлу deploy/roles/{r}.yml для {d['name']}")
         if not d.get("roles"):
             sys.exit(f"plan.py: для {d['name']} не задано roles (автоматична розкладка буде в S7)")
-    return dcs
+    queue_dc = inv.get("queue_dc") or next((d["name"] for d in dcs if "edge" in d["roles"]), names[0])
+    if queue_dc not in names:
+        sys.exit(f"plan.py: queue_dc {queue_dc} немає в інвентарі")
+    q = next(d for d in dcs if d["name"] == queue_dc)
+    shared = {
+        "REDIS_QUEUE_ADDR": f"{q['host']}:{port(q['port_prefix'], PORTS['REDIS_PORT'])}",
+        "ADMISSION_SECRET": os.environ.get("ADMISSION_SECRET") or inv.get("admission_secret") or DEV_SECRET,
+    }
+    return dcs, shared
 
 
-def render(dc: dict, dcs: list[dict]) -> str:
+def render(dc: dict, dcs: list[dict], shared: dict) -> str:
     lines = [
         "# Згенеровано deploy/plan.py. Не редагувати вручну.",
         f"DC_NAME={dc['name']}",
@@ -91,6 +106,8 @@ def render(dc: dict, dcs: list[dict]) -> str:
         lines.append(f"{key}_HOST={d['host']}")
         for k, s in PORTS.items():
             lines.append(f"{key}_{k.removesuffix('_PORT')}_ADDR={d['host']}:{port(d['port_prefix'], s)}")
+    lines += ["", "# Спільне для всіх DC (S5: черга допуску)"]
+    lines += [f"{k}={v}" for k, v in shared.items()]
     return "\n".join(lines) + "\n"
 
 
@@ -100,7 +117,7 @@ def main() -> None:
     ap.add_argument("--list", action="store_true", help="вивести імена DC")
     ap.add_argument("--files", metavar="DC", help="вивести -f аргументи role-файлів для DC")
     a = ap.parse_args()
-    dcs = load(a.inventory)
+    dcs, shared = load(a.inventory)
 
     if a.list:
         print(" ".join(d["name"] for d in dcs))
@@ -115,7 +132,7 @@ def main() -> None:
     HOSTS_DIR.mkdir(exist_ok=True)
     for dc in dcs:
         out = HOSTS_DIR / f"{dc['name']}.env"
-        out.write_text(render(dc, dcs))
+        out.write_text(render(dc, dcs, shared))
         print(f"{out.relative_to(ROOT.parent)}: edge :{port(dc['port_prefix'], PORTS['EDGE_PORT'])}, roles {dc['roles']}")
 
 

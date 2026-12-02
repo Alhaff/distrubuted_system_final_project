@@ -6,11 +6,14 @@
 #   make ps                стан контейнерів усіх DC
 #   make check-local       curl edge кожного DC
 #   make health            curl /healthz усіх HTTP-сервісів усіх DC
-#   make smoke             k6 load/smoke.js через nginx dc-a (RATE, DURATION) і tools/invariant_checker.py
+#   make smoke             k6 load/smoke.js через nginx dc-a (RATE, DURATION, FORMAT=json|proto, ADMISSION=on|off)
+#                          і tools/invariant_checker.py; ADMISSION=off потребує nginx з ADMISSION=off (up-local)
+#   make proto             згенерувати common/booking_pb2.py з contracts/booking.proto (результат у git)
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
 #   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
-#   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432)
+#   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432), JSON і Protobuf
+#   make test-admission    pytest Admission проти Redis dc-a (127.0.0.1:16379)
 #   make test-services     pytest Payment Mock і Hold Expirer
 #   make test-search       pytest Search API (сам робить малий seed у Mongo-базу uz_test)
 # Образи сервісів (uz-*:dev) збираються в up (--build, кеш шарів), але podman-compose
@@ -22,8 +25,11 @@ COMPOSE   := podman-compose
 PG_ADDR   ?= 127.0.0.1:15432
 MONGO_ADDR ?= 127.0.0.1:17017
 SEED_ARGS ?= --truncate
+REDIS_ADDR ?= 127.0.0.1:16379
+FORMAT    ?= json
+ADMISSION ?= on
 
-.PHONY: plan up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv test-booking test-services test-search
+.PHONY: plan up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv proto test-booking test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -66,7 +72,7 @@ health:
 # k6 у ролі load проєкту LOAD_DC (BASE за замовчуванням http://HOST_ADDR:EDGE_PORT цього DC).
 # Контейнер k6 видаляється після прогону (run з прапорцем видалення).
 LOAD_DC ?= dc-a
-K6 = mkdir -p results/$(1) && RATE=$(RATE) DURATION=$(DURATION) $(COMPOSE) -p $(LOAD_DC) \
+K6 = mkdir -p results/$(1) && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT) ADMISSION=$(ADMISSION) $(COMPOSE) -p $(LOAD_DC) \
 	--env-file deploy/hosts/$(LOAD_DC).env -f deploy/roles/load.yml run --rm k6 run --quiet \
 	--summary-export=/results/$(1)/summary.json /load/$(1).js
 
@@ -90,12 +96,19 @@ wait-ready: venv
 
 venv:
 	test -d .venv || python3 -m venv .venv
-	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt \
+	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
 	  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
 	  -r services/search_api/requirements-dev.txt
 
 test-booking: venv
 	cd services/booking_api && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q
+
+# Згенеровані файли в git (образ Booking API лише копіює common/); grpcio-tools з requirements-dev
+proto: venv
+	.venv/bin/python -m grpc_tools.protoc -I contracts --python_out=common --pyi_out=common contracts/booking.proto
+
+test-admission: venv
+	cd services/admission && REDIS_QUEUE_ADDR=$(REDIS_ADDR) ../../.venv/bin/pytest -q
 
 test-services: venv
 	cd services/payment_mock && ../../.venv/bin/pytest -q

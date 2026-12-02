@@ -55,7 +55,9 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/QueueStatus" }
+        "400": { $ref: "#/components/responses/ValidationError" }
         "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/QueueUnavailable" }
 
   /api/queue/status:
     get:
@@ -70,8 +72,10 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/QueueStatus" }
+        "400": { $ref: "#/components/responses/ValidationError" }
         "404": { $ref: "#/components/responses/NotFound" }
         "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/QueueUnavailable" }
 
   # ---------------------------------------------------------------- search (Р3)
   /api/search:
@@ -347,6 +351,11 @@ components:
       content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
     RateLimited:
       description: RATE_LIMITED (nginx limit_req)
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }
+    QueueUnavailable:
+      description: SHARD_UNAVAILABLE, Redis черги недоступний (окремого коду немає; /check працює й без Redis)
       headers:
         Retry-After: { schema: { type: integer } }
       content: { application/json: { schema: { $ref: "#/components/schemas/ErrorResponse" } } }

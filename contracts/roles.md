@@ -72,9 +72,12 @@ DCS=dc-a,dc-b,dc-c
 DC_A_HOST=host.containers.internal   # хост кожного DC
 DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кожного DC і кожного порту
 ...
+REDIS_QUEUE_ADDR=host.containers.internal:16379 # Redis спільної черги (з S5)
+ADMISSION_SECRET=...                            # ключ HMAC токенів допуску, однаковий у всіх DC (з S5)
 ```
 
-Адреси конкретних сервісів, які залежать від розкладки (`COORD_ADDR`, `SHARD_<N>_PRIMARY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`, `REDIS_QUEUE_ADDR`), додає `plan.py` у S7.
+`REDIS_QUEUE_ADDR` і `ADMISSION_SECRET` `plan.py` пише з S5: Redis черги належить DC `queue_dc` з інвентаря, інакше першому DC з роллю `edge`; секрет береться зі змінної оточення `ADMISSION_SECRET` під час запуску `plan.py`, інакше з `admission_secret` інвентаря, інакше локальний ключ розробки. На всіх хостах секрет має бути однаковий.
+Решту адрес, які залежать від розкладки (`COORD_ADDR`, `SHARD_<N>_PRIMARY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`), додає `plan.py` у S7.
 
 ## Змінні оточення сервісів
 
@@ -140,9 +143,9 @@ DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кож
 | Змінна | Хто | За замовчуванням | Що |
 |---|---|---|---|
 | `QUEUE_MODE` | Admission | `global` | `global` (один Redis `REDIS_QUEUE_ADDR`) / `per-dc` (локальний `REDIS_ADDR`) |
-| `REDIS_QUEUE_ADDR` | Admission | - | Redis спільної черги з `.env` (генерує `plan.py`) |
+| `REDIS_QUEUE_ADDR` | Admission | - | Redis спільної черги з `.env` (генерує `plan.py` з S5) |
 | `ADMIT_RATE` | Admission | `100` | користувачів/с на всю систему; у `per-dc` ділиться на кількість DC з `DCS` |
-| `ADMISSION_SECRET` | Admission | - | ключ HMAC, однаковий у всіх DC |
+| `ADMISSION_SECRET` | Admission | - | ключ HMAC, однаковий у всіх DC; у `.env` його пише `plan.py` |
 | `ADMISSION_TOKEN_TTL_S` | Admission | `900` | TTL токена |
 | `ADMISSION` | nginx, k6 | `on` | `off` вимикає `auth_request` (E3, E4) і чергу в k6 |
 
@@ -167,6 +170,7 @@ DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кож
 | `FORMAT` | `json` | `json` / `proto` (E2) |
 | `ADMISSION` | `on` | див. вище |
 | `FOREIGN_SHARE` | `0` | частка запитів до рейсів, чий шард в іншому DC (`regions.js`, E5) |
+| `SALE_ID` | нова на кожен прогін (`smoke-<ms>`) | черга допуску, в яку стають VU при `ADMISSION=on` |
 
 Нова змінна = рядок у цій таблиці в тому самому PR, що й код.
 
@@ -178,4 +182,6 @@ dcs:
     host: host.containers.internal   # локально; на ноутбуках адреса Tailscale 100.x.y.z
     port_prefix: 1
     roles: [edge]                    # необов'язково: явний список; без нього ролі розкладає plan.py (S7)
+queue_dc: dc-a                       # необов'язково: DC з Redis спільної черги (REDIS_QUEUE_ADDR); за замовчуванням перший DC з роллю edge
+admission_secret: ...                # необов'язково: ключ HMAC; змінна оточення ADMISSION_SECRET під час plan.py має пріоритет
 ```

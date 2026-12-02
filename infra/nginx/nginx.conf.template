@@ -1,7 +1,9 @@
 # nginx ролі edge (S4). ${DC_NAME} підставляє envsubst образу nginx (лише змінні оточення контейнера,
 # тому $remote_addr, $uri і т. д. лишаються змінними nginx).
 # Upstream за іменами контейнерів: це дозволено лише всередині ролі edge (contracts/roles.md).
-# auth_request /check і /api/queue/ додаються в S5, trip-aware routing у S9.
+# S5: /api/queue/ до Admission, auth_request для /api/booking/ (перевірка токена в Admission /check лише
+# через HMAC). ${ADMISSION_AUTH} = "/_check" або "off" (ADMISSION=off), див. admission.envsh.
+# Trip-aware routing у S9.
 
 limit_req_zone $binary_remote_addr zone=perip:10m rate=50r/s;
 limit_req_status 429;
@@ -12,6 +14,8 @@ map $uri $route {
     default                                                   "other";
     "/healthz"                                                "/healthz";
     "/api/search"                                             "/api/search";
+    "/api/queue/join"                                         "/api/queue/join";
+    "/api/queue/status"                                       "/api/queue/status";
     "~^/api/trips/\d+$"                                       "/api/trips/{trip_id}";
     "~^/api/trips/\d+/wagons/\d+/seats$"                      "/api/trips/{trip_id}/wagons/{wagon_no}/seats";
     "~^/api/booking/trips/\d+/holds$"                         "/api/booking/trips/{trip_id}/holds";
@@ -29,6 +33,11 @@ log_format json escape=json '{"time":"$time_iso8601","dc":"${DC_NAME}","route":"
 
 upstream booking {
     server booking-api:8000;
+    keepalive 32;
+}
+
+upstream admission {
+    server admission:8000;
     keepalive 32;
 }
 
@@ -53,8 +62,9 @@ server {
     proxy_read_timeout 30s;   # оплата: до PAYMENT_ATTEMPTS x PAYMENT_TIMEOUT_S
 
     # Відповіді, які генерує сам nginx, у форматі ErrorResponse (openapi.yaml)
+    error_page 401 = @admission_required;
     error_page 429 = @rate_limited;
-    error_page 502 503 504 = @unavailable;
+    error_page 500 502 503 504 = @unavailable;   # лише відповіді самого nginx (і auth_request без Admission)
 
     location = /healthz {
         access_log off;
@@ -63,7 +73,23 @@ server {
 
     location /api/booking/ {
         limit_req zone=perip burst=100 nodelay;
+        auth_request ${ADMISSION_AUTH};
         proxy_pass http://booking;
+    }
+
+    location /api/queue/ {
+        limit_req zone=perip burst=100 nodelay;
+        proxy_pass http://admission;
+    }
+
+    # Підзапит auth_request: лише заголовки (X-Admission-Token), без тіла
+    location = /_check {
+        internal;
+        proxy_pass http://admission/check;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Connection "";
+        proxy_set_header X-Admission-Token $http_x_admission_token;
     }
 
     location = /api/search {
@@ -78,6 +104,10 @@ server {
 
     location / {
         return 404 '{"code":"NOT_FOUND","message":"no route"}\n';
+    }
+
+    location @admission_required {
+        return 401 '{"code":"ADMISSION_REQUIRED","message":"missing, invalid or expired X-Admission-Token"}\n';
     }
 
     location @rate_limited {

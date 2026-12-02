@@ -13,6 +13,9 @@ scrape_configs:
   - job_name: booking
     static_configs:
       - targets: ["${HOST_ADDR}:${BOOKING_PORT}"]
+  - job_name: admission
+    static_configs:
+      - targets: ["${HOST_ADDR}:${ADMISSION_PORT}"]
   - job_name: search
     static_configs:
       - targets: ["${HOST_ADDR}:${SEARCH_PORT}"]   # лише search-api-1 (search-api-2 без опублікованого порту)

@@ -15,6 +15,7 @@ for dc in "$@"; do
       edge-stub) check "$dc" nginx "$(get EDGE_PORT)" /healthz ;;
       edge)      check "$dc" nginx "$(get EDGE_PORT)" /healthz
                  check "$dc" booking-api "$(get BOOKING_PORT)" /healthz
+                 check "$dc" admission "$(get ADMISSION_PORT)" /healthz
                  check "$dc" search-api "$(get SEARCH_PORT)" /healthz ;;
       services)  check "$dc" payment-mock "$(get PAYMENT_PORT)" /healthz
                  check "$dc" hold-expirer "$(get EXPIRER_PORT)" /healthz ;;
