@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Контрольний прогін M2 (S10): make reset, make seed, regions.js DURATION (15m) на всі DC, checker,
+# Контрольний прогін M2 (S11): make reset, make seed, regions.js DURATION (15m) на всі DC, checker,
 # перевірка рестартів контейнерів, середні RPS за DC з Prometheus і посилання на дашборд Grafana з
 # часовим діапазоном прогону. Усе в results/M2/ (run.log, reset.log, seed.log, regions.log, summary.md,
 # summary.json k6). Запуск у фоні: make run15 (RUN15_FG=1 на передньому плані).
 # Env: DURATION (15m), RATE (5 ітерацій/с на кожен DC), FOREIGN_SHARE (0.2), SKIP_RESET=1 (без reset і seed).
-# S11 (M3): INVENTORY=deploy/inventory.yml OUT=results/M3. Reset з таким інвентарем (down -v, make up кожного DC,
+# S12 (M3): INVENTORY=deploy/inventory.yml OUT=results/M3. Reset з таким інвентарем (down -v, make up кожного DC,
 # make bootstrap-multi) лише коли всі DC на цьому хості; на кількох ноутбуках SKIP_RESET=1 після спільного up.
 set -uo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,4 @@
-# Інвентар M3 (S11). Формат: contracts/roles.md, ролі розкладає deploy/plan.py (ARCHITECTURE.md 10.3).
+# Інвентар M3 (S12). Формат: contracts/roles.md, ролі розкладає deploy/plan.py (ARCHITECTURE.md 10.3).
 # Зараз доступний один ноутбук (план Б, PLAN.md розділ 8): усі три DC на ньому, але адреса не
 # host.containers.internal, а адреса хоста в мережі (так само, як 100.x у Tailscale), і кожен DC стартує
 # окремо (make up HOST=dc-x INVENTORY=deploy/inventory.yml) з make bootstrap-multi після. Це перевіряє

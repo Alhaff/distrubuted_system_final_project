@@ -1,4 +1,4 @@
-# Роль mongo-arbiter (S8): arbiter rs0 для варіанту 2 DC з БД + клієнт (plan.py ставить її на DC з db: false).
+# Роль mongo-arbiter (S9): arbiter rs0 для варіанту 2 DC з БД + клієнт (plan.py ставить її на DC з db: false).
 # Третій голос без даних: при втраті одного DC два голоси з трьох лишаються, вибори проходять.
 # До rs0 його додає PRIMARY (infra/mongo/rs_health.js, rs.addArb(MONGO_ARBITER_ADDR)) або
 # tools/mongo_rs.sh add <host:port>. Обмеження PSA: arbiter не підтверджує запис, тож w: majority

@@ -6,7 +6,7 @@ import { sleep } from 'k6';
 export const ADMISSION_ON = (__ENV.ADMISSION || 'on') !== 'off';
 
 // Блокує VU до допуску або maxWaitS. Повертає {token, expiresAt} або null (таймаут чи помилка).
-// onResponse(res) дає сценарію порахувати 429 / 5xx; headers: додаткові (X-Forwarded-For, S9).
+// onResponse(res) дає сценарію порахувати 429 / 5xx; headers: додаткові (X-Forwarded-For, S10).
 export function acquireToken(base, saleId, userId, { maxWaitS = 60, onResponse = () => {}, headers = {} } = {}) {
   const tags = { name: 'queue_join' };
   let res = http.post(`${base}/api/queue/join`, JSON.stringify({ sale_id: saleId, user_id: userId }),

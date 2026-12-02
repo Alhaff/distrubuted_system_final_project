@@ -1,4 +1,4 @@
-"""InventoryRepository (S8, E3): однакові тести hold для INVENTORY_BACKEND=pg і mongo через HTTP і напряму.
+"""InventoryRepository (S9, E3): однакові тести hold для INVENTORY_BACKEND=pg і mongo через HTTP і напряму.
 
 pg: рейс з conftest (seat_inventory, вагон 5, місця 1..36, 500 грн).
 mongo: той самий trip_id у базі uz_test: trips (ціна вагона 5) і wagon_inventory "<trip>:5" (36 місць FREE).

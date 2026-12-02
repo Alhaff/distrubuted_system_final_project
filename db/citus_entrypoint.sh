@@ -4,7 +4,7 @@
 #    (coordinator і workers, делегування з worker-а, підписки logical replication при переміщенні шардів,
 #    walreceiver standby) іде через libpq сервера, а pg_hba вимагає пароль для всіх адрес, крім 127.0.0.1.
 #    pg_dist_authinfo на workers не синхронізується, тому на нього не покладаємось.
-# 2. Режим standby (S7): якщо задано UPSTREAM_ADDR (host:port primary з .env) і каталог даних порожній,
+# 2. Режим standby (S8): якщо задано UPSTREAM_ADDR (host:port primary з .env) і каталог даних порожній,
 #    робить pg_basebackup -R зі слотом SLOT_NAME. Далі звичайний старт: standby.signal від -R.
 #    Повторний старт з наявними даними нічого не копіює. Після promote вузол лишається primary.
 # 3. BASEBACKUP_ONLY=1: лише крок 2 і вихід (tools/failover.sh повертає старий primary як standby).

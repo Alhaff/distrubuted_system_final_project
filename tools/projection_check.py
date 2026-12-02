@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Порівнює проєкцію availability у Mongo з seat_inventory у PG (S8).
+"""Порівнює проєкцію availability у Mongo з seat_inventory у PG (S9).
 
 Для кожного рейсу: вільні місця за вагонами і класами (FREE у seat_inventory проти by_wagon / by_class)
 і стан не FREE місць (seat_inventory.status проти availability.seats). Проєкція відстає на лаг

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Генерує infra/grafana/dashboards/uz.json (S10). Результат у git, Grafana бере його через provisioning.
+"""Генерує infra/grafana/dashboards/uz.json (S11). Результат у git, Grafana бере його через provisioning.
 
 Мінімум з contracts/observability.md: RPS за dc і route, p95 / p99 http_request_seconds, помилки за кодом,
 admission_queue_length, pg_replication_lag, projector_lag_seconds p95, booking_hold_total за result.

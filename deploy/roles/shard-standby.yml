@@ -1,4 +1,4 @@
-# Роль shard-standby (S7): hot standby Citus worker-а іншого DC на PG_SHARD_STANDBY_PORT.
+# Роль shard-standby (S8): hot standby Citus worker-а іншого DC на PG_SHARD_STANDBY_PORT.
 # Перший старт: pg_basebackup -R з SHARD_STANDBY_UPSTREAM_ADDR (адреса хоста + порт primary з .env,
 # генерує plan.py) зі слотом реплікації standby_<dc>, далі потокова реплікація (db/citus_entrypoint.sh).
 # У Citus standby не реєструємо: його стає primary лише через tools/failover.sh (promote і citus_update_node).

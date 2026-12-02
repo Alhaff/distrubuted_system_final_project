@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Чекає, поки PG (PG_ADDR) приймає з'єднання, а в rs0 з'явиться PRIMARY (MONGO_RS_MEMBERS, S8: будь-який член).
+"""Чекає, поки PG (PG_ADDR) приймає з'єднання, а в rs0 з'явиться PRIMARY (MONGO_RS_MEMBERS, S9: будь-який член).
 
-S6: PG готовий, коли coord-init закінчив: остання дія init робить book_refund розподіленою функцією Citus.
+S7: PG готовий, коли coord-init закінчив: остання дія init робить book_refund розподіленою функцією Citus.
 
 Після make reset rs.initiate робить healthcheck контейнера mongo, тому seed одразу після reset
 падав з NotWritablePrimary. Таймаут WAIT_S (90 с), код виходу 1 при таймауті.

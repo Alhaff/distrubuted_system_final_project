@@ -1,4 +1,4 @@
-# Роль hostmon (S10): CPU, пам'ять, мережа і стан контейнерів хоста для Grafana.
+# Роль hostmon (S11): CPU, пам'ять, мережа і стан контейнерів хоста для Grafana.
 # cAdvisor під rootless Podman не стартує (inotify_add_watch /sys/fs/cgroup: permission denied), тому
 # prometheus-podman-exporter через сокет Podman користувача (systemctl --user enable --now podman.socket,
 # перевіряє deploy/check_host.sh). Бачить усі контейнери користувача, тож plan.py дає роль лише першому DC

@@ -1,4 +1,4 @@
-// Відкриття продажу (S9, E1): ramping-arrival-rate нових користувачів на гарячі рейси через nginx BASE.
+// Відкриття продажу (S10, E1): ramping-arrival-rate нових користувачів на гарячі рейси через nginx BASE.
 // Ітерація = один користувач: черга (join, опитування status), пошук, схема вагона, hold з ретраями на 409
 // на інші місця (HOLD_ATTEMPTS), оплата (load/lib/journey.js). Hold і оплата рейсу з шардом в іншому DC
 // ідуть туди через trip-aware routing nginx.

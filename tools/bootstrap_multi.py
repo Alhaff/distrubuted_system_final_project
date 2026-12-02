@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Старт кількох хостів (S11, make bootstrap-multi). Запускається з будь-якого хоста інвентаря.
+"""Старт кількох хостів (S12, make bootstrap-multi). Запускається з будь-якого хоста інвентаря.
 
     python3 tools/bootstrap_multi.py deploy/inventory.yml [--wait 600]
 

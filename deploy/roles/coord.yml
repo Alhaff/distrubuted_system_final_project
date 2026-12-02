@@ -1,4 +1,4 @@
-# Роль coord: Citus coordinator (primary) на PG_COORD_PORT (S6). Standby буде в coord-standby.yml (S7).
+# Роль coord: Citus coordinator (primary) на PG_COORD_PORT (S7). Standby буде в coord-standby.yml (S8).
 # coord-init (одноразовий): чекає coordinator і всі SHARD_<N>_PRIMARY_ADDR з .env, реєструє workers через
 # citus_add_node з адресою хоста і опублікованим портом, накочує contracts/schema.sql (лише якщо схеми ще
 # немає), db/booking_functions.sql, db/trip_wagon.sql і db/citus_distribute.sql. Повторний запуск безпечний.

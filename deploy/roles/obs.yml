@@ -1,4 +1,4 @@
-# Роль obs (S10): один Prometheus на систему (DC, який вибрав plan.py), scrape-ить усі DC; Grafana з
+# Роль obs (S11): один Prometheus на систему (DC, який вибрав plan.py), scrape-ить усі DC; Grafana з
 # provisioning (infra/grafana/); postgres_exporter у режимі multi-target для кожного PG.
 # Targets генерує plan.py у deploy/hosts/prometheus/*.json (file_sd, мітка dc у кожного), Prometheus
 # підхоплює зміни файлів сам. У шаблоні infra/prometheus/prometheus.yml.template лише адреса

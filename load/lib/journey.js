@@ -1,4 +1,4 @@
-// Шлях покупця (S9) для open_sale.js і regions.js: черга, пошук, схема вагона, hold з ретраями на 409
+// Шлях покупця (S10) для open_sale.js і regions.js: черга, пошук, схема вагона, hold з ретраями на 409
 // на інші місця, оплата. Видані квитки пишуться в console.log рядками "TICKET <trip> <ticket> <order>"
 // (k6 --console-output=results/<сценарій>/k6.log), оплати з невідомим результатом (обрив, 5xx після
 // повторів) рядками "PAY_UNKNOWN <trip> <order>", відмови 402/410 "PAY_END <trip> <order> status=",
@@ -133,7 +133,7 @@ export function buy(base, trip, opts) {
     const pd = decode('pay', p);
     check(pd, { 'ticketed': (x) => x.status === 'TICKETED' && x.tickets.length === seats.length });
     // один виклик console.log на все замовлення: кінець gracefulStop перериває ітерацію між викликами,
-    // і в лозі лишалась частина квитків замовлення (S10, 6 "відсутніх" квитків у прогоні M2)
+    // і в лозі лишалась частина квитків замовлення (S11, 6 "відсутніх" квитків у прогоні M2)
     if (pd.tickets.length) console.log(pd.tickets.map((t) => `TICKET ${trip.id} ${t.ticket_id} ${orderId}`).join('\n'));
     m.tickets.add(pd.tickets.length, tags);
   } else if (p.status === 402 || p.status === 410) {

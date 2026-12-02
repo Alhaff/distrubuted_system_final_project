@@ -12,7 +12,7 @@
 
 Чому по рейсах, а не один SELECT ... FOR UPDATE SKIP LOCKED LIMIT 500 на всю таблицю: Citus 14 не
 виконує FOR UPDATE у multi-shard запиті ("could not run distributed query with FOR UPDATE/SHARE
-commands", перевірено в S8). Із фільтром trip_id запит router (один шард), блокування і SKIP LOCKED
+commands", перевірено в S9). Із фільтром trip_id запит router (один шард), блокування і SKIP LOCKED
 працюють як у звичайному PostgreSQL, а транзакція однієї шарди комітиться без 2PC. Порядок важливий
 лише в межах trip_id (ключ і партиція), event_id різних рейсів однаково з різних послідовностей worker-ів.
 

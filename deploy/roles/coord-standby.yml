@@ -1,8 +1,8 @@
-# Роль coord-standby (S7): hot standby Citus coordinator на PG_COORD_PORT, ніколи в одному DC з coord
+# Роль coord-standby (S8): hot standby Citus coordinator на PG_COORD_PORT, ніколи в одному DC з coord
 # (суфікс порту той самий 5432, plan.py --check).
 # Перший старт: pg_basebackup -R з COORD_ADDR (адреса хоста + порт coordinator з .env,
 # генерує plan.py) зі слотом реплікації standby_<префікс DC>_coord, далі потокова реплікація (db/citus_entrypoint.sh).
-# Promote coordinator вручну (pg_promote і нова COORD_ADDR у .env); автоматизації в S7 немає.
+# Promote coordinator вручну (pg_promote і нова COORD_ADDR у .env); автоматизації в S8 немає.
 # cluster_name стає application_name у pg_stat_replication primary (synchronous_standby_names, set_sync.sh).
 services:
   coord-standby:

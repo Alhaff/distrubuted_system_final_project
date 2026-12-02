@@ -1,9 +1,9 @@
-# nginx ролі edge (S4). ${DC_NAME} підставляє envsubst образу nginx (лише змінні оточення контейнера,
+# nginx ролі edge (S5). ${DC_NAME} підставляє envsubst образу nginx (лише змінні оточення контейнера,
 # тому $remote_addr, $uri і т. д. лишаються змінними nginx).
 # Upstream за іменами контейнерів: це дозволено лише всередині ролі edge (contracts/roles.md).
-# S5: /api/queue/ до Admission, auth_request для /api/booking/ (перевірка токена в Admission /check лише
+# S6: /api/queue/ до Admission, auth_request для /api/booking/ (перевірка токена в Admission /check лише
 # через HMAC). ${ADMISSION_AUTH} = "/_check" або "off" (ADMISSION=off), див. admission.envsh.
-# S9: trip-aware routing. services/router пише /etc/nginx/routes/trips.map (trip_id -> DC primary шарда)
+# S10: trip-aware routing. services/router пише /etc/nginx/routes/trips.map (trip_id -> DC primary шарда)
 # і upstreams.conf (edge_<dc> = EDGE_ADDR інших DC); routes-watch.sh робить nginx -s reload при зміні.
 # /api/booking/trips/{trip_id}/... іде в DC шарда з X-Routed-From; запит, що вже має X-Routed-From, рейс
 # без таблиці або рейс свого DC обслуговує локальний Booking API (без циклу). Пошук і черга локальні.
@@ -38,7 +38,7 @@ map $uri $route {
     "~^/api/booking/trips/\d+/tickets/[^/]+/refund$"          "/api/booking/trips/{trip_id}/tickets/{ticket_id}/refund";
 }
 
-# Trip-aware routing (S9)
+# Trip-aware routing (S10)
 include /etc/nginx/routes/upstreams*.conf;
 
 map $uri $trip_id {
@@ -121,7 +121,7 @@ server {
     location /api/booking/ {
         limit_req zone=perip burst=100 nodelay;
         auth_request ${ADMISSION_AUTH};
-        proxy_pass http://$booking_upstream;   # booking або edge_<dc> (S9)
+        proxy_pass http://$booking_upstream;   # booking або edge_<dc> (S10)
     }
 
     location /api/queue/ {

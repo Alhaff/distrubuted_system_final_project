@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Відмови для експериментів і демо (S10, helper.md "Як зіграти відмову DC").
+# Відмови для експериментів і демо (S11, helper.md "Як зіграти відмову DC").
 #   tools/chaos.sh stop|pause|unpause|start <контейнер>   один контейнер (podman)
 #   tools/chaos.sh dc-down|dc-up <dc>                    весь DC-проєкт: podman-compose -p <dc> stop / start
 #   tools/chaos.sh net-down|net-up                       мережевий розділ хоста: sudo tailscale down / up

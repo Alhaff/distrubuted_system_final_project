@@ -1,5 +1,5 @@
 -- db/citus_distribute.sql
--- Розподілені функції Citus (S6). Після contracts/schema.sql, db/booking_functions.sql, db/trip_wagon.sql.
+-- Розподілені функції Citus (S7). Після contracts/schema.sql, db/booking_functions.sql, db/trip_wagon.sql.
 -- Виклик функції з розподільчим аргументом Citus делегує на вузол шарда цілим: один round trip
 -- від coordinator до worker-а, усі оператори всередині виконуються локально на шарді.
 -- Повторний виклик create_distributed_function безпечний. На PostgreSQL без Citus нічого не робить.

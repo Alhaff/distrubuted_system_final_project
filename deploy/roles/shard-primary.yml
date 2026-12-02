@@ -1,9 +1,9 @@
-# Роль shard-primary: Citus worker (primary шарда) на PG_SHARD_PRIMARY_PORT (S6).
+# Роль shard-primary: Citus worker (primary шарда) на PG_SHARD_PRIMARY_PORT (S7).
 # Монтування з :z (спільна мітка SELinux): ті самі файли монтують кілька контейнерів, з :Z доступ лишався
-# лише в останнього, і initdb падав на hba_file (S7).
+# лише в останнього, і initdb падав на hba_file (S8).
 # Реєструє його coord-init (citus_add_node з адресою HOST_ADDR і цим портом). Схему не накочуємо:
 # її розподіляє coordinator. wal_level=logical потрібен для переміщення шардів (rebalance, drain).
-# Standby буде в shard-standby.yml (S7).
+# Standby буде в shard-standby.yml (S8).
 services:
   shard-primary:
     image: docker.io/citusdata/citus:14.2.0

@@ -1,4 +1,4 @@
-# postgres_exporter ролі obs у режимі multi-target (S10): Prometheus питає /probe?target=<host:port/uz>
+# postgres_exporter ролі obs у режимі multi-target (S11): Prometheus питає /probe?target=<host:port/uz>
 # &auth_module=uz для кожного PG з deploy/hosts/prometheus/postgres.json. Облікові дані = PG_USER /
 # PG_PASSWORD за замовчуванням ролей PG (uz / uz, лише локальний стенд).
 auth_modules:
