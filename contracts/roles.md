@@ -28,7 +28,7 @@
 | obs | `obs.yml` | Prometheus, Grafana, exporters | Р4 |
 | load | `load.yml` | k6 | Р1 |
 
-Існують (S6): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `shard-primary.yml`, `mongo.yml`, `services.yml`, `obs.yml`, `load.yml`. Тимчасова `edge-stub.yml` (nginx-заглушка для DC без сервісів) у таблицю не входить.
+Існують (S7): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `coord-standby.yml`, `shard-primary.yml`, `shard-standby.yml`, `mongo.yml`, `services.yml`, `obs.yml`, `load.yml`. Ще немає: `events.yml`, `mongo-arbiter.yml` (S8); `plan.py` їх розміщує, але в `up` пропускає. Тимчасову `edge-stub.yml` видалено в S7: `edge` стоїть у кожному DC з БД.
 
 ## Схема портів
 
@@ -74,11 +74,27 @@ DC_A_EDGE_ADDR=host.containers.internal:18080   # <DC>_<ЩО>_ADDR для кож
 ...
 REDIS_QUEUE_ADDR=host.containers.internal:16379 # Redis спільної черги (з S5)
 ADMISSION_SECRET=...                            # ключ HMAC токенів допуску, однаковий у всіх DC (з S5)
+COORD_ADDR=host.containers.internal:35432       # адреси за розкладкою ролей (з S6, S7), список нижче
+...
+BOOKING_DB_ADDR=host.containers.internal:15433  # лише для цього DC
+SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з shard-standby
 ```
 
 `REDIS_QUEUE_ADDR` і `ADMISSION_SECRET` `plan.py` пише з S5: Redis черги належить DC `queue_dc` з інвентаря, інакше першому DC з роллю `edge`; секрет береться зі змінної оточення `ADMISSION_SECRET` під час запуску `plan.py`, інакше з `admission_secret` інвентаря, інакше локальний ключ розробки. На всіх хостах секрет має бути однаковий.
 З S6 `plan.py` пише й адреси Citus: `COORD_ADDR` (DC з роллю `coord`), `SHARD_<N>_PRIMARY_ADDR` (DC з роллю `shard-primary` у порядку інвентаря, N з 1) і `BOOKING_DB_ADDR` (таблиця нижче).
-Решту адрес, які залежать від розкладки (`SHARD_<N>_STANDBY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`), додає `plan.py` у S7.
+З S7 `plan.py` розкладає ролі сам (ARCHITECTURE.md 10.3, інвентар нижче) і пише решту адрес, які залежать від розкладки:
+
+| Змінна | Де | Що |
+|---|---|---|
+| `COORD_STANDBY_ADDR` | усі DC | standby coordinator (для ручного promote) |
+| `SHARD_<N>_STANDBY_ADDR` | усі DC | standby шарда N |
+| `SHARD_STANDBY_UPSTREAM_ADDR` | лише DC з `shard-standby` | primary, за яким іде standby цього DC (`shard-standby.yml`) |
+| `MONGO_RS_MEMBERS` | усі DC | члени rs0 з даними, `host:port,...`; перший ініціалізує rs0 |
+| `MONGO_ARBITER_ADDR` | усі DC, якщо є arbiter | arbiter rs0 (2 DC з БД + клієнт) |
+| `KAFKA_ADDR` | усі DC | Redpanda (DC з роллю `events`) |
+| `PAYMENT_ADDR` | усі DC | Payment Mock (DC з роллю `services`) |
+
+Після `tools/failover.sh` `.env` не змінюється: поточний primary шарда беремо з `pg_dist_node` coordinator-а, а пара `SHARD_<N>_PRIMARY_ADDR` / `SHARD_<N>_STANDBY_ADDR` лише каже, між якими адресами шард перемикається.
 
 ## Змінні оточення сервісів
 
@@ -91,7 +107,7 @@ ADMISSION_SECRET=...                            # ключ HMAC токенів �
 |---|---|---|---|
 | `DC_NAME` | усі сервіси | `local` | мітка `dc` у метриках і подіях |
 | `PG_USER`, `PG_PASSWORD`, `PG_DB` | усі, хто ходить у PG | `uz` | облікові дані PostgreSQL / Citus |
-| `MONGO_RS_MEMBERS` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | - | `host:port,host:port,...` членів rs0 з `.env` |
+| `MONGO_RS_MEMBERS` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | - | `host:port,host:port,...` членів rs0; role-файл ставить `${MONGO_RS_MEMBERS}` з `.env` (S7) |
 | `MONGO_DB` | Search API, Projector, seed | `uz` | база MongoDB; тести Search API беруть `uz_test` |
 | `MONGO_DIRECT` | Search API, seed | `0` (Search API), `1` (seed) | `1` = `directConnection` до одного члена rs0 (з хоста, де `host.containers.internal` не резолвиться), `0` = `replicaSet=rs0` |
 | `REDIS_ADDR` | Search API, Projector, Admission | - | локальний Redis DC, `HOST_ADDR:REDIS_PORT` |
@@ -113,7 +129,7 @@ ADMISSION_SECRET=...                            # ключ HMAC токенів �
 | `POOL_MIN`, `POOL_MAX` | `2`, `20` | пул psycopg |
 | `HOLD_TTL_S` | `600` | тривалість hold |
 | `PAYMENT_STUB` | `1` | `1` вбудована заглушка, `0` Payment Mock |
-| `PAYMENT_ADDR` | `localhost:18040` | Payment Mock, `HOST_ADDR:PAYMENT_PORT` |
+| `PAYMENT_ADDR` | `localhost:18040` | Payment Mock; role-файл ставить `${PAYMENT_ADDR}` з `.env` (S7: Payment Mock може бути в іншому DC) |
 | `PAYMENT_TIMEOUT_S` | `2` | таймаут одного виклику Payment Mock |
 | `PAYMENT_ATTEMPTS` | `3` | спроб з тим самим `Idempotency-Key` |
 | `PG_SYNC` | `on` | лише мітка `sync` для `booking_confirm_seconds` (E5); виставляє скрипт експерименту разом з `set_sync.sh` |
@@ -182,7 +198,11 @@ dcs:
   - name: dc-a
     host: host.containers.internal   # локально; на ноутбуках адреса Tailscale 100.x.y.z
     port_prefix: 1
-    roles: [edge]                    # необов'язково: явний список; без нього ролі розкладає plan.py (S7)
+    db: true                         # необов'язково, за замовчуванням true; false = клієнт (k6, arbiter Mongo), без БД і edge
+    roles: [edge]                    # необов'язково: явний список у всіх DC або в жодному; без нього ролі розкладає plan.py (S7)
+    standby_of: dc-b                 # необов'язково, лише з явними roles і shard-standby: за чиїм primary іде standby
 queue_dc: dc-a                       # необов'язково: DC з Redis спільної черги (REDIS_QUEUE_ADDR); за замовчуванням перший DC з роллю edge
 admission_secret: ...                # необов'язково: ключ HMAC; змінна оточення ADMISSION_SECRET під час plan.py має пріоритет
 ```
+
+Перевірка правил розкладки: `python3 deploy/plan.py <інвентар> --check` (або `make plan-check`), таблиця "DC: ролі, порти": `--table`. Приклад для 4 ноутбуків: `deploy/inventory.example.yml`.

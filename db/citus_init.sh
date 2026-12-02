@@ -14,7 +14,8 @@ psqlc() { psql -v ON_ERROR_STOP=1 -h coord -U "$PG_USER" -d "$PG_DB" -qAt "$@"; 
 
 wait_pg() {
   h=${1%:*}; p=${1##*:}; i=0
-  until pg_isready -q -h "$h" -p "$p" -U "$PG_USER" -d "$PG_DB"; do
+  # не pg_isready: він каже "готово" і під час initdb, коли бази ще немає (S7)
+  until psql -qAtX -h "$h" -p "$p" -U "$PG_USER" -d "$PG_DB" -c 'SELECT 1' >/dev/null 2>&1; do
     i=$((i + 1))
     [ "$i" -ge "$WAIT_S" ] && { echo "citus_init: таймаут очікування $1"; exit 1; }
     sleep 1

@@ -2,6 +2,8 @@
 # S2: один вузол. Член rs0 записано як HOST_ADDR:MONGO_PORT (не ім'я контейнера),
 # щоб у S8 лише додати члени (rs.add) з інших DC.
 # rs.initiate робить healthcheck, ідемпотентно: якщо rs0 уже є, нічого не змінює.
+# S7: роль стоїть у кількох DC (plan.py), rs0 ініціалізує лише перший член MONGO_RS_MEMBERS, і поки
+# лише з собою; решта членів чекають rs.add (S8), їхній healthcheck лише ping.
 services:
   mongo:
     image: docker.io/library/mongo:8.0
@@ -15,7 +17,7 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval",
-             "try { rs.status().ok } catch (e) { if (e.codeName !== 'NotYetInitialized') throw e; rs.initiate({_id: 'rs0', members: [{_id: 0, host: '${HOST_ADDR}:${MONGO_PORT}'}]}).ok }"]
+             "const me = '${HOST_ADDR}:${MONGO_PORT}'; if (me !== '${MONGO_RS_MEMBERS}'.split(',')[0]) { db.adminCommand({ping: 1}).ok } else try { rs.status().ok } catch (e) { if (e.codeName !== 'NotYetInitialized') throw e; rs.initiate({_id: 'rs0', members: [{_id: 0, host: me}]}).ok }"]
       interval: 5s
       timeout: 10s
       retries: 12

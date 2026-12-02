@@ -5,7 +5,8 @@
 # S4: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
 # S5: Admission (черга допуску, /check для auth_request), ADMISSION=off вимикає перевірку токена в nginx
 # (infra/nginx/admission.envsh). Booking API збирається з контексту кореня (common/booking_pb2.py).
-# Інші ролі (PG, Payment Mock) лише за адресою з .env.
+# Інші ролі (PG, Payment Mock, Mongo) лише за адресою з .env.
+# S7: edge у кожному DC; PAYMENT_ADDR і MONGO_RS_MEMBERS з plan.py (Payment Mock і Mongo можуть бути в іншому DC).
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
   nginx:
@@ -14,8 +15,8 @@ services:
       DC_NAME: ${DC_NAME}
       ADMISSION: ${ADMISSION:-on}
     volumes:
-      - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,Z
-      - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,Z
+      - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,z
+      - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,z
     ports:
       - "${EDGE_PORT}:8080"
     networks: [dc]
@@ -34,7 +35,7 @@ services:
       dockerfile: services/booking_api/Dockerfile
     environment:
       DC_NAME: ${DC_NAME}
-      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py (S6: coordinator)
+      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py: worker свого DC, інакше coordinator (S6)
       PG_USER: ${PG_USER:-uz}
       PG_PASSWORD: ${PG_PASSWORD:-uz}
       PG_DB: ${PG_DB:-uz}
@@ -42,7 +43,7 @@ services:
       POOL_MAX: ${POOL_MAX:-20}
       HOLD_TTL_S: ${HOLD_TTL_S:-600}
       PAYMENT_STUB: "0"
-      PAYMENT_ADDR: ${HOST_ADDR}:${PAYMENT_PORT}
+      PAYMENT_ADDR: ${PAYMENT_ADDR}   # DC з роллю services (plan.py, S7)
       PAYMENT_TIMEOUT_S: ${PAYMENT_TIMEOUT_S:-2}
       PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
       PG_SYNC: ${PG_SYNC:-on}
@@ -84,7 +85,7 @@ services:
     build: ../../services/search_api
     environment:
       DC_NAME: ${DC_NAME}
-      MONGO_RS_MEMBERS: ${HOST_ADDR}:${MONGO_PORT}   # у S7/S8 стане ${MONGO_RS_MEMBERS} з plan.py
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}   # усі члени rs0 з plan.py (S7), readPreference=nearest
       MONGO_DIRECT: "0"
       REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
       SEARCH_CACHE_TTL_S: ${SEARCH_CACHE_TTL_S:-1}

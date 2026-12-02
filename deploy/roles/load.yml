@@ -19,8 +19,8 @@ services:
       SALE_ID: ${SALE_ID:-}
       K6_NO_USAGE_REPORT: "true"
     volumes:
-      - ../../load:/load:ro,Z
-      - ../../results:/results:Z
+      - ../../load:/load:ro,z
+      - ../../results:/results:z
     networks: [dc]
 
 networks:

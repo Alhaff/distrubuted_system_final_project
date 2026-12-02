@@ -14,12 +14,15 @@ services:
       POSTGRES_DB: ${PG_DB:-uz}
     command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
               "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}",
+              "-c", "hba_file=/etc/uz/pg_hba.conf", "-c", "max_slot_wal_keep_size=1GB",
+              "-c", "cluster_name=${DC_NAME}_coord",
               # rebalance за замовчуванням вимагає 10 % вільного диска на вузлі після переміщення;
               # на ноутбуках це гігабайти, яких немає, а наші шарди по кілька МБ
               "-c", "citus.desired_percent_disk_available_after_move=1"]
     volumes:
       - coorddata:/var/lib/postgresql
-      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,Z
+      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,z
+      - ../../db/pg_hba.conf:/etc/uz/pg_hba.conf:ro,z
     ports:
       - "${PG_COORD_PORT}:5432"
     networks: [dc]
@@ -42,11 +45,11 @@ services:
       SHARD_2_PRIMARY_ADDR: ${SHARD_2_PRIMARY_ADDR:-}
       SHARD_3_PRIMARY_ADDR: ${SHARD_3_PRIMARY_ADDR:-}
     volumes:
-      - ../../db/citus_init.sh:/sql/citus_init.sh:ro,Z
-      - ../../contracts/schema.sql:/sql/schema.sql:ro,Z
-      - ../../db/booking_functions.sql:/sql/booking_functions.sql:ro,Z
-      - ../../db/trip_wagon.sql:/sql/trip_wagon.sql:ro,Z
-      - ../../db/citus_distribute.sql:/sql/citus_distribute.sql:ro,Z
+      - ../../db/citus_init.sh:/sql/citus_init.sh:ro,z
+      - ../../contracts/schema.sql:/sql/schema.sql:ro,z
+      - ../../db/booking_functions.sql:/sql/booking_functions.sql:ro,z
+      - ../../db/trip_wagon.sql:/sql/trip_wagon.sql:ro,z
+      - ../../db/citus_distribute.sql:/sql/citus_distribute.sql:ro,z
     networks: [dc]
     depends_on: [coord]
     restart: "no"

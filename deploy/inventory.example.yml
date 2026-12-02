@@ -1,0 +1,7 @@
+# Приклад для 4 ноутбуків у Tailscale (helper.md). Скопіювати в deploy/inventory.yml і вписати адреси.
+# db: false = клієнт (k6, arbiter Mongo при 2 DC з db), без БД і edge.
+dcs:
+  - { name: dc-a,   host: 100.101.1.10, port_prefix: 1 }
+  - { name: dc-b,   host: 100.101.1.11, port_prefix: 2 }
+  - { name: dc-c,   host: 100.101.1.12, port_prefix: 3 }
+  - { name: client, host: 100.101.1.13, port_prefix: 4, db: false }

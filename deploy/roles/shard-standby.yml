@@ -1,0 +1,39 @@
+# Роль shard-standby (S7): hot standby Citus worker-а іншого DC на PG_SHARD_STANDBY_PORT.
+# Перший старт: pg_basebackup -R з SHARD_STANDBY_UPSTREAM_ADDR (адреса хоста + порт primary з .env,
+# генерує plan.py) зі слотом реплікації standby_<dc>, далі потокова реплікація (db/citus_entrypoint.sh).
+# У Citus standby не реєструємо: його стає primary лише через tools/failover.sh (promote і citus_update_node).
+# cluster_name стає application_name у pg_stat_replication primary (synchronous_standby_names, set_sync.sh).
+services:
+  shard-standby:
+    image: docker.io/citusdata/citus:14.2.0
+    entrypoint: ["/bin/sh", "/usr/local/bin/uz-entrypoint.sh"]
+    environment:
+      POSTGRES_USER: ${PG_USER:-uz}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
+      POSTGRES_DB: ${PG_DB:-uz}
+      UPSTREAM_ADDR: ${SHARD_STANDBY_UPSTREAM_ADDR}
+      SLOT_NAME: standby_${DC_PREFIX}_shard
+    command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
+              "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}",
+              "-c", "hba_file=/etc/uz/pg_hba.conf", "-c", "max_slot_wal_keep_size=1GB",
+              "-c", "hot_standby_feedback=on", "-c", "cluster_name=${DC_NAME}_shard_standby"]
+    volumes:
+      - shardstandbydata:/var/lib/postgresql
+      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,z
+      - ../../db/pg_hba.conf:/etc/uz/pg_hba.conf:ro,z
+    ports:
+      - "${PG_SHARD_STANDBY_PORT}:5432"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PG_USER:-uz}", "-d", "${PG_DB:-uz}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 120s   # pg_basebackup на повних даних
+
+volumes:
+  shardstandbydata: {}
+
+networks:
+  dc: {}

@@ -1,4 +1,6 @@
 # Роль shard-primary: Citus worker (primary шарда) на PG_SHARD_PRIMARY_PORT (S6).
+# Монтування з :z (спільна мітка SELinux): ті самі файли монтують кілька контейнерів, з :Z доступ лишався
+# лише в останнього, і initdb падав на hba_file (S7).
 # Реєструє його coord-init (citus_add_node з адресою HOST_ADDR і цим портом). Схему не накочуємо:
 # її розподіляє coordinator. wal_level=logical потрібен для переміщення шардів (rebalance, drain).
 # Standby буде в shard-standby.yml (S7).
@@ -11,10 +13,13 @@ services:
       POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
       POSTGRES_DB: ${PG_DB:-uz}
     command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
-              "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}"]
+              "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}",
+              "-c", "hba_file=/etc/uz/pg_hba.conf", "-c", "max_slot_wal_keep_size=1GB",
+              "-c", "cluster_name=${DC_NAME}_shard_primary"]
     volumes:
       - shardprimarydata:/var/lib/postgresql
-      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,Z
+      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,z
+      - ../../db/pg_hba.conf:/etc/uz/pg_hba.conf:ro,z
     ports:
       - "${PG_SHARD_PRIMARY_PORT}:5432"
     networks: [dc]

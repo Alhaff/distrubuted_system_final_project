@@ -12,7 +12,6 @@ for dc in "$@"; do
   get() { grep "^$1=" "$env" | cut -d= -f2; }
   for role in $(get ROLES | tr , ' '); do
     case $role in
-      edge-stub) check "$dc" nginx "$(get EDGE_PORT)" /healthz ;;
       edge)      check "$dc" nginx "$(get EDGE_PORT)" /healthz
                  check "$dc" booking-api "$(get BOOKING_PORT)" /healthz
                  check "$dc" admission "$(get ADMISSION_PORT)" /healthz

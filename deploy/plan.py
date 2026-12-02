@@ -1,18 +1,30 @@
 #!/usr/bin/env python3
-"""Генерує deploy/hosts/<dc>.env з інвентаря за схемою портів (contracts/roles.md).
+"""Розкладка ролей по DC і генерація deploy/hosts/<dc>.env (contracts/roles.md, ARCHITECTURE.md 10.3).
 
-S0: лише .env і список ролей з інвентаря. Автоматична розкладка ролей
-(primary/standby, coordinator, голоси Mongo) додається в S7.
-S5: REDIS_QUEUE_ADDR (Redis спільної черги: DC queue_dc з інвентаря, інакше перший DC з роллю edge)
-і ADMISSION_SECRET (змінна оточення ADMISSION_SECRET, інакше admission_secret з інвентаря, інакше
-локальний ключ розробки). На всіх хостах plan.py має отримати той самий секрет.
-S6: COORD_ADDR (DC з роллю coord), SHARD_<N>_PRIMARY_ADDR (DC з роллю shard-primary у порядку
-інвентаря, N з 1), BOOKING_DB_ADDR (worker свого DC, інакше coordinator, див. booking_db_addr()).
+Інвентар: список dcs (name, host, port_prefix, db: true|false, roles: необов'язково).
+Без roles ролі розкладаються автоматично (S7) за правилами ARCHITECTURE.md 10.3 / helper.md:
+  1. primary шарда і його standby на різних DC (standby навхрест / по колу);
+  2. coordinator у DC без primary шардів (при 3+ DC з db), його standby в іншому DC;
+  3. MongoDB: непарна кількість голосів на різних DC (2 DC: 2 члени + arbiter на клієнті);
+  4. кожен DC з db є точкою входу (edge) і має свій k6 (load);
+  5. k6 по можливості не на хості з БД: окремий клієнт (db: false) отримує load.
+Події (events), Payment Mock і Hold Expirer (services), спостереження (obs) стоять з coordinator.
+Якщо roles задано хоча б в одному DC, явні списки мають бути в усіх (ручна розкладка); standby шарда
+тоді йде за першим primary з іншого DC, який ще не має standby, або за standby_of: <dc>.
+
+Змінні .env (крім портів і адрес усіх DC): REDIS_QUEUE_ADDR, ADMISSION_SECRET (S5), COORD_ADDR,
+COORD_STANDBY_ADDR, SHARD_<N>_PRIMARY_ADDR, SHARD_<N>_STANDBY_ADDR, SHARD_STANDBY_UPSTREAM_ADDR (лише DC
+з shard-standby: за ким він іде), BOOKING_DB_ADDR (S6: worker свого DC, інакше coordinator),
+MONGO_RS_MEMBERS (члени з даними, перший ініціалізує rs0), MONGO_ARBITER_ADDR, KAFKA_ADDR, PAYMENT_ADDR.
 
 Використання:
-    python3 deploy/plan.py deploy/inventory.local.yml          # згенерувати .env усіх DC
-    python3 deploy/plan.py deploy/inventory.local.yml --list   # імена DC
-    python3 deploy/plan.py deploy/inventory.local.yml --files dc-a  # аргументи -f для podman-compose
+    python3 deploy/plan.py INV                 # згенерувати .env усіх DC і надрукувати таблицю
+    python3 deploy/plan.py INV --table         # лише таблиця "DC: ролі, порти"
+    python3 deploy/plan.py INV --check         # перевірити правила (код 1, якщо порушено)
+    python3 deploy/plan.py INV --list          # DC, які мають що піднімати (up)
+    python3 deploy/plan.py INV --files dc-a    # аргументи -f для podman-compose
+    python3 deploy/plan.py INV --get COORD_ADDR [--dc dc-a] [--local]   # значення з .env;
+                                               # --local: host.containers.internal -> 127.0.0.1
 """
 import argparse
 import os
@@ -49,6 +61,24 @@ PORTS = {
     "MONGO_EXPORTER_PORT": 9216,
 }
 
+# Порти, які роль публікує (для таблиці). Ролі в порядку виводу.
+ROLE_PORTS = {
+    "edge": ["EDGE_PORT", "ADMISSION_PORT", "SEARCH_PORT", "BOOKING_PORT", "REDIS_PORT"],
+    "coord": ["PG_COORD_PORT"],
+    "coord-standby": ["PG_COORD_PORT"],
+    "shard-primary": ["PG_SHARD_PRIMARY_PORT"],
+    "shard-standby": ["PG_SHARD_STANDBY_PORT"],
+    "mongo": ["MONGO_PORT"],
+    "mongo-arbiter": ["MONGO_ARBITER_PORT"],
+    "events": ["KAFKA_PORT", "KAFKA_ADMIN_PORT", "RELAY_PORT", "PROJECTOR_PORT"],
+    "services": ["PAYMENT_PORT", "EXPIRER_PORT"],
+    "obs": ["PROMETHEUS_PORT", "PG_EXPORTER_PORT"],
+    "load": [],
+}
+RUN_ONLY = {"load"}          # не входить в up: k6 запускається разово (make smoke)
+LEGACY: set[str] = set()     # тимчасові ролі поза правилами (edge-stub прибрано в S7)
+DEV_SECRET = "uz-local-dev-secret"
+
 
 def port(prefix: int, suffix: int) -> int:
     p = int(f"{prefix}{suffix:04d}")
@@ -60,10 +90,76 @@ def env_key(dc_name: str) -> str:
     return dc_name.upper().replace("-", "_")  # dc-a -> DC_A
 
 
-DEV_SECRET = "uz-local-dev-secret"
+def addr(dc: dict, var: str) -> str:
+    return f"{dc['host']}:{port(dc['port_prefix'], PORTS[var])}"
 
 
-def load(path: str) -> tuple[list[dict], dict]:
+# ---------- розкладка ----------
+
+def auto_layout(dcs: list[dict]) -> None:
+    """Заповнює dc['roles'], dc['shard'] (N primary), dc['standby_of'] (N) за правилами."""
+    db = [d for d in dcs if d.get("db", True)]
+    clients = [d for d in dcs if not d.get("db", True)]
+    if not db:
+        sys.exit("plan.py: немає жодного DC з db: true")
+    for d in dcs:
+        d["roles"] = []
+    n = len(db)
+    if n == 1:
+        workers, coord, coord_sb = db, db[0], None
+    elif n == 2:
+        workers, coord, coord_sb = db, db[1], db[0]
+    else:
+        workers, coord, coord_sb = db[:-1], db[-1], db[0]
+    for i, w in enumerate(workers, 1):
+        w["shard"] = i
+    if len(workers) > 1:   # standby шарда i на DC наступного шарда (по колу): навхрест для двох
+        for i, w in enumerate(workers):
+            workers[(i + 1) % len(workers)]["standby_of"] = w["shard"]
+    mongo_n = n if n % 2 else (n - 1 if n > 2 else 2)
+    mongo = db[:mongo_n]
+    arbiter = clients[0] if (n == 2 and clients) else None
+    for d in db:
+        r = ["edge"]
+        if d is coord:
+            r.append("coord")
+        if d is coord_sb:
+            r.append("coord-standby")
+        if "shard" in d:
+            r.append("shard-primary")
+        if "standby_of" in d:
+            r.append("shard-standby")
+        if d in mongo:
+            r.append("mongo")
+        if d is coord:
+            r += ["events", "services", "obs"]
+        r.append("load")
+        d["roles"] = r
+    for c in clients:
+        c["roles"] = (["mongo-arbiter"] if c is arbiter else []) + ["load"]
+
+
+def manual_layout(dcs: list[dict]) -> None:
+    prim = [d for d in dcs if "shard-primary" in d["roles"]]
+    for i, d in enumerate(prim, 1):
+        d["shard"] = i
+    taken = set()
+    for d in dcs:
+        if "shard-standby" not in d["roles"]:
+            continue
+        if d.get("standby_of"):
+            t = next((p for p in prim if p["name"] == d["standby_of"]), None)
+            if t is None:
+                sys.exit(f"plan.py: standby_of {d['standby_of']} у {d['name']} не є shard-primary")
+        else:
+            t = next((p for p in prim if p is not d and p["shard"] not in taken), None)
+            if t is None:
+                sys.exit(f"plan.py: shard-standby у {d['name']} немає за ким іти")
+        d["standby_of"] = t["shard"]
+        taken.add(t["shard"])
+
+
+def load(path: str) -> tuple[list[dict], dict, bool]:
     inv = yaml.safe_load(pathlib.Path(path).read_text())
     dcs = inv["dcs"]
     names = [d["name"] for d in dcs]
@@ -75,29 +171,55 @@ def load(path: str) -> tuple[list[dict], dict]:
     for d in dcs:
         if d["port_prefix"] not in range(1, 7):
             sys.exit(f"plan.py: port_prefix {d['port_prefix']} для {d['name']} має бути 1..6")
-        for r in d.get("roles", []):
-            if not (ROLES_DIR / f"{r}.yml").exists():
-                sys.exit(f"plan.py: немає role-файлу deploy/roles/{r}.yml для {d['name']}")
-        if not d.get("roles"):
-            sys.exit(f"plan.py: для {d['name']} не задано roles (автоматична розкладка буде в S7)")
+    explicit = [d for d in dcs if d.get("roles")]
+    manual = bool(explicit)
+    if manual and len(explicit) != len(dcs):
+        sys.exit("plan.py: roles задано лише в частині DC; або в усіх, або в жодному (автоматична розкладка)")
+    if manual:
+        for d in dcs:
+            for r in d["roles"]:
+                if r not in ROLE_PORTS and r not in LEGACY:
+                    sys.exit(f"plan.py: невідома роль {r} у {d['name']}")
+        manual_layout(dcs)
+    else:
+        auto_layout(dcs)
+    return dcs, shared_env(inv, dcs), manual
+
+
+def first(dcs: list[dict], role: str) -> dict | None:
+    return next((d for d in dcs if role in d["roles"]), None)
+
+
+def shared_env(inv: dict, dcs: list[dict]) -> dict:
+    names = [d["name"] for d in dcs]
     queue_dc = inv.get("queue_dc") or next((d["name"] for d in dcs if "edge" in d["roles"]), names[0])
     if queue_dc not in names:
         sys.exit(f"plan.py: queue_dc {queue_dc} немає в інвентарі")
     q = next(d for d in dcs if d["name"] == queue_dc)
-    shared = {
-        "REDIS_QUEUE_ADDR": f"{q['host']}:{port(q['port_prefix'], PORTS['REDIS_PORT'])}",
+    env = {
+        "REDIS_QUEUE_ADDR": addr(q, "REDIS_PORT"),
         "ADMISSION_SECRET": os.environ.get("ADMISSION_SECRET") or inv.get("admission_secret") or DEV_SECRET,
     }
-    coords = [d for d in dcs if "coord" in d["roles"]]
-    if len(coords) > 1:
-        sys.exit("plan.py: роль coord має бути рівно в одному DC")
-    if coords:
-        c = coords[0]
-        shared["COORD_ADDR"] = f"{c['host']}:{port(c['port_prefix'], PORTS['PG_COORD_PORT'])}"
-    shards = [d for d in dcs if "shard-primary" in d["roles"]]
-    for n, d in enumerate(shards, 1):
-        shared[f"SHARD_{n}_PRIMARY_ADDR"] = f"{d['host']}:{port(d['port_prefix'], PORTS['PG_SHARD_PRIMARY_PORT'])}"
-    return dcs, shared
+    if c := first(dcs, "coord"):
+        env["COORD_ADDR"] = addr(c, "PG_COORD_PORT")
+    if c := first(dcs, "coord-standby"):
+        env["COORD_STANDBY_ADDR"] = addr(c, "PG_COORD_PORT")
+    for d in sorted((d for d in dcs if "shard" in d), key=lambda d: d["shard"]):
+        n = d["shard"]
+        env[f"SHARD_{n}_PRIMARY_ADDR"] = addr(d, "PG_SHARD_PRIMARY_PORT")
+        sb = next((s for s in dcs if s.get("standby_of") == n), None)
+        if sb:
+            env[f"SHARD_{n}_STANDBY_ADDR"] = addr(sb, "PG_SHARD_STANDBY_PORT")
+    members = [addr(d, "MONGO_PORT") for d in dcs if "mongo" in d["roles"]]
+    if members:
+        env["MONGO_RS_MEMBERS"] = ",".join(members)
+    if a := first(dcs, "mongo-arbiter"):
+        env["MONGO_ARBITER_ADDR"] = addr(a, "MONGO_ARBITER_PORT")
+    if e := first(dcs, "events"):
+        env["KAFKA_ADDR"] = addr(e, "KAFKA_PORT")
+    if s := first(dcs, "services"):
+        env["PAYMENT_ADDR"] = addr(s, "PAYMENT_PORT")
+    return env
 
 
 def booking_db_addr(dc: dict, shared: dict) -> str:
@@ -108,8 +230,98 @@ def booking_db_addr(dc: dict, shared: dict) -> str:
     DDL на worker-і заборонене, тому тести накочують функції на COORD_ADDR.
     DC без shard-primary ходить через coordinator."""
     if "shard-primary" in dc["roles"]:
-        return f"{dc['host']}:{port(dc['port_prefix'], PORTS['PG_SHARD_PRIMARY_PORT'])}"
+        return addr(dc, "PG_SHARD_PRIMARY_PORT")
     return shared.get("COORD_ADDR", "")
+
+
+# ---------- перевірка правил ----------
+
+def check(dcs: list[dict], shared: dict) -> tuple[list[str], list[str]]:
+    """Повертає (порушення, попередження)."""
+    errs, warns = [], []
+    db = [d for d in dcs if d.get("db", True)]
+    by_role = lambda r: [d["name"] for d in dcs if r in d["roles"]]
+    for d in dcs:
+        rs = d["roles"]
+        for r in rs:
+            if rs.count(r) > 1:
+                errs.append(f"{d['name']}: роль {r} двічі (порт {ROLE_PORTS.get(r)} зайнятий двічі)")
+        if "coord" in rs and "coord-standby" in rs:
+            errs.append(f"{d['name']}: coord і coord-standby в одному DC (правило 1, спільний порт 5432)")
+        if "standby_of" in d and d.get("shard") == d["standby_of"]:
+            errs.append(f"{d['name']}: primary і standby шарда {d['shard']} в одному DC (правило 1)")
+        for r in set(rs) - RUN_ONLY:
+            if r not in LEGACY and not (ROLES_DIR / f"{r}.yml").exists():
+                warns.append(f"{d['name']}: роль {r} ще без файлу deploy/roles/{r}.yml, у up пропускається")
+        if r := set(rs) & LEGACY:
+            warns.append(f"{d['name']}: тимчасова роль {', '.join(r)}")
+    coords = by_role("coord")
+    if len(coords) != 1:
+        errs.append(f"coord має бути рівно в одному DC, зараз {coords}")
+    shards = sorted({d["shard"] for d in dcs if "shard" in d})
+    if not shards:
+        errs.append("немає жодного shard-primary")
+    for n in shards:
+        if f"SHARD_{n}_STANDBY_ADDR" not in shared:
+            (errs if len(db) > 1 else warns).append(f"шард {n} без standby (правило 1)")
+    if not by_role("coord-standby"):
+        (errs if len(db) > 1 else warns).append("coordinator без standby")
+    if coords:
+        c = next(d for d in dcs if d["name"] == coords[0])
+        if "shard-primary" in c["roles"]:
+            (errs if len(db) >= 3 else warns).append(
+                f"coordinator у {c['name']} разом з primary шарда (правило 2; при < 3 DC з db неминуче)")
+    votes = by_role("mongo") + by_role("mongo-arbiter")
+    if not by_role("mongo"):
+        errs.append("немає жодного члена MongoDB")
+    elif len(set(votes)) != len(votes):
+        errs.append(f"два голоси Mongo в одному DC: {votes} (правило 3)")
+    elif len(votes) % 2 == 0:
+        errs.append(f"парна кількість голосів Mongo {len(votes)} {votes} (правило 3): "
+                    "потрібен третій пристрій з db: false для arbiter")
+    elif len(votes) < 3:
+        warns.append(f"Mongo з {len(votes)} голосом: відмова DC зупиняє запис (правило 3)")
+    for d in db:
+        if "edge" not in d["roles"]:
+            errs.append(f"{d['name']}: DC з db без edge (правило 4)")
+        if "load" not in d["roles"]:
+            warns.append(f"{d['name']}: без load (правило 4)")
+    for r in ("events", "services", "obs"):
+        if len(by_role(r)) > 1:
+            errs.append(f"роль {r} у кількох DC: {by_role(r)}")
+        elif not by_role(r):
+            warns.append(f"роль {r} не розміщено")
+    if not [d for d in dcs if not d.get("db", True)]:
+        warns.append("немає клієнта (db: false): k6 на хостах з БД (правило 5)")
+    return errs, warns
+
+
+# ---------- вивід ----------
+
+def up_roles(dc: dict) -> list[str]:
+    return [r for r in dc["roles"] if r not in RUN_ONLY and (ROLES_DIR / f"{r}.yml").exists()]
+
+
+def role_label(dc: dict, r: str) -> str:
+    if r == "shard-primary":
+        return f"shard-{dc['shard']}-primary"
+    if r == "shard-standby":
+        return f"shard-{dc['standby_of']}-standby"
+    return r
+
+
+def table(dcs: list[dict]) -> str:
+    rows = ["| DC | host | ролі | порти |", "|---|---|---|---|"]
+    for d in dcs:
+        labels, ports = [], []
+        for r in d["roles"]:
+            mark = "" if r in RUN_ONLY or r in LEGACY or (ROLES_DIR / f"{r}.yml").exists() else " (немає файлу)"
+            labels.append(role_label(d, r) + mark)
+            ps = [str(port(d["port_prefix"], PORTS[v])) for v in ROLE_PORTS.get(r, [])]
+            if ps:
+                ports.append(f"{role_label(d, r)} {'/'.join(ps)}")
+        rows.append(f"| {d['name']} | {d['host']} | {', '.join(labels)} | {'; '.join(ports)} |")
+    return "\n".join(rows)
 
 
 def render(dc: dict, dcs: list[dict], shared: dict) -> str:
@@ -129,35 +341,69 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
         lines.append(f"{key}_HOST={d['host']}")
         for k, s in PORTS.items():
             lines.append(f"{key}_{k.removesuffix('_PORT')}_ADDR={d['host']}:{port(d['port_prefix'], s)}")
-    lines += ["", "# Спільне для всіх DC (S5: черга допуску; S6: Citus)"]
+    lines += ["", "# Спільне для всіх DC (розкладка ролей)"]
     lines += [f"{k}={v}" for k, v in shared.items()]
-    lines += ["", "# Куди ходить Booking API цього DC (S6)", f"BOOKING_DB_ADDR={booking_db_addr(dc, shared)}"]
+    lines += ["", "# Цей DC", f"BOOKING_DB_ADDR={booking_db_addr(dc, shared)}"]
+    if "standby_of" in dc:
+        lines.append(f"SHARD_STANDBY_UPSTREAM_ADDR={shared[f'SHARD_{dc['standby_of']}_PRIMARY_ADDR']}")
     return "\n".join(lines) + "\n"
+
+
+def env_of(text: str) -> dict:
+    return dict(l.split("=", 1) for l in text.splitlines() if l and not l.startswith("#") and "=" in l)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("inventory")
-    ap.add_argument("--list", action="store_true", help="вивести імена DC")
-    ap.add_argument("--files", metavar="DC", help="вивести -f аргументи role-файлів для DC")
+    ap.add_argument("--list", action="store_true", help="DC, які мають ролі для up")
+    ap.add_argument("--files", metavar="DC", help="-f аргументи role-файлів для DC")
+    ap.add_argument("--table", action="store_true", help="таблиця DC: ролі, порти")
+    ap.add_argument("--check", action="store_true", help="перевірити правила розкладки")
+    ap.add_argument("--get", metavar="VAR", help="значення змінної з .env DC")
+    ap.add_argument("--dc", help="DC для --get (за замовчуванням перший)")
+    ap.add_argument("--local", action="store_true", help="--get: host.containers.internal -> 127.0.0.1")
     a = ap.parse_args()
-    dcs, shared = load(a.inventory)
+    dcs, shared, manual = load(a.inventory)
+    by_name = {d["name"]: d for d in dcs}
 
     if a.list:
-        print(" ".join(d["name"] for d in dcs))
+        print(" ".join(d["name"] for d in dcs if up_roles(d)))
         return
     if a.files:
-        dc = next((d for d in dcs if d["name"] == a.files), None)
-        if dc is None:
-            sys.exit(f"plan.py: DC {a.files} немає в інвентарі")
-        print(" ".join(f"-f deploy/roles/{r}.yml" for r in dc["roles"]))
+        dc = by_name.get(a.files) or sys.exit(f"plan.py: DC {a.files} немає в інвентарі")
+        for r in set(dc["roles"]) - RUN_ONLY - set(up_roles(dc)):
+            print(f"plan.py: {a.files}: немає deploy/roles/{r}.yml, роль пропущено", file=sys.stderr)
+        print(" ".join(f"-f deploy/roles/{r}.yml" for r in up_roles(dc)))
         return
+    if a.get:
+        dc = by_name.get(a.dc or dcs[0]["name"]) or sys.exit(f"plan.py: DC {a.dc} немає в інвентарі")
+        v = env_of(render(dc, dcs, shared)).get(a.get)
+        if v is None:
+            sys.exit(f"plan.py: змінної {a.get} немає в .env {dc['name']}")
+        print(v.replace("host.containers.internal", "127.0.0.1") if a.local else v)
+        return
+    if a.table:
+        print(table(dcs))
+        return
+    errs, warns = check(dcs, shared)
+    if a.check:
+        print(f"розкладка: {'ручна (roles в інвентарі)' if manual else 'автоматична'}, DC: {len(dcs)}")
+        print(table(dcs))
+        for w in warns:
+            print(f"попередження: {w}")
+        for e in errs:
+            print(f"ПОРУШЕННЯ: {e}")
+        print("правила виконано" if not errs else f"порушень: {len(errs)}")
+        sys.exit(1 if errs else 0)
+    for e in errs:
+        print(f"plan.py: ПОРУШЕННЯ: {e}", file=sys.stderr)
 
     HOSTS_DIR.mkdir(exist_ok=True)
     for dc in dcs:
         out = HOSTS_DIR / f"{dc['name']}.env"
         out.write_text(render(dc, dcs, shared))
-        print(f"{out.relative_to(ROOT.parent)}: edge :{port(dc['port_prefix'], PORTS['EDGE_PORT'])}, roles {dc['roles']}")
+        print(f"{out.relative_to(ROOT.parent)}: {', '.join(role_label(dc, r) for r in dc['roles'])}")
 
 
 if __name__ == "__main__":

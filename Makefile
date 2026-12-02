@@ -12,10 +12,14 @@
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
 #   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
-#   make test-booking      pytest Booking API проти Citus coordinator dc-a (PG_ADDR=127.0.0.1:15432), JSON і Protobuf
-#   make test-admission    pytest Admission проти Redis dc-a (127.0.0.1:16379)
-# Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port> (COORD=127.0.0.1:15432),
-#   адреса вузла така, як її бачить coordinator (host.containers.internal:35433)
+#   make test-booking      pytest Booking API проти Citus coordinator (PG_ADDR з plan.py, локально 127.0.0.1:35432)
+#   make test-admission    pytest Admission проти Redis черги (REDIS_QUEUE_ADDR з plan.py)
+#   make plan-check        перевірити правила розкладки ролей (deploy/plan.py --check)
+# Адреси з хоста (COORD_ADDR, PG_ADDR, MONGO_ADDR, REDIS_ADDR) за замовчуванням з plan.py, host.containers.internal
+#   замінено на 127.0.0.1. Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port>,
+#   адреса вузла така, як її бачить coordinator (host.containers.internal:35433).
+# Реплікація (S7): tools/set_sync.sh on|off, tools/failover.sh <N> (promote standby шарда N, citus_update_node,
+#   старий primary назад як standby через pg_basebackup)
 #   make test-services     pytest Payment Mock і Hold Expirer
 #   make test-search       pytest Search API (сам робить малий seed у Mongo-базу uz_test)
 # Образи сервісів (uz-*:dev) збираються в up (--build, кеш шарів), але podman-compose
@@ -24,18 +28,24 @@
 INVENTORY ?= deploy/inventory.local.yml
 PLAN      := python3 deploy/plan.py
 COMPOSE   := podman-compose
-PG_ADDR   ?= 127.0.0.1:15432
-COORD_ADDR ?= 127.0.0.1:15432
-MONGO_ADDR ?= 127.0.0.1:17017
+# Адреси з хоста беруться з розкладки plan.py (S7: coordinator у dc-c, 127.0.0.1:35432)
+comma     := ,
+LOCAL      = $(shell $(PLAN) $(INVENTORY) --get $(1) --local)
+COORD_ADDR ?= $(call LOCAL,COORD_ADDR)
+PG_ADDR   ?= $(COORD_ADDR)
+MONGO_ADDR ?= $(firstword $(subst $(comma), ,$(call LOCAL,MONGO_RS_MEMBERS)))
 SEED_ARGS ?= --truncate
-REDIS_ADDR ?= 127.0.0.1:16379
+REDIS_ADDR ?= $(call LOCAL,REDIS_QUEUE_ADDR)
 FORMAT    ?= json
 ADMISSION ?= on
 
-.PHONY: plan up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv proto test-booking test-services test-search test-admission
+.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv proto test-booking test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
+
+plan-check:
+	$(PLAN) $(INVENTORY) --check
 
 up-local: INVENTORY = deploy/inventory.local.yml
 up-local: plan
@@ -48,11 +58,16 @@ up: plan
 	@test -n "$(HOST)" || { echo "вкажи HOST=dc-a"; exit 1; }
 	$(COMPOSE) -p $(HOST) --env-file deploy/hosts/$(HOST).env $$($(PLAN) $(INVENTORY) --files $(HOST)) up -d --build $(UP_FLAGS)
 
+# Після compose down прибираємо ще контейнери (з -v і томи) проєкту за міткою: ролі, яких уже немає
+# в розкладці (інший інвентар або plan.py), інакше лишаються сиротами з чужими портами.
 down:
 	@for dc in $$($(PLAN) $(INVENTORY) --list); do \
 	  echo "== $$dc"; \
 	  test -f deploy/hosts/$$dc.env || continue; \
-	  $(COMPOSE) -p $$dc --env-file deploy/hosts/$$dc.env $$($(PLAN) $(INVENTORY) --files $$dc) down $(DOWN_FLAGS); \
+	  $(COMPOSE) -p $$dc --env-file deploy/hosts/$$dc.env $$($(PLAN) $(INVENTORY) --files $$dc) down $(DOWN_FLAGS) >/dev/null 2>&1 || true; \
+	  podman ps -aq --filter label=io.podman.compose.project=$$dc | xargs -r podman rm -f >/dev/null; \
+	  if [ "$(DOWN_FLAGS)" = -v ]; then podman volume ls -q --filter label=io.podman.compose.project=$$dc | xargs -r podman volume rm -f; fi; \
+	  podman network rm -f $${dc}_dc >/dev/null 2>&1 || true; \
 	done
 
 down-v: DOWN_FLAGS = -v
@@ -115,7 +130,11 @@ test-admission: venv
 
 test-services: venv
 	cd services/payment_mock && ../../.venv/bin/pytest -q
-	cd services/hold_expirer && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q
+	@# запущений Hold Expirer (роль services) забирав би прострочені holds тестів раніше за тест (S7)
+	@ids=$$(podman ps -q --filter label=com.docker.compose.service=hold-expirer --filter status=running); \
+	  test -z "$$ids" || podman pause $$ids >/dev/null; \
+	  cd services/hold_expirer && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q; rc=$$?; \
+	  test -z "$$ids" || podman unpause $$ids >/dev/null; exit $$rc
 
 test-search: venv
 	cd services/search_api && MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 ../../.venv/bin/pytest -q

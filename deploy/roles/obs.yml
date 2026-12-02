@@ -15,7 +15,7 @@ services:
       PG_EXPORTER_PORT: ${PG_EXPORTER_PORT}
     entrypoint: ["/bin/sh", "/etc/prometheus/render.sh"]
     volumes:
-      - ../../infra/prometheus:/etc/prometheus:ro,Z
+      - ../../infra/prometheus:/etc/prometheus:ro,z
       - promdata:/prometheus
     ports:
       - "${PROMETHEUS_PORT}:9090"
