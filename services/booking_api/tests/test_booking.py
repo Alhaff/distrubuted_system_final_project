@@ -178,7 +178,8 @@ async def test_pay_hold_lost_is_refunded(client, db, trip, clock):
 
     # сценарій саме з confirm: hold ще ACTIVE у holds, але місце вже за іншим hold_id
     h3 = (await hold(client, trip, [5, 6], user=3)).json()
-    db.execute("UPDATE seat_inventory SET hold_id = gen_random_uuid() WHERE trip_id = %s AND seat_no = 6", (trip,))
+    # uuid параметром: Citus не дозволяє VOLATILE-функції (gen_random_uuid) в UPDATE розподіленої таблиці
+    db.execute("UPDATE seat_inventory SET hold_id = %s WHERE trip_id = %s AND seat_no = 6", (uuid.uuid4(), trip))
     r = await pay(client, trip, h3["order_id"], [5, 6])
     assert r.status_code == 410, r.text
     st = db.execute("SELECT status::text FROM orders WHERE trip_id = %s AND order_id = %s",
@@ -214,3 +215,73 @@ async def test_metrics(client, trip):
                  "booking_db_pool_in_use", "booking_pay_total"):
         assert name in body
     assert 'route="/api/booking/trips/{trip_id}/holds"' in body
+
+
+# ------------------------------------------------------------------ refund
+def refund_url(trip, ticket_id):
+    return f"/api/booking/trips/{trip}/tickets/{ticket_id}/refund"
+
+
+async def test_refund_ticket(client, db, trip):
+    h = (await hold(client, trip, [16, 17])).json()
+    tickets = (await pay(client, trip, h["order_id"], [16, 17])).json()["tickets"]
+    t16, t17 = tickets
+
+    r = await client.post(refund_url(trip, t16["ticket_id"]), headers={"Idempotency-Key": "r1"})
+    assert r.status_code == 200, r.text
+    assert r.json() == {**t16, "status": "REFUNDED"}
+    assert [st for _, st, _ in seat_rows(db, trip, [16, 17])] == ["FREE", "SOLD"]
+    # у замовленні лишився ACTIVE квиток: замовлення і платіж ще не REFUNDED
+    q = "SELECT o.status::text, p.status::text FROM orders o JOIN payments p USING (trip_id, order_id) " \
+        "WHERE o.trip_id = %s AND o.order_id = %s"
+    assert db.execute(q, (trip, h["order_id"])).fetchone() == ("TICKETED", "SUCCEEDED")
+
+    # повтор: 200, той самий квиток, без нової події
+    r2 = await client.post(refund_url(trip, t16["ticket_id"]), headers={"Idempotency-Key": "r1"})
+    assert r2.status_code == 200 and r2.json() == r.json()
+
+    assert (await client.post(refund_url(trip, t17["ticket_id"]), headers={"Idempotency-Key": "r2"})).status_code == 200
+    assert db.execute(q, (trip, h["order_id"])).fetchone() == ("REFUNDED", "REFUNDED")
+    assert [st for _, st, _ in seat_rows(db, trip, [16, 17])] == ["FREE", "FREE"]
+
+    ev = events(db, trip)
+    assert [t for t, _ in ev] == ["SeatHeld", "SeatSold", "SeatReleased", "SeatReleased"]
+    assert [(e["reason"], e["seats"], e["hold_id"]) for _, e in ev[2:]] == [
+        ("RELEASE_REFUND", [16], h["hold_id"]), ("RELEASE_REFUND", [17], h["hold_id"])]
+
+    # місце знову продається
+    assert (await hold(client, trip, [16], user=2)).status_code == 201
+    assert (await client.post(refund_url(trip, uuid.uuid4()), headers={"Idempotency-Key": "r3"})).status_code == 404
+    assert (await client.post(refund_url(trip, t16["ticket_id"]))).status_code == 400   # без ключа
+
+
+# ------------------------------------------------------------------ INVENTORY_KEY=trip_wagon (E4)
+async def test_hold_trip_wagon(client, db, trip, monkeypatch):
+    from app import main
+    monkeypatch.setattr(main, "INVENTORY_KEY", "trip_wagon")
+    tw = trip * 32 + 5
+    db.execute("""INSERT INTO seat_inventory_tw (trip_wagon, trip_id, wagon_no, seat_no, seat_class, price_uah)
+                  SELECT %s, %s, 5, s, 'К', 500 FROM generate_series(1, 36) s""", (tw, trip))
+    try:
+        key = str(uuid.uuid4())
+        r1 = await hold(client, trip, [7, 8], user=1, key=key)
+        assert r1.status_code == 201, r1.text
+        r2 = await hold(client, trip, [8, 9], user=2)
+        assert r2.status_code == 409 and r2.json()["unavailable_seats"] == [8]
+        r3 = await hold(client, trip, [8, 7], user=1, key=key)
+        assert r3.status_code == 200 and r3.json() == {**r1.json(), "replayed": True}
+
+        rows = db.execute("SELECT seat_no, status::text, hold_id::text FROM seat_inventory_tw "
+                          "WHERE trip_wagon = %s AND status <> 'FREE' ORDER BY seat_no", (tw,)).fetchall()
+        assert rows == [(7, "HELD", r1.json()["hold_id"]), (8, "HELD", r1.json()["hold_id"])]
+        # таблиці trip_id не змінились
+        assert db.execute("SELECT count(*) FROM seat_inventory WHERE trip_id = %s AND status <> 'FREE'",
+                          (trip,)).fetchone()[0] == 0
+        n = db.execute("SELECT (SELECT count(*) FROM holds_tw WHERE trip_wagon = %(tw)s), "
+                       "(SELECT count(*) FROM orders_tw WHERE trip_wagon = %(tw)s), "
+                       "(SELECT count(*) FROM outbox_tw WHERE trip_wagon = %(tw)s)", {"tw": tw}).fetchone()
+        assert n[0] == n[1] == n[2] >= 1
+        assert (await hold(client, trip, [1], key=key)).status_code == 422   # той самий ключ, інше тіло
+    finally:
+        for t in ("seat_inventory_tw", "holds_tw", "orders_tw", "outbox_tw"):
+            db.execute(f"DELETE FROM {t} WHERE trip_wagon = %s", (tw,))

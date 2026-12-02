@@ -1,0 +1,32 @@
+# Роль shard-primary: Citus worker (primary шарда) на PG_SHARD_PRIMARY_PORT (S6).
+# Реєструє його coord-init (citus_add_node з адресою HOST_ADDR і цим портом). Схему не накочуємо:
+# її розподіляє coordinator. wal_level=logical потрібен для переміщення шардів (rebalance, drain).
+# Standby буде в shard-standby.yml (S7).
+services:
+  shard-primary:
+    image: docker.io/citusdata/citus:14.2.0
+    entrypoint: ["/bin/sh", "/usr/local/bin/uz-entrypoint.sh"]   # ~/.pgpass для з'єднань між вузлами
+    environment:
+      POSTGRES_USER: ${PG_USER:-uz}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
+      POSTGRES_DB: ${PG_DB:-uz}
+    command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
+              "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}"]
+    volumes:
+      - shardprimarydata:/var/lib/postgresql
+      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,Z
+    ports:
+      - "${PG_SHARD_PRIMARY_PORT}:5432"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PG_USER:-uz}", "-d", "${PG_DB:-uz}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  shardprimarydata: {}
+
+networks:
+  dc: {}

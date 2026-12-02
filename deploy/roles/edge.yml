@@ -34,7 +34,7 @@ services:
       dockerfile: services/booking_api/Dockerfile
     environment:
       DC_NAME: ${DC_NAME}
-      PG_ADDR: ${HOST_ADDR}:${PG_COORD_PORT}   # у S6 стане ${BOOKING_DB_ADDR} з plan.py
+      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py (S6: coordinator)
       PG_USER: ${PG_USER:-uz}
       PG_PASSWORD: ${PG_PASSWORD:-uz}
       PG_DB: ${PG_DB:-uz}
@@ -46,6 +46,7 @@ services:
       PAYMENT_TIMEOUT_S: ${PAYMENT_TIMEOUT_S:-2}
       PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
       PG_SYNC: ${PG_SYNC:-on}
+      INVENTORY_KEY: ${INVENTORY_KEY:-trip_id}
     ports:
       - "${BOOKING_PORT}:8000"
     networks: [dc]

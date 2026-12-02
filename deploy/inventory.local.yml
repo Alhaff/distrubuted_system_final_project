@@ -4,11 +4,11 @@ dcs:
   - name: dc-a
     host: host.containers.internal
     port_prefix: 1
-    roles: [edge, pg, services, mongo, obs]
+    roles: [edge, coord, shard-primary, services, mongo, obs]
   - name: dc-b
     host: host.containers.internal
     port_prefix: 2
-    roles: [edge-stub]   # заглушка до S7/S8
+    roles: [edge-stub, shard-primary]   # edge-stub до S7/S8; worker Citus з S6
   - name: dc-c
     host: host.containers.internal
     port_prefix: 3

@@ -6,6 +6,8 @@ S0: лише .env і список ролей з інвентаря. Автома
 S5: REDIS_QUEUE_ADDR (Redis спільної черги: DC queue_dc з інвентаря, інакше перший DC з роллю edge)
 і ADMISSION_SECRET (змінна оточення ADMISSION_SECRET, інакше admission_secret з інвентаря, інакше
 локальний ключ розробки). На всіх хостах plan.py має отримати той самий секрет.
+S6: COORD_ADDR (DC з роллю coord), SHARD_<N>_PRIMARY_ADDR (DC з роллю shard-primary у порядку
+інвентаря, N з 1), BOOKING_DB_ADDR (worker свого DC, інакше coordinator, див. booking_db_addr()).
 
 Використання:
     python3 deploy/plan.py deploy/inventory.local.yml          # згенерувати .env усіх DC
@@ -86,7 +88,28 @@ def load(path: str) -> tuple[list[dict], dict]:
         "REDIS_QUEUE_ADDR": f"{q['host']}:{port(q['port_prefix'], PORTS['REDIS_PORT'])}",
         "ADMISSION_SECRET": os.environ.get("ADMISSION_SECRET") or inv.get("admission_secret") or DEV_SECRET,
     }
+    coords = [d for d in dcs if "coord" in d["roles"]]
+    if len(coords) > 1:
+        sys.exit("plan.py: роль coord має бути рівно в одному DC")
+    if coords:
+        c = coords[0]
+        shared["COORD_ADDR"] = f"{c['host']}:{port(c['port_prefix'], PORTS['PG_COORD_PORT'])}"
+    shards = [d for d in dcs if "shard-primary" in d["roles"]]
+    for n, d in enumerate(shards, 1):
+        shared[f"SHARD_{n}_PRIMARY_ADDR"] = f"{d['host']}:{port(d['port_prefix'], PORTS['PG_SHARD_PRIMARY_PORT'])}"
     return dcs, shared
+
+
+def booking_db_addr(dc: dict, shared: dict) -> str:
+    """Рішення S6 ("query from any node", STATUS.md): Booking API ходить у worker свого DC.
+    Метадані Citus синхронізовані на workers, тож виклик book_hold з worker-а виконується локально,
+    якщо шард рейсу на ньому, або делегується одним запитом на worker шарда. Через coordinator
+    той самий виклик завжди коштує ще один перехід (і міжрегіональний RTT, якщо coordinator в іншому DC).
+    DDL на worker-і заборонене, тому тести накочують функції на COORD_ADDR.
+    DC без shard-primary ходить через coordinator."""
+    if "shard-primary" in dc["roles"]:
+        return f"{dc['host']}:{port(dc['port_prefix'], PORTS['PG_SHARD_PRIMARY_PORT'])}"
+    return shared.get("COORD_ADDR", "")
 
 
 def render(dc: dict, dcs: list[dict], shared: dict) -> str:
@@ -106,8 +129,9 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
         lines.append(f"{key}_HOST={d['host']}")
         for k, s in PORTS.items():
             lines.append(f"{key}_{k.removesuffix('_PORT')}_ADDR={d['host']}:{port(d['port_prefix'], s)}")
-    lines += ["", "# Спільне для всіх DC (S5: черга допуску)"]
+    lines += ["", "# Спільне для всіх DC (S5: черга допуску; S6: Citus)"]
     lines += [f"{k}={v}" for k, v in shared.items()]
+    lines += ["", "# Куди ходить Booking API цього DC (S6)", f"BOOKING_DB_ADDR={booking_db_addr(dc, shared)}"]
     return "\n".join(lines) + "\n"
 
 

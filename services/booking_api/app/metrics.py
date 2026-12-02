@@ -22,3 +22,4 @@ pay_seconds = Histogram("booking_pay_seconds", "Оплата + confirm", ["dc"],
 confirm_seconds = Histogram("booking_confirm_seconds", "Транзакція confirm", ["dc", "sync"], buckets=BUCKETS)
 payment_retries_total = Counter("booking_payment_retries_total", "Ретраї до Payment Mock", ["dc"])
 db_pool_in_use = Gauge("booking_db_pool_in_use", "Зайняті з'єднання пулу", ["dc"])
+refund_total = Counter("booking_refund_total", "Повернення квитків", ["dc", "result"])

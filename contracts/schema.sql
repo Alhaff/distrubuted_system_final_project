@@ -126,7 +126,8 @@ CREATE INDEX outbox_unpublished ON outbox (event_id) WHERE published_at IS NULL;
 -- ---------------------------------------------------------------------------
 -- Альтернатива для експерименту E4: ключ trip_wagon = trip_id * 32 + wagon_no.
 -- Hold лише в межах одного вагона, тож він і тут локальний для одного шарда.
--- Решта таблиць для E4 (holds_tw, orders_tw, ...) додаються в S6, якщо знадобляться.
+-- Решта таблиць для E4 (holds_tw, orders_tw, outbox_tw, colocated з seat_inventory_tw) і функція
+-- book_hold_tw(p_trip_wagon, ...) лежать у db/trip_wagon.sql (S6); Booking API з INVENTORY_KEY=trip_wagon.
 -- ---------------------------------------------------------------------------
 CREATE TABLE seat_inventory_tw (
     trip_wagon bigint       NOT NULL,                -- trip_id * 32 + wagon_no

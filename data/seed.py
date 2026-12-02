@@ -202,7 +202,7 @@ def seed_mongo(timer: Timer, trips: list[dict], truncate: bool):
 
 
 PG_TABLES = ["users", "seat_inventory", "seat_inventory_tw", "holds", "orders", "payments",
-             "tickets", "outbox"]
+             "tickets", "outbox", "holds_tw", "orders_tw", "outbox_tw"]   # *_tw: db/trip_wagon.sql (S6)
 
 
 def pg_conn():

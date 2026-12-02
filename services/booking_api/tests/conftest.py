@@ -1,8 +1,11 @@
-"""Тести Booking API проти ролі pg (PG_ADDR, за замовчуванням dc-a localhost:15432).
+"""Тести Booking API проти Citus (PG_ADDR, за замовчуванням coordinator dc-a localhost:15432).
 
-Перед сесією накочуємо db/booking_functions.sql (CREATE OR REPLACE), щоб тести
-бачили актуальні функції без перестворення тому.
+Перед сесією накочуємо db/booking_functions.sql і db/trip_wagon.sql (CREATE OR REPLACE), щоб тести
+бачили актуальні функції без перестворення томів. DDL дозволене лише на coordinator, тому функції
+йдуть на COORD_ADDR (за замовчуванням PG_ADDR), а запити застосунку і тестів на PG_ADDR, який може
+бути worker-ом ("query from any node").
 """
+import os
 import pathlib
 import random
 from datetime import datetime, timezone
@@ -14,13 +17,15 @@ import pytest
 from app import main
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
-FUNCTIONS_SQL = ROOT / "db" / "booking_functions.sql"
+SQL_FILES = [ROOT / "db" / "booking_functions.sql", ROOT / "db" / "trip_wagon.sql"]
 
 
 @pytest.fixture(scope="session", autouse=True)
 def functions():
-    with psycopg.connect(main.conninfo(), autocommit=True) as conn:
-        conn.execute(FUNCTIONS_SQL.read_text())
+    host, _, port = os.environ.get("COORD_ADDR", os.environ.get("PG_ADDR", "localhost:15432")).rpartition(":")
+    with psycopg.connect(main.conninfo(), host=host, port=port, autocommit=True) as conn:
+        for f in SQL_FILES:
+            conn.execute(f.read_text())
 
 
 @pytest.fixture

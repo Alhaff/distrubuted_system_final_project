@@ -12,8 +12,10 @@
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
 #   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
-#   make test-booking      pytest Booking API проти ролі pg у dc-a (PG_ADDR=127.0.0.1:15432), JSON і Protobuf
+#   make test-booking      pytest Booking API проти Citus coordinator dc-a (PG_ADDR=127.0.0.1:15432), JSON і Protobuf
 #   make test-admission    pytest Admission проти Redis dc-a (127.0.0.1:16379)
+# Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port> (COORD=127.0.0.1:15432),
+#   адреса вузла така, як її бачить coordinator (host.containers.internal:35433)
 #   make test-services     pytest Payment Mock і Hold Expirer
 #   make test-search       pytest Search API (сам робить малий seed у Mongo-базу uz_test)
 # Образи сервісів (uz-*:dev) збираються в up (--build, кеш шарів), але podman-compose
@@ -23,6 +25,7 @@ INVENTORY ?= deploy/inventory.local.yml
 PLAN      := python3 deploy/plan.py
 COMPOSE   := podman-compose
 PG_ADDR   ?= 127.0.0.1:15432
+COORD_ADDR ?= 127.0.0.1:15432
 MONGO_ADDR ?= 127.0.0.1:17017
 SEED_ARGS ?= --truncate
 REDIS_ADDR ?= 127.0.0.1:16379
@@ -101,7 +104,7 @@ venv:
 	  -r services/search_api/requirements-dev.txt
 
 test-booking: venv
-	cd services/booking_api && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q
+	cd services/booking_api && PG_ADDR=$(PG_ADDR) COORD_ADDR=$(COORD_ADDR) ../../.venv/bin/pytest -q
 
 # Згенеровані файли в git (образ Booking API лише копіює common/); grpcio-tools з requirements-dev
 proto: venv

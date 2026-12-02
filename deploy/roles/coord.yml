@@ -1,0 +1,60 @@
+# Роль coord: Citus coordinator (primary) на PG_COORD_PORT (S6). Standby буде в coord-standby.yml (S7).
+# coord-init (одноразовий): чекає coordinator і всі SHARD_<N>_PRIMARY_ADDR з .env, реєструє workers через
+# citus_add_node з адресою хоста і опублікованим портом, накочує contracts/schema.sql (лише якщо схеми ще
+# немає), db/booking_functions.sql, db/trip_wagon.sql і db/citus_distribute.sql. Повторний запуск безпечний.
+# Готовність (функції розподілені) перевіряє make wait-ready.
+# uz.dc на сервері: делегована функція виконується на worker-і, GUC клієнта туди не доходить.
+services:
+  coord:
+    image: docker.io/citusdata/citus:14.2.0
+    entrypoint: ["/bin/sh", "/usr/local/bin/uz-entrypoint.sh"]   # ~/.pgpass для з'єднань між вузлами
+    environment:
+      POSTGRES_USER: ${PG_USER:-uz}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
+      POSTGRES_DB: ${PG_DB:-uz}
+    command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
+              "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}",
+              # rebalance за замовчуванням вимагає 10 % вільного диска на вузлі після переміщення;
+              # на ноутбуках це гігабайти, яких немає, а наші шарди по кілька МБ
+              "-c", "citus.desired_percent_disk_available_after_move=1"]
+    volumes:
+      - coorddata:/var/lib/postgresql
+      - ../../db/citus_entrypoint.sh:/usr/local/bin/uz-entrypoint.sh:ro,Z
+    ports:
+      - "${PG_COORD_PORT}:5432"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PG_USER:-uz}", "-d", "${PG_DB:-uz}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  coord-init:
+    image: docker.io/citusdata/citus:14.2.0
+    entrypoint: ["/bin/sh", "/sql/citus_init.sh"]
+    environment:
+      PG_USER: ${PG_USER:-uz}
+      PGPASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      COORD_ADDR: ${COORD_ADDR}
+      SHARD_1_PRIMARY_ADDR: ${SHARD_1_PRIMARY_ADDR:-}
+      SHARD_2_PRIMARY_ADDR: ${SHARD_2_PRIMARY_ADDR:-}
+      SHARD_3_PRIMARY_ADDR: ${SHARD_3_PRIMARY_ADDR:-}
+    volumes:
+      - ../../db/citus_init.sh:/sql/citus_init.sh:ro,Z
+      - ../../contracts/schema.sql:/sql/schema.sql:ro,Z
+      - ../../db/booking_functions.sql:/sql/booking_functions.sql:ro,Z
+      - ../../db/trip_wagon.sql:/sql/trip_wagon.sql:ro,Z
+      - ../../db/citus_distribute.sql:/sql/citus_distribute.sql:ro,Z
+    networks: [dc]
+    depends_on: [coord]
+    restart: "no"
+    healthcheck:
+      disable: true   # одноразовий, healthcheck образу (pg_isready) тут не має сенсу
+
+volumes:
+  coorddata: {}
+
+networks:
+  dc: {}

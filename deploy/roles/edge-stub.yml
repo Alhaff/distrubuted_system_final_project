@@ -1,5 +1,5 @@
 # Тимчасова роль edge-stub: лише nginx-заглушка (S0) для DC, де ще немає сервісів (dc-b, dc-c у S2).
-# Як і pg.yml, у contracts/roles.md не входить; зникає, коли DC отримають справжній edge.
+# У contracts/roles.md не входить; зникає, коли DC отримають справжній edge.
 services:
   nginx:
     image: docker.io/library/nginx:1.27-alpine

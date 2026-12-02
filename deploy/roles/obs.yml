@@ -30,7 +30,7 @@ services:
   postgres-exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.17.1
     environment:
-      DATA_SOURCE_URI: ${HOST_ADDR}:${PG_COORD_PORT}/${PG_DB:-uz}?sslmode=disable
+      DATA_SOURCE_URI: ${COORD_ADDR}/${PG_DB:-uz}?sslmode=disable
       DATA_SOURCE_USER: ${PG_USER:-uz}
       DATA_SOURCE_PASS: ${PG_PASSWORD:-uz}
     ports:

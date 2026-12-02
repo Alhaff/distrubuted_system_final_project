@@ -1,4 +1,4 @@
-"""Hold Expirer проти ролі pg (PG_ADDR, за замовчуванням 127.0.0.1:15432).
+"""Hold Expirer проти Citus coordinator (PG_ADDR, за замовчуванням 127.0.0.1:15432).
 
 Holds створюємо через book_hold з $now у 2000 році: cycle з $now = 2000-01-01 00:05
 бачить лише їх, а не живі holds інших тестів.

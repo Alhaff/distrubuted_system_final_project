@@ -14,6 +14,9 @@ application/x-protobuf. Токен допуску перевіряє nginx (auth
     PAYMENT_STUB   1 = оплата завжди успішна без Payment Mock
     PAYMENT_ADDR   HOST:PORT Payment Mock (коли PAYMENT_STUB=0)
     PG_SYNC        on / off, лише мітка sync для booking_confirm_seconds (E5)
+    INVENTORY_KEY  trip_id (book_hold) / trip_wagon (book_hold_tw на seat_inventory_tw, E4). trip_wagon
+                   змінює лише hold: оплата, скасування і стан замовлення працюють з таблицями trip_id,
+                   тому для hold з trip_wagon вони дають 404 (E4 міряє лише hold)
 """
 import asyncio
 import json
@@ -61,6 +64,23 @@ PAYMENT_ADDR = env("PAYMENT_ADDR", "localhost:18040")
 PG_SYNC = env("PG_SYNC", "on")
 PAYMENT_TIMEOUT_S = float(env("PAYMENT_TIMEOUT_S", "2"))
 PAYMENT_ATTEMPTS = int(env("PAYMENT_ATTEMPTS", "3"))
+INVENTORY_KEY = env("INVENTORY_KEY", "trip_id")
+if INVENTORY_KEY not in ("trip_id", "trip_wagon"):
+    raise SystemExit(f"INVENTORY_KEY={INVENTORY_KEY}: очікується trip_id або trip_wagon")
+
+# Один round trip: функція розподілена в Citus за першим аргументом (trip_id або trip_wagon)
+HOLD_SQL = {
+    "trip_id": "SELECT * FROM book_hold(%s, %s::smallint, %s::smallint[], %s, %s, %s, %s, %s, %s)",
+    "trip_wagon": "SELECT * FROM book_hold_tw(%s, %s, %s::smallint, %s::smallint[], %s, %s, %s, %s, %s, %s)",
+}
+HOLD_OWNER_SQL = {
+    "trip_id": "SELECT wagon_no, user_id FROM holds WHERE trip_id = %s AND hold_id = %s",
+    "trip_wagon": "SELECT wagon_no, user_id FROM holds_tw WHERE trip_wagon = %s AND hold_id = %s",
+}
+
+
+def trip_wagon(trip_id: int, wagon_no: int) -> int:
+    return trip_id * 32 + wagon_no
 
 
 # --------------------------------------------------------------------- моделі
@@ -266,10 +286,11 @@ async def create_hold(request: Request, trip_id: int,
         for attempt in range(3):
             try:
                 async with app.state.pool.connection() as conn:
-                    row = await (await conn.execute(
-                        "SELECT * FROM book_hold(%s, %s::smallint, %s::smallint[], %s, %s, %s, %s, %s, %s)",
-                        (trip_id, body.wagon_no, body.seats, body.user_id, uuid.uuid4(), uuid.uuid4(),
-                         key, now(), HOLD_TTL))).fetchone()
+                    args = (trip_id, body.wagon_no, body.seats, body.user_id, uuid.uuid4(), uuid.uuid4(),
+                            key, now(), HOLD_TTL)
+                    if INVENTORY_KEY == "trip_wagon":
+                        args = (trip_wagon(trip_id, body.wagon_no),) + args
+                    row = await (await conn.execute(HOLD_SQL[INVENTORY_KEY], args)).fetchone()
                 break
             except (psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure):
                 if attempt == 2:
@@ -281,9 +302,9 @@ async def create_hold(request: Request, trip_id: int,
                            unavailable_seats=list(row["seats"]))
         if result == "replay":
             async with app.state.pool.connection() as conn:
-                h = await (await conn.execute(
-                    "SELECT wagon_no, user_id FROM holds WHERE trip_id = %s AND hold_id = %s",
-                    (trip_id, row["hold_id"]))).fetchone()
+                shard_key = trip_wagon(trip_id, body.wagon_no) if INVENTORY_KEY == "trip_wagon" else trip_id
+                h = await (await conn.execute(HOLD_OWNER_SQL[INVENTORY_KEY],
+                                              (shard_key, row["hold_id"]))).fetchone()
             if (h["wagon_no"], h["user_id"], sorted(row["seats"])) != (
                     body.wagon_no, body.user_id, sorted(body.seats)):
                 result = "error"
@@ -490,3 +511,18 @@ async def _pay(trip_id: int, order_id: uuid.UUID, body: PayRequest, key: str):
         await refund(provider_ref)
         raise ApiError(410, "HOLD_EXPIRED", "hold lost before confirm, payment refunded", _late=True)
     raise ApiError(410, "HOLD_EXPIRED", "order is not payable")
+
+
+# --------------------------------------------------------------------- refund
+@app.post("/api/booking/trips/{trip_id}/tickets/{ticket_id}/refund")
+async def refund_ticket(trip_id: int, ticket_id: uuid.UUID,
+                        idempotency_key: str | None = Header(default=None)):
+    """Повернення квитка (book_refund, один round trip). Повтор теж 200 з тим самим квитком."""
+    need_key(idempotency_key)
+    async with app.state.pool.connection() as conn:
+        row = await (await conn.execute("SELECT * FROM book_refund(%s, %s, %s)",
+                                        (trip_id, ticket_id, now()))).fetchone()
+    m.refund_total.labels(DC, row["result"].lower()).inc()
+    if row["result"] == "NOT_FOUND":
+        raise ApiError(404, "NOT_FOUND", "ticket not found")
+    return ticket_json(row)

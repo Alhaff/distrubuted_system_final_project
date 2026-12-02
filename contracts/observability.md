@@ -29,6 +29,7 @@
 | `booking_confirm_seconds` | histogram | `dc, sync` | лише транзакція confirm, `sync` = `on` / `off` (E5) |
 | `booking_payment_retries_total` | counter | `dc` | ретраї до Payment Mock з тим самим ключем |
 | `booking_db_pool_in_use` | gauge | `dc` | зайняті з'єднання пулу |
+| `booking_refund_total` | counter | `dc, result` | повернення квитків: `ok`, `already`, `not_found` |
 
 ## Admission (Р1)
 

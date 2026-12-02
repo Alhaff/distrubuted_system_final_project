@@ -331,3 +331,71 @@ BEGIN
                    FROM tickets t WHERE t.trip_id = p_trip_id AND t.order_id = p_order_id
                   ORDER BY t.seat_no;
 END $$;
+
+-- ---------------------------------------------------------------------------
+-- book_refund: повернення квитка (POST .../tickets/{ticket_id}/refund), один round trip.
+-- Квиток REFUNDED, місце FREE (лише якщо воно ще SOLD), SeatReleased RELEASE_REFUND з hold_id
+-- замовлення. Коли в замовленні не лишилось ACTIVE квитків: замовлення і платіж REFUNDED
+-- (у payment_status немає часткового повернення). Грошей не рухаємо: у Payment Mock немає refund.
+-- result: 'OK' | 'ALREADY' (квиток уже REFUNDED) | 'NOT_FOUND'
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION book_refund(
+    p_trip_id   bigint,
+    p_ticket_id uuid,
+    p_now       timestamptz
+) RETURNS TABLE (
+    result         text,
+    ticket_id      uuid,
+    wagon_no       smallint,
+    seat_no        smallint,
+    passenger_name text,
+    price_uah      numeric,
+    status         ticket_status
+)
+LANGUAGE plpgsql AS $$
+DECLARE
+    v_t     tickets%ROWTYPE;
+    v_hold  uuid;
+    v_class text;
+BEGIN
+    SELECT * INTO v_t FROM tickets t
+     WHERE t.trip_id = p_trip_id AND t.ticket_id = p_ticket_id FOR UPDATE;
+    IF NOT FOUND THEN
+        RETURN QUERY SELECT 'NOT_FOUND'::text, NULL::uuid, NULL::smallint, NULL::smallint,
+                            NULL::text, NULL::numeric, NULL::ticket_status;
+        RETURN;
+    END IF;
+    IF v_t.status = 'REFUNDED' THEN
+        RETURN QUERY SELECT 'ALREADY'::text, v_t.ticket_id, v_t.wagon_no, v_t.seat_no,
+                            v_t.passenger_name, v_t.price_uah, v_t.status;
+        RETURN;
+    END IF;
+
+    UPDATE tickets t SET status = 'REFUNDED'
+     WHERE t.trip_id = p_trip_id AND t.ticket_id = p_ticket_id;
+
+    UPDATE seat_inventory si
+       SET status = 'FREE', hold_id = NULL, hold_until = NULL, version = si.version + 1
+     WHERE si.trip_id = p_trip_id AND si.wagon_no = v_t.wagon_no AND si.seat_no = v_t.seat_no
+       AND si.status = 'SOLD'
+    RETURNING si.seat_class INTO v_class;
+
+    SELECT o.hold_id INTO v_hold FROM orders o
+     WHERE o.trip_id = p_trip_id AND o.order_id = v_t.order_id;
+
+    IF NOT EXISTS (SELECT 1 FROM tickets t
+                    WHERE t.trip_id = p_trip_id AND t.order_id = v_t.order_id AND t.status = 'ACTIVE') THEN
+        UPDATE orders o SET status = 'REFUNDED', updated_at = p_now
+         WHERE o.trip_id = p_trip_id AND o.order_id = v_t.order_id;
+        UPDATE payments pm SET status = 'REFUNDED', updated_at = p_now
+         WHERE pm.trip_id = p_trip_id AND pm.order_id = v_t.order_id AND pm.status = 'SUCCEEDED';
+    END IF;
+
+    IF v_class IS NOT NULL THEN
+        PERFORM uz_outbox_put(p_trip_id, 'SeatReleased', v_t.wagon_no, ARRAY[v_t.seat_no], v_class,
+                              v_hold, 'RELEASE_REFUND', p_now);
+    END IF;
+
+    RETURN QUERY SELECT 'OK'::text, v_t.ticket_id, v_t.wagon_no, v_t.seat_no, v_t.passenger_name,
+                        v_t.price_uah, 'REFUNDED'::ticket_status;
+END $$;

@@ -28,7 +28,7 @@
 | obs | `obs.yml` | Prometheus, Grafana, exporters | Р4 |
 | load | `load.yml` | k6 | Р1 |
 
-Поки існує лише `edge.yml` (nginx-заглушка, S0).
+Існують (S6): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `shard-primary.yml`, `mongo.yml`, `services.yml`, `obs.yml`, `load.yml`. Тимчасова `edge-stub.yml` (nginx-заглушка для DC без сервісів) у таблицю не входить.
 
 ## Схема портів
 
@@ -77,7 +77,8 @@ ADMISSION_SECRET=...                            # ключ HMAC токенів �
 ```
 
 `REDIS_QUEUE_ADDR` і `ADMISSION_SECRET` `plan.py` пише з S5: Redis черги належить DC `queue_dc` з інвентаря, інакше першому DC з роллю `edge`; секрет береться зі змінної оточення `ADMISSION_SECRET` під час запуску `plan.py`, інакше з `admission_secret` інвентаря, інакше локальний ключ розробки. На всіх хостах секрет має бути однаковий.
-Решту адрес, які залежать від розкладки (`COORD_ADDR`, `SHARD_<N>_PRIMARY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`), додає `plan.py` у S7.
+З S6 `plan.py` пише й адреси Citus: `COORD_ADDR` (DC з роллю `coord`), `SHARD_<N>_PRIMARY_ADDR` (DC з роллю `shard-primary` у порядку інвентаря, N з 1) і `BOOKING_DB_ADDR` (таблиця нижче).
+Решту адрес, які залежать від розкладки (`SHARD_<N>_STANDBY_ADDR`, `MONGO_RS_MEMBERS`, `KAFKA_ADDR`), додає `plan.py` у S7.
 
 ## Змінні оточення сервісів
 
@@ -102,7 +103,7 @@ ADMISSION_SECRET=...                            # ключ HMAC токенів �
 |---|---|
 | `COORD_ADDR` | поточний primary coordinator |
 | `SHARD_<N>_PRIMARY_ADDR`, `SHARD_<N>_STANDBY_ADDR` | primary і standby кожного шарда |
-| `BOOKING_DB_ADDR` | куди ходить Booking API цього DC: `COORD_ADDR` або worker свого DC ("query from any node", ARCHITECTURE.md 10.4). Вибір у S6 |
+| `BOOKING_DB_ADDR` | куди ходить Booking API цього DC. Рішення S6: worker свого DC (`SHARD_<N>_PRIMARY_ADDR` цього DC), а для DC без `shard-primary` `COORD_ADDR`. "Query from any node" (ARCHITECTURE.md 10.4) перевірено: з worker-а виклик функції для шарда на цьому worker-і виконується локально, для шарда на іншому делегується однією командою; через coordinator завжди +1 перехід. DDL лише через `COORD_ADDR` |
 
 ### Booking API (Р2)
 
