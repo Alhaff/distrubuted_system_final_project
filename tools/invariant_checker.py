@@ -5,12 +5,22 @@
 лише між colocated-таблицями з рівністю за trip_id.
 
 Використання:
-    PG_ADDR=127.0.0.1:15432 python3 tools/invariant_checker.py [--trips 129,229] [--samples 5]
-Код виходу: 0, якщо порушень немає; 1, якщо є; 2 при помилці підключення.
+    PG_ADDR=127.0.0.1:15432 python3 tools/invariant_checker.py [--trips 129,229] [--samples 5] [--k6-log FILE]
+
+--k6-log (S9): звірка квитків, які отримав k6 (рядки "TICKET <trip> <ticket> <order>" у --console-output),
+з таблицею tickets в обидва боки:
+  * квиток з логу k6, якого немає в tickets або він не ACTIVE;
+  * ACTIVE квиток рейсів прогону, створений після RUN_START, якого немає в лозі k6.
+    Якщо k6 почав оплату цього order_id (PAY_START), але не отримав відповіді (PAY_UNKNOWN: таймаут після
+    повторів; або ітерацію перервав кінець тесту), це не розбіжність, а "невідомий результат" (окремо).
+    Квиток order-а, на який k6 отримав 402 / 410 (PAY_END), розбіжність.
+Код виходу: 0, якщо порушень і розбіжностей немає; 1, якщо є; 2 при помилці підключення або логу.
 """
 import argparse
 import os
+import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 import psycopg
 from psycopg.rows import dict_row
@@ -82,11 +92,93 @@ STATS = [
 ]
 
 
+K6_RUN = re.compile(r"RUN_START (\d+) trips=([\d,]*)")
+K6_END = re.compile(r"RUN_END (\d+)")
+K6_TICKET = re.compile(r"TICKET (\d+) ([0-9a-f-]{36}) ([0-9a-f-]{36})")
+K6_UNKNOWN = re.compile(r"PAY_UNKNOWN (\d+) ([0-9a-f-]{36})")
+K6_PAY_START = re.compile(r"PAY_START (\d+) ([0-9a-f-]{36})")
+K6_PAY_END = re.compile(r"PAY_END (\d+) ([0-9a-f-]{36})")   # 402 / 410: квитка бути не повинно
+# Вікно: від RUN_START (setup, до першої ітерації; запас на годинники) до моменту перевірки. Верхньої межі
+# за RUN_END немає: під перевантаженням Booking API завершує оплати ще десятки секунд після того, як k6
+# перестав чекати (S9), і такі квитки мають PAY_START у лозі. Інший прогін на тих самих рейсах після цього
+# дасть хибні "відсутні в лозі".
+MARGIN_BEFORE = timedelta(seconds=2)
+
+
+def parse_k6_log(path: str) -> dict:
+    out = {"start": None, "end": None, "trips": set(), "tickets": {}, "unknown_orders": set(), "pay_started": set(), "pay_ended": set()}
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if mt := K6_TICKET.search(line):
+                out["tickets"][mt.group(2)] = (int(mt.group(1)), mt.group(3))
+            elif me2 := K6_PAY_END.search(line):
+                out["pay_ended"].add(me2.group(2))
+            elif mp := K6_PAY_START.search(line):
+                out["pay_started"].add(mp.group(2))
+            elif mu := K6_UNKNOWN.search(line):
+                out["unknown_orders"].add(mu.group(2))
+            elif mr := K6_RUN.search(line):   # k6 дописує в --console-output: беремо лише останній прогін
+                out.update(tickets={}, unknown_orders=set(), pay_started=set(), pay_ended=set(), end=None)
+                out["start"] = int(mr.group(1))
+                out["trips"] = {int(x) for x in mr.group(2).split(",") if x}
+            elif me := K6_END.search(line):
+                out["end"] = int(me.group(1))
+    return out
+
+
+def reconcile(conn, log: dict, samples: int) -> int:
+    """Звірка квитків з логу k6 з tickets. Повертає кількість розбіжностей."""
+    tickets = log["tickets"]
+    trips = sorted(log["trips"] | {t for t, _ in tickets.values()})
+    ms = lambda x: datetime.fromtimestamp(x / 1000, timezone.utc)
+    start = ms(log["start"]) - MARGIN_BEFORE
+    end = datetime.now(timezone.utc)
+    # trip_id = ANY(...) дає Citus pruning по шардах
+    db = {str(r["ticket_id"]): r for r in conn.execute(
+        """SELECT trip_id, ticket_id, order_id, status::text AS status, created_at FROM tickets
+            WHERE trip_id = ANY(%(trips)s::bigint[])
+              AND (ticket_id = ANY(%(ids)s::uuid[]) OR (created_at BETWEEN %(start)s AND %(end)s))""",
+        {"trips": trips, "ids": list(tickets), "start": start, "end": end}).fetchall()}
+
+    missing = [(t, tickets[t]) for t in tickets if t not in db]
+    inactive = [(t, db[t]["status"]) for t in tickets if t in db and db[t]["status"] != "ACTIVE"]
+    extra = [r for t, r in db.items() if t not in tickets and r["status"] == "ACTIVE" and start <= r["created_at"] <= end]
+    # оплату почато, відповіді k6 не отримав: PAY_UNKNOWN або перервана ітерація (є PAY_START, немає TICKET)
+    ticketed = {o for _, o in tickets.values()}
+    no_answer = log["unknown_orders"] | (log["pay_started"] - ticketed - log["pay_ended"])
+    unknown = [r for r in extra if str(r["order_id"]) in no_answer]
+    extra = [r for r in extra if str(r["order_id"]) not in no_answer]
+
+    print(f"Звірка з логом k6: {len(tickets)} квитків у лозі, рейсів {len(trips)}, "
+          f"вікно {start:%H:%M:%S}..{end:%H:%M:%S} UTC, у tickets за вікном і id {len(db)}")
+    for name, rows in (("квиток з логу k6 відсутній у tickets", missing),
+                       ("квиток з логу k6 не ACTIVE", inactive),
+                       ("ACTIVE квиток прогону відсутній у лозі k6", extra)):
+        print(f"  [{'OK  ' if not rows else 'FAIL'}] {name}: {len(rows)}")
+        for r in rows[:samples]:
+            print(f"         {r}")
+    print(f"  [INFO] оплат без відповіді в k6: {len(log['unknown_orders'])} PAY_UNKNOWN, "
+          f"{len(no_answer - log['unknown_orders'])} перервано кінцем тесту; квитків з них у tickets: {len(unknown)} "
+          f"(невідомий результат для клієнта, не розбіжність)")
+    return len(missing) + len(inactive) + len(extra)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--trips", help="лише ці trip_id через кому (за замовчуванням усі)")
     ap.add_argument("--samples", type=int, default=5, help="скільки порушень кожного типу друкувати")
+    ap.add_argument("--k6-log", help="console-output k6 з рядками RUN_START / TICKET / PAY_UNKNOWN (S9)")
     args = ap.parse_args()
+    k6 = None
+    if args.k6_log:
+        try:
+            k6 = parse_k6_log(args.k6_log)
+        except OSError as e:
+            print(f"checker: не прочитав {args.k6_log}: {e}", file=sys.stderr)
+            return 2
+        if k6["start"] is None:
+            print(f"checker: у {args.k6_log} немає RUN_START (setup k6 не відпрацював?)", file=sys.stderr)
+            return 2
 
     host, _, port = os.environ.get("PG_ADDR", "127.0.0.1:15432").partition(":")
     conninfo = psycopg.conninfo.make_conninfo(
@@ -120,6 +212,9 @@ def main() -> int:
             print(f"  [{'OK  ' if not rows else 'FAIL'}] {name}: {len(rows)}")
             for r in rows[:args.samples]:
                 print("         " + ", ".join(f"{k}={v}" for k, v in r.items()))
+
+        if k6 is not None:
+            total += reconcile(conn, k6, args.samples)
 
     print(f"Порушень: {total}")
     return 0 if total == 0 else 1

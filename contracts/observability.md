@@ -4,7 +4,7 @@
 
 ## Загальні правила
 
-- Префікс метрики = сервіс: `booking_`, `search_`, `admission_`, `payment_`, `expirer_`, `relay_`, `projector_`.
+- Префікс метрики = сервіс: `booking_`, `search_`, `admission_`, `payment_`, `expirer_`, `relay_`, `projector_`, `router_`.
 - Обов'язкова мітка `dc` (значення `DC_NAME` з `.env`). Prometheus додає `instance` і `job` сам.
 - Тривалості в секундах (`_seconds`, histogram), лічильники з `_total`.
 - Бакети histogram для HTTP і БД: `0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5`.
@@ -40,6 +40,17 @@
 | `admission_check_total` | counter | `dc, result` | `auth_request`: `ok`, `missing`, `invalid`, `expired` |
 | `admission_admit_rate` | gauge | `dc` | поточний `ADMIT_RATE` (з урахуванням `QUEUE_MODE`) |
 
+## Router (Р1, S9)
+
+| Метрика | Тип | Мітки | Що |
+|---|---|---|---|
+| `router_refresh_total` | counter | `dc, result` | цикли оновлення таблиці, `result` = `ok`, `error` (таблиця лишається попередня) |
+| `router_refresh_seconds` | histogram | `dc` | один цикл (запит до метаданих Citus і запис файлів) |
+| `router_map_changes_total` | counter | `dc` | скільки разів переписано файли для nginx (= `nginx -s reload`) |
+| `router_trips` | gauge | `dc, target_dc` | рейсів у таблиці за DC primary шарда |
+| `router_unknown_nodes` | gauge | `dc` | вузли Citus, яких немає серед `DC_<X>_*_ADDR` (їх рейси на локальний Booking API) |
+| `router_last_change_timestamp_seconds` | gauge | `dc` | час останньої зміни таблиці |
+
 ## Search API (Р3)
 
 | Метрика | Тип | Мітки | Що |
@@ -73,7 +84,7 @@
 
 | Джерело | Метрики |
 |---|---|
-| nginx | лог у JSON з полями `dc`, `route`, `status`, `request_time`, `upstream_addr`; RPS і коди рахує Prometheus з `http_requests_total` сервісів, `429` від `limit_req` видно в лозі nginx (і в `nginx_*` exporter, якщо додамо) |
+| nginx | лог у JSON з полями `dc`, `route`, `status`, `request_time`, `upstream_addr`, `routed_to_dc` (DC, де виконається запит Booking API; порожнє для інших маршрутів і вже пересланих), `routed_from` (`X-Routed-From`, S9); RPS і коди рахує Prometheus з `http_requests_total` сервісів, `429` від `limit_req` видно в лозі nginx (і в `nginx_*` exporter, якщо додамо) |
 | postgres_exporter | `pg_replication_lag` (секунди, на standby), `pg_stat_activity_count`, стандартні `pg_*` |
 | mongodb_exporter | `mongodb_rs_members_state`, лаг реплікації secondary |
 | Redpanda | вбудований `/public_metrics` на порту Admin |

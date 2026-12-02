@@ -16,7 +16,7 @@
 
 | Роль | Файл | Що всередині | Власник |
 |---|---|---|---|
-| edge | `edge.yml` | nginx, Admission, Redis, Search API ×2, Booking API ×3 | Р4 (файл), Р1, Р2, Р3 (сервіси) |
+| edge | `edge.yml` | nginx, Router (S9), Admission, Redis, Search API ×2, Booking API ×3 | Р4 (файл), Р1, Р2, Р3 (сервіси) |
 | coord | `coord.yml` | Citus coordinator (primary) | Р2 / Р4 |
 | coord-standby | `coord-standby.yml` | hot standby coordinator | Р4 |
 | shard-primary | `shard-primary.yml` | Citus worker (primary шарда) | Р2 / Р4 |
@@ -44,6 +44,7 @@
 | Hold Expirer (`/metrics`) | `EXPIRER_PORT` | 8050 | 18050 | 28050 | 38050 |
 | Outbox Relay (`/metrics`) | `RELAY_PORT` | 8060 | 18060 | 28060 | 38060 |
 | Availability Projector (`/metrics`) | `PROJECTOR_PORT` | 8070 | 18070 | 28070 | 38070 |
+| Router (`/metrics`, `/routes`, S9) | `ROUTER_PORT` | 8090 | 18090 | 28090 | 38090 |
 | Redis | `REDIS_PORT` | 6379 | 16379 | 26379 | 36379 |
 | PostgreSQL coordinator або його standby | `PG_COORD_PORT` | 5432 | 15432 | 25432 | 35432 |
 | PostgreSQL shard primary | `PG_SHARD_PRIMARY_PORT` | 5433 | 15433 | 25433 | 35433 |
@@ -95,7 +96,7 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 | `PAYMENT_ADDR` | усі DC | Payment Mock (DC з роллю `services`) |
 | `EDGE_REDIS_ADDRS` | усі DC | Redis кожного DC з роллю `edge`, `host:port,...` (S8): Projector чистить у них кеш наявності Search API |
 
-Після `tools/failover.sh` `.env` не змінюється: поточний primary шарда беремо з `pg_dist_node` coordinator-а, а пара `SHARD_<N>_PRIMARY_ADDR` / `SHARD_<N>_STANDBY_ADDR` лише каже, між якими адресами шард перемикається.
+Після `tools/failover.sh` `.env` не змінюється: поточний primary шарда беремо з `pg_dist_node` coordinator-а (Router S9 теж), а пара `SHARD_<N>_PRIMARY_ADDR` / `SHARD_<N>_STANDBY_ADDR` лише каже, між якими адресами шард перемикається.
 
 ## Змінні оточення сервісів
 
@@ -167,6 +168,20 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 | `ADMISSION_TOKEN_TTL_S` | Admission | `900` | TTL токена |
 | `ADMISSION` | nginx, k6 | `on` | `off` вимикає `auth_request` (E3, E4) і чергу в k6 |
 
+### Router і trip-aware routing (Р1, S9)
+
+Router у ролі `edge` отримує весь `.env` свого DC (`env_file`): DC вузла Citus шукає за HOST:порт серед усіх `DC_<X>_*_ADDR`, `EDGE_ADDR` інших DC бере для upstream nginx.
+
+| Змінна | Хто | За замовчуванням | Що |
+|---|---|---|---|
+| `COORD_ADDR`, `BOOKING_DB_ADDR` | Router | з `.env` | звідки читати метадані Citus; `BOOKING_DB_ADDR` (worker свого DC) запасний |
+| `ROUTER_INTERVAL_S` | Router | `5` | період оновлення таблиці "рейс, вузол, DC" |
+| `ROUTER_TRIPS_REFRESH_S` | Router | `60` | як часто перечитувати список рейсів (`DISTINCT trip_id`) |
+| `ROUTES_DIR` | Router | `/routes` | том, спільний з nginx (`/etc/nginx/routes`): `trips.map`, `upstreams.conf` |
+| `ROUTES_WATCH_S` | nginx | `1` | період перевірки файлів таблиці; `nginx -s reload` лише при зміні |
+
+Заголовки: nginx DC, що пересилає hold / оплату в DC шарда, ставить `X-Routed-From: <DC_NAME>`; запит з цим заголовком завжди обслуговує локальний Booking API (без циклу). nginx бере адресу клієнта з `X-Forwarded-For` від приватних мереж і Tailscale (`real_ip`), тож `limit_req` рахує клієнта, а не nginx іншого DC чи генератор.
+
 ### Search API, події (Р3)
 
 | Змінна | Хто | За замовчуванням | Що |
@@ -192,6 +207,15 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 | `ADMISSION` | `on` | див. вище |
 | `FOREIGN_SHARE` | `0` | частка запитів до рейсів, чий шард в іншому DC (`regions.js`, E5) |
 | `SALE_ID` | нова на кожен прогін (`smoke-<ms>`) | черга допуску, в яку стають VU при `ADMISSION=on` |
+| `RAMP` | `15s` (`open_sale`), `10s` (`read_only`) | розгін ramping-arrival-rate до `RATE`, входить у `DURATION` |
+| `PRE_VUS`, `MAX_VUS` | залежить від сценарію (`open_sale`: `min(2·RATE, 400)`, `min(5·RATE, 1000)`) | межі VU; при нестачі k6 рахує `dropped_iterations` |
+| `QUEUE_MAX_WAIT_S` | `60` | скільки користувач чекає допуску, потім `admission_rejected` |
+| `HOLD_ATTEMPTS` | `3` | спроб hold, після 409 інші вільні місця зі схеми вагона |
+| `TRIPS_PER_DC` | `20` | рейсів кожного DC шарда у `regions.js` (без гарячих) |
+| `BASES` | - | `regions.js`: перевизначення точок входу `dc-a=http://...,dc-b=...`, інакше `DC_<X>_EDGE_ADDR` з `.env` |
+| `ROUTER_ADDR` | `DC_<DC_NAME>_ROUTER_ADDR` | `regions.js`: звідки взяти `/routes` (DC шарда кожного рейсу) |
+
+Лог квитків (S9): сценарії з покупкою пишуть у `--console-output` (`results/<сценарій>/k6.log`) рядки `RUN_START <ms> trips=...`, `RUN_END <ms>`, `PAY_START <trip> <order>`, `TICKET <trip> <ticket> <order>`, `PAY_END <trip> <order> status=402|410`, `PAY_UNKNOWN <trip> <order> status=`. `tools/invariant_checker.py --k6-log` звіряє їх з `tickets` в обидва боки.
 
 Нова змінна = рядок у цій таблиці в тому самому PR, що й код.
 

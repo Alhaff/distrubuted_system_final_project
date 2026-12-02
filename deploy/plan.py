@@ -48,6 +48,7 @@ PORTS = {
     "EXPIRER_PORT": 8050,
     "RELAY_PORT": 8060,
     "PROJECTOR_PORT": 8070,
+    "ROUTER_PORT": 8090,          # S9: router (trip-aware routing) ролі edge
     "REDIS_PORT": 6379,
     "PG_COORD_PORT": 5432,
     "PG_SHARD_PRIMARY_PORT": 5433,
@@ -64,7 +65,7 @@ PORTS = {
 
 # Порти, які роль публікує (для таблиці). Ролі в порядку виводу.
 ROLE_PORTS = {
-    "edge": ["EDGE_PORT", "ADMISSION_PORT", "SEARCH_PORT", "BOOKING_PORT", "REDIS_PORT"],
+    "edge": ["EDGE_PORT", "ADMISSION_PORT", "SEARCH_PORT", "BOOKING_PORT", "ROUTER_PORT", "REDIS_PORT"],
     "coord": ["PG_COORD_PORT"],
     "coord-standby": ["PG_COORD_PORT"],
     "shard-primary": ["PG_SHARD_PRIMARY_PORT"],

@@ -7,6 +7,9 @@
 # (infra/nginx/admission.envsh). Booking API збирається з контексту кореня (common/booking_pb2.py).
 # Інші ролі (PG, Payment Mock, Mongo) лише за адресою з .env.
 # S7: edge у кожному DC; PAYMENT_ADDR і MONGO_RS_MEMBERS з plan.py (Payment Mock і Mongo можуть бути в іншому DC).
+# S9: router (services/router) будує таблицю trip_id -> DC з метаданих Citus і пише її у том routes;
+# nginx включає її і перезавантажується при зміні (infra/nginx/routes-watch.sh). Router отримує весь .env
+# свого DC (env_file), щоб знайти DC вузла за будь-якою DC_<X>_*_ADDR.
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
 services:
   nginx:
@@ -17,6 +20,8 @@ services:
     volumes:
       - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,z
       - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,z
+      - ../../infra/nginx/routes-watch.sh:/docker-entrypoint.d/40-routes-watch.sh:ro,z
+      - routes:/etc/nginx/routes:ro
     ports:
       - "${EDGE_PORT}:8080"
     networks: [dc]
@@ -24,6 +29,29 @@ services:
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  router:
+    image: localhost/uz-router:dev
+    build: ../../services/router
+    env_file: ../hosts/${DC_NAME}.env
+    environment:
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      ROUTER_INTERVAL_S: ${ROUTER_INTERVAL_S:-5}
+      ROUTER_TRIPS_REFRESH_S: ${ROUTER_TRIPS_REFRESH_S:-60}
+      ROUTES_DIR: /routes
+    volumes:
+      - routes:/routes
+    ports:
+      - "${ROUTER_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval: 10s
       timeout: 3s
       retries: 3
@@ -119,6 +147,9 @@ services:
       interval: 10s
       timeout: 3s
       retries: 3
+
+volumes:
+  routes: {}
 
 networks:
   dc: {}

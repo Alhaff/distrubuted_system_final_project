@@ -3,7 +3,20 @@
 # Upstream за іменами контейнерів: це дозволено лише всередині ролі edge (contracts/roles.md).
 # S5: /api/queue/ до Admission, auth_request для /api/booking/ (перевірка токена в Admission /check лише
 # через HMAC). ${ADMISSION_AUTH} = "/_check" або "off" (ADMISSION=off), див. admission.envsh.
-# Trip-aware routing у S9.
+# S9: trip-aware routing. services/router пише /etc/nginx/routes/trips.map (trip_id -> DC primary шарда)
+# і upstreams.conf (edge_<dc> = EDGE_ADDR інших DC); routes-watch.sh робить nginx -s reload при зміні.
+# /api/booking/trips/{trip_id}/... іде в DC шарда з X-Routed-From; запит, що вже має X-Routed-From, рейс
+# без таблиці або рейс свого DC обслуговує локальний Booking API (без циклу). Пошук і черга локальні.
+# real_ip: клієнтська адреса з X-Forwarded-For від довірених приватних мереж (балансувальник, k6, сусідній
+# DC), щоб limit_req рахував клієнта, а не nginx іншого DC чи генератор навантаження.
+
+set_real_ip_from 10.0.0.0/8;
+set_real_ip_from 172.16.0.0/12;
+set_real_ip_from 192.168.0.0/16;
+set_real_ip_from 127.0.0.0/8;
+set_real_ip_from 100.64.0.0/10;   # Tailscale
+real_ip_header X-Forwarded-For;
+real_ip_recursive on;
 
 limit_req_zone $binary_remote_addr zone=perip:10m rate=50r/s;
 limit_req_status 429;
@@ -25,11 +38,44 @@ map $uri $route {
     "~^/api/booking/trips/\d+/tickets/[^/]+/refund$"          "/api/booking/trips/{trip_id}/tickets/{ticket_id}/refund";
 }
 
+# Trip-aware routing (S9)
+include /etc/nginx/routes/upstreams*.conf;
+
+map $uri $trip_id {
+    default                                   "";
+    "~^/api/booking/trips/(?<tid>\d+)(/|$)"   $tid;
+}
+
+map $trip_id $trip_dc {
+    default "";
+    include /etc/nginx/routes/trips*.map;
+}
+
+# Ключ "X-Routed-From|DC шарда": уже маршрутизований запит, невідомий рейс і свій DC = локально
+map "$http_x_routed_from|$trip_dc" $booking_upstream {
+    default              booking;
+    "|${DC_NAME}"        booking;
+    "~^\|(?<rdc>.+)$"    edge_$rdc;
+}
+
+# DC, де виконається запит Booking API ("" для інших маршрутів і вже маршрутизованих запитів)
+map "$http_x_routed_from|$trip_dc" $routed_to_dc {
+    default              "";
+    "|${DC_NAME}"        ${DC_NAME};
+    "~^\|(?<rdc2>.+)$"   $rdc2;
+}
+
+map $booking_upstream $routed_from_hdr {
+    booking  "";
+    default  ${DC_NAME};
+}
+
 log_format json escape=json '{"time":"$time_iso8601","dc":"${DC_NAME}","route":"$route",'
     '"method":"$request_method","uri":"$request_uri","status":$status,'
     '"request_time":$request_time,"upstream_addr":"$upstream_addr",'
     '"upstream_status":"$upstream_status","upstream_response_time":"$upstream_response_time",'
-    '"remote_addr":"$remote_addr","bytes_sent":$bytes_sent}';
+    '"remote_addr":"$remote_addr","bytes_sent":$bytes_sent,'
+    '"routed_to_dc":"$routed_to_dc","routed_from":"$http_x_routed_from"}';
 
 upstream booking {
     server booking-api:8000;
@@ -58,6 +104,7 @@ server {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-DC ${DC_NAME};
+    proxy_set_header X-Routed-From $routed_from_hdr;   # порожнє значення не надсилається
     proxy_connect_timeout 2s;
     proxy_read_timeout 30s;   # оплата: до PAYMENT_ATTEMPTS x PAYMENT_TIMEOUT_S
 
@@ -74,7 +121,7 @@ server {
     location /api/booking/ {
         limit_req zone=perip burst=100 nodelay;
         auth_request ${ADMISSION_AUTH};
-        proxy_pass http://booking;
+        proxy_pass http://$booking_upstream;   # booking або edge_<dc> (S9)
     }
 
     location /api/queue/ {

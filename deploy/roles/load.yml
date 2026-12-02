@@ -3,11 +3,14 @@
 #     run --rm k6 run --summary-export=/results/smoke/summary.json /load/smoke.js
 # Сценарії в load/ (спільні модулі в load/lib/), результати в results/.
 # Параметри через env: RATE, DURATION, HOT_TRIPS, FORMAT (json|proto), ADMISSION (on|off), SALE_ID.
+# S9: open_sale.js, read_only.js, regions.js; env_file дає k6 увесь .env DC (DCS, DC_<X>_EDGE_ADDR,
+# DC_<X>_ROUTER_ADDR) для regions.js. Квитки k6 пише в console (--console-output=/results/<сценарій>/k6.log).
 # user 0: у rootless podman це користувач хоста, інакше k6 (uid 12345) не пише в results/.
 services:
   k6:
     image: docker.io/grafana/k6:1.4.2
     user: "0:0"
+    env_file: ../hosts/${DC_NAME}.env
     environment:
       BASE: ${BASE:-http://${HOST_ADDR}:${EDGE_PORT}}
       DC_NAME: ${DC_NAME}
@@ -17,6 +20,14 @@ services:
       FORMAT: ${FORMAT:-json}
       ADMISSION: ${ADMISSION:-on}
       SALE_ID: ${SALE_ID:-}
+      RAMP: ${RAMP:-}
+      PRE_VUS: ${PRE_VUS:-}
+      MAX_VUS: ${MAX_VUS:-}
+      QUEUE_MAX_WAIT_S: ${QUEUE_MAX_WAIT_S:-}
+      HOLD_ATTEMPTS: ${HOLD_ATTEMPTS:-}
+      FOREIGN_SHARE: ${FOREIGN_SHARE:-0}
+      TRIPS_PER_DC: ${TRIPS_PER_DC:-}
+      BASES: ${BASES:-}
       K6_NO_USAGE_REPORT: "true"
     volumes:
       - ../../load:/load:ro,z

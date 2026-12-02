@@ -9,6 +9,10 @@
 #   make smoke             k6 load/smoke.js через nginx dc-a (RATE, DURATION, FORMAT=json|proto, ADMISSION=on|off)
 #                          і tools/invariant_checker.py; ADMISSION=off потребує nginx з ADMISSION=off (up-local)
 #   make proto             згенерувати common/booking_pb2.py з contracts/booking.proto (результат у git)
+#   make open-sale         k6 load/open_sale.js (S9): RATE (200), DURATION (2m), HOT_TRIPS, FORMAT, ADMISSION; потім
+#                          invariant_checker.py --k6-log (квитки з results/open_sale/k6.log проти tickets)
+#   make read-only         k6 load/read_only.js: лише пошук і схема вагона
+#   make regions           k6 load/regions.js: scenario на кожен DC, FOREIGN_SHARE (S9, E5); checker з --k6-log
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
 #   make projection-check  tools/projection_check.py: availability у Mongo = FREE у seat_inventory (S8, входить у smoke)
@@ -45,7 +49,7 @@ REDIS_ADDR ?= $(call LOCAL,REDIS_QUEUE_ADDR)
 FORMAT    ?= json
 ADMISSION ?= on
 
-.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
+.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit open-sale read-only regions test-router check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -96,9 +100,10 @@ health:
 # k6 у ролі load проєкту LOAD_DC (BASE за замовчуванням http://HOST_ADDR:EDGE_PORT цього DC).
 # Контейнер k6 видаляється після прогону (run з прапорцем видалення).
 LOAD_DC ?= dc-a
-K6 = mkdir -p results/$(1) && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT) ADMISSION=$(ADMISSION) $(COMPOSE) -p $(LOAD_DC) \
+# --console-output: рядки TICKET / PAY_UNKNOWN для invariant_checker.py --k6-log (S9)
+K6 = mkdir -p results/$(1) && rm -f results/$(1)/k6.log && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT) ADMISSION=$(ADMISSION) $(COMPOSE) -p $(LOAD_DC) \
 	--env-file deploy/hosts/$(LOAD_DC).env -f deploy/roles/load.yml run --rm k6 run --quiet \
-	--summary-export=/results/$(1)/summary.json /load/$(1).js
+	--summary-export=/results/$(1)/summary.json --console-output=/results/$(1)/k6.log /load/$(1).js
 
 smoke: venv
 	$(call K6,smoke)
@@ -107,6 +112,17 @@ smoke: venv
 
 ratelimit:
 	$(call K6,ratelimit)
+
+open-sale: venv
+	-$(call K6,open_sale)
+	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py --k6-log results/open_sale/k6.log
+
+read-only:
+	$(call K6,read_only)
+
+regions: venv
+	-$(call K6,regions)
+	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py --k6-log results/regions/k6.log
 
 check-invariants: venv
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py
@@ -128,7 +144,11 @@ venv:
 	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
 	  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
 	  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
-	  -r services/availability_projector/requirements-dev.txt
+	  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+# S9: router (чисті функції і запит до метаданих Citus через COORD_ADDR)
+test-router: venv
+	cd services/router && COORD_ADDR=$(COORD_ADDR) ../../.venv/bin/pytest -q
 
 test-booking: venv
 	cd services/booking_api && PG_ADDR=$(PG_ADDR) COORD_ADDR=$(COORD_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) \

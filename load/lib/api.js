@@ -12,7 +12,7 @@ function encode(kind, body) {
 }
 
 // POST з Idempotency-Key; повтор лише при обриві або 503, з тим самим ключем і тілом
-export function postIdem(url, kind, body, { key, headers = {}, tag = kind, attempts = 3 } = {}) {
+export function postIdem(url, kind, body, { key, headers = {}, tag = kind, tags = {}, attempts = 3 } = {}) {
   const params = {
     headers: {
       'Content-Type': FORMAT === 'proto' ? PROTO : 'application/json',
@@ -20,7 +20,7 @@ export function postIdem(url, kind, body, { key, headers = {}, tag = kind, attem
       'Idempotency-Key': key,
       ...headers,
     },
-    tags: { name: tag, format: FORMAT },
+    tags: { name: tag, format: FORMAT, ...tags },
   };
   if (FORMAT === 'proto') params.responseType = 'binary';
   const payload = encode(kind, body);
