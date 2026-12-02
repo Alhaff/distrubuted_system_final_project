@@ -1,0 +1,14 @@
+# Усі DC на одному хості (базовий варіант). Формат: contracts/roles.md.
+# host: адреса, за якою інші DC і контейнери бачать цей хост.
+# roles не задано: ролі розкладає deploy/plan.py за правилами ARCHITECTURE.md 10.3 (S7),
+# перевірка: python3 deploy/plan.py deploy/inventory.local.yml --check
+dcs:
+  - name: dc-a
+    host: host.containers.internal
+    port_prefix: 1
+  - name: dc-b
+    host: host.containers.internal
+    port_prefix: 2
+  - name: dc-c
+    host: host.containers.internal
+    port_prefix: 3

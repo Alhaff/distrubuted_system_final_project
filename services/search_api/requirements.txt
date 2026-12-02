@@ -1,0 +1,5 @@
+fastapi==0.165.0
+uvicorn[standard]
+pymongo==4.20.1
+redis==8.1.0
+prometheus_client==0.26.0

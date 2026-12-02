@@ -1,0 +1,11 @@
+# Prometheus тієї ж ролі obs (той самий compose-проєкт), uid фіксований для дашбордів у git.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s

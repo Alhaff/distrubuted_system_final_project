@@ -1,0 +1,155 @@
+# Роль edge: точка входу DC (contracts/roles.md).
+# S2: Booking API (1 копія, також напряму на BOOKING_PORT), Redis.
+# S3: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
+# ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx.
+# S4: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
+# S5: Admission (черга допуску, /check для auth_request), ADMISSION=off вимикає перевірку токена в nginx
+# (infra/nginx/admission.envsh). Booking API збирається з контексту кореня (common/booking_pb2.py).
+# Інші ролі (PG, Payment Mock, Mongo) лише за адресою з .env.
+# S7: edge у кожному DC; PAYMENT_ADDR і MONGO_RS_MEMBERS з plan.py (Payment Mock і Mongo можуть бути в іншому DC).
+# S9: router (services/router) будує таблицю trip_id -> DC з метаданих Citus і пише її у том routes;
+# nginx включає її і перезавантажується при зміні (infra/nginx/routes-watch.sh). Router отримує весь .env
+# свого DC (env_file), щоб знайти DC вузла за будь-якою DC_<X>_*_ADDR.
+# Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
+services:
+  nginx:
+    image: docker.io/library/nginx:1.27-alpine
+    environment:
+      DC_NAME: ${DC_NAME}
+      ADMISSION: ${ADMISSION:-on}
+    volumes:
+      - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,z
+      - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,z
+      - ../../infra/nginx/routes-watch.sh:/docker-entrypoint.d/40-routes-watch.sh:ro,z
+      - routes:/etc/nginx/routes:ro
+    ports:
+      - "${EDGE_PORT}:8080"
+    networks: [dc]
+    depends_on: [booking-api, search-api-1, search-api-2, admission]   # nginx резолвить upstream при старті
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  router:
+    image: localhost/uz-router:dev
+    build: ../../services/router
+    env_file: ../hosts/${DC_NAME}.env
+    environment:
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      ROUTER_INTERVAL_S: ${ROUTER_INTERVAL_S:-5}
+      ROUTER_TRIPS_REFRESH_S: ${ROUTER_TRIPS_REFRESH_S:-60}
+      ROUTES_DIR: /routes
+    volumes:
+      - routes:/routes
+    ports:
+      - "${ROUTER_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  booking-api:
+    image: localhost/uz-booking-api:dev
+    build:
+      context: ../..
+      dockerfile: services/booking_api/Dockerfile
+    environment:
+      DC_NAME: ${DC_NAME}
+      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py: worker свого DC, інакше coordinator (S6)
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      POOL_MIN: ${POOL_MIN:-2}
+      POOL_MAX: ${POOL_MAX:-20}
+      HOLD_TTL_S: ${HOLD_TTL_S:-600}
+      PAYMENT_STUB: "0"
+      PAYMENT_ADDR: ${PAYMENT_ADDR}   # DC з роллю services (plan.py, S7)
+      PAYMENT_TIMEOUT_S: ${PAYMENT_TIMEOUT_S:-2}
+      PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
+      PG_SYNC: ${PG_SYNC:-on}
+      INVENTORY_KEY: ${INVENTORY_KEY:-trip_id}
+      INVENTORY_BACKEND: ${INVENTORY_BACKEND:-pg}   # pg / mongo (E3, S8)
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}         # лише для INVENTORY_BACKEND=mongo
+      MONGO_DIRECT: "0"
+    ports:
+      - "${BOOKING_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  admission:
+    image: localhost/uz-admission:dev
+    build: ../../services/admission
+    environment:
+      DC_NAME: ${DC_NAME}
+      DCS: ${DCS}
+      QUEUE_MODE: ${QUEUE_MODE:-global}
+      REDIS_QUEUE_ADDR: ${REDIS_QUEUE_ADDR}
+      REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
+      ADMIT_RATE: ${ADMIT_RATE:-100}
+      ADMISSION_SECRET: ${ADMISSION_SECRET}
+      ADMISSION_TOKEN_TTL_S: ${ADMISSION_TOKEN_TTL_S:-900}
+    ports:
+      - "${ADMISSION_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  search-api-1: &search
+    image: localhost/uz-search-api:dev
+    build: ../../services/search_api
+    environment:
+      DC_NAME: ${DC_NAME}
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}   # усі члени rs0 з plan.py (S7), readPreference=nearest
+      MONGO_DIRECT: "0"
+      REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
+      SEARCH_CACHE_TTL_S: ${SEARCH_CACHE_TTL_S:-1}
+    ports:
+      - "${SEARCH_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  search-api-2:
+    <<: *search
+    ports: []
+
+  redis:
+    image: docker.io/library/redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb",
+              "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "${REDIS_PORT}:6379"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  routes: {}
+
+networks:
+  dc: {}

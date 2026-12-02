@@ -1,0 +1,4 @@
+[2026-12-02 19:50:20] regions.js: DCS=dc-a,dc-b,dc-c RATE=5/DC DURATION=15m FOREIGN_SHARE=0.2
+[2026-12-02 20:05:25] regions rc=0 (905 с)
+[2026-12-02 20:05:26] готово: results/M3/summary.md
+[2026-12-02 20:05:26] дашборд: http://192.168.50.17:33000/d/uz-main/uz-booking?from=1796233820204&to=1796234725691

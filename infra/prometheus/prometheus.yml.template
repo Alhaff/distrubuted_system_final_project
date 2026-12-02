@@ -1,0 +1,57 @@
+# Один Prometheus на систему (роль obs, S10). Targets усіх DC: file_sd з deploy/hosts/prometheus/*.json
+# (генерує deploy/plan.py, мітка dc у кожного). render.sh підставляє ${...} зі змінних оточення контейнера.
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+        labels: {dc: obs}
+
+  # HTTP-сервіси (booking, admission, search, router, payment, expirer, relay, projector): job і dc з file_sd.
+  # honor_labels: сервіси самі ставлять dc (observability.md), значення те саме.
+  - job_name: services
+    honor_labels: true
+    file_sd_configs:
+      - files: [/etc/prometheus-sd/services.json]
+
+  # Кожен PG через postgres_exporter ролі obs (multi-target): target = host:port/uz з file_sd
+  - job_name: postgres
+    metrics_path: /probe
+    params:
+      auth_module: [uz]
+    scrape_timeout: 4s
+    file_sd_configs:
+      - files: [/etc/prometheus-sd/postgres.json]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__address__]
+        target_label: instance
+      - target_label: __address__
+        replacement: ${HOST_ADDR}:${PG_EXPORTER_PORT}
+
+  - job_name: mongodb
+    file_sd_configs:
+      - files: [/etc/prometheus-sd/mongodb.json]
+
+  - job_name: redpanda
+    metrics_path: /public_metrics
+    file_sd_configs:
+      - files: [/etc/prometheus-sd/redpanda.json]
+
+  # prometheus-podman-exporter (роль hostmon, один на хост): dc з імені контейнера <dc>_<сервіс>_<n>
+  - job_name: containers
+    scrape_interval: 10s
+    scrape_timeout: 8s
+    file_sd_configs:
+      - files: [/etc/prometheus-sd/containers.json]
+    metric_relabel_configs:
+      - source_labels: [name]
+        regex: '([a-z0-9]+-[a-z0-9]+)_.*'
+        target_label: dc
+      - regex: 'ports|pod_id'
+        action: labeldrop

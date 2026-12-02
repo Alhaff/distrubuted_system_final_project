@@ -1,0 +1,8 @@
+# Контекст збірки з кореня репозиторію використовує лише Booking API (common/ з booking_pb2.py).
+# Решта сервісів збирається з власних каталогів. Тут дозволяємо лише потрібне.
+*
+!common/*.py
+!services/booking_api/requirements.txt
+!services/booking_api/app/*.py
+!services/availability_projector/requirements.txt
+!services/availability_projector/app/*.py

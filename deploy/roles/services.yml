@@ -1,0 +1,47 @@
+# Роль services: Payment Mock і Hold Expirer (contracts/roles.md).
+# PG лише за адресою з .env: Hold Expirer ходить на ${COORD_ADDR} (S6, plan.py).
+# Перемикачі експериментів (PAYMENT_*, HOLD_EXPIRER_*) перевизначаються змінними оточення.
+services:
+  payment-mock:
+    image: localhost/uz-payment-mock:dev
+    build: ../../services/payment_mock
+    environment:
+      DC_NAME: ${DC_NAME}
+      PAYMENT_DELAY_MIN_MS: ${PAYMENT_DELAY_MIN_MS:-100}
+      PAYMENT_DELAY_MAX_MS: ${PAYMENT_DELAY_MAX_MS:-800}
+      PAYMENT_FAIL_RATE: ${PAYMENT_FAIL_RATE:-0.10}
+      PAYMENT_TIMEOUT_RATE: ${PAYMENT_TIMEOUT_RATE:-0.05}
+      PAYMENT_HANG_S: ${PAYMENT_HANG_S:-5}
+    ports:
+      - "${PAYMENT_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  hold-expirer:
+    image: localhost/uz-hold-expirer:dev
+    build: ../../services/hold_expirer
+    environment:
+      DC_NAME: ${DC_NAME}
+      PG_ADDR: ${COORD_ADDR}
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      HOLD_EXPIRER_INTERVAL_S: ${HOLD_EXPIRER_INTERVAL_S:-1}
+      HOLD_EXPIRER_BATCH: ${HOLD_EXPIRER_BATCH:-500}
+    ports:
+      - "${EXPIRER_PORT}:8000"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  dc: {}
