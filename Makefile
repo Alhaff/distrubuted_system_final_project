@@ -9,36 +9,36 @@
 #   make smoke             k6 load/smoke.js через nginx dc-a (RATE, DURATION, FORMAT=json|proto, ADMISSION=on|off)
 #                          і tools/invariant_checker.py; ADMISSION=off потребує nginx з ADMISSION=off (up-local)
 #   make proto             згенерувати common/booking_pb2.py з contracts/booking.proto (результат у git)
-#   make open-sale         k6 load/open_sale.js (S9): RATE (200), DURATION (2m), HOT_TRIPS, FORMAT, ADMISSION; потім
+#   make open-sale         k6 load/open_sale.js (S10): RATE (200), DURATION (2m), HOT_TRIPS, FORMAT, ADMISSION; потім
 #                          invariant_checker.py --k6-log (квитки з results/open_sale/k6.log проти tickets)
 #   make read-only         k6 load/read_only.js: лише пошук і схема вагона
-#   make regions           k6 load/regions.js: scenario на кожен DC, FOREIGN_SHARE (S9, E5); checker з --k6-log
+#   make regions           k6 load/regions.js: scenario на кожен DC, FOREIGN_SHARE (S10, E5); checker з --k6-log
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
-#   make projection-check  tools/projection_check.py: availability у Mongo = FREE у seat_inventory (S8, входить у smoke)
-#   make test-events       pytest Outbox Relay і Availability Projector (S8)
+#   make projection-check  tools/projection_check.py: availability у Mongo = FREE у seat_inventory (S9, входить у smoke)
+#   make test-events       pytest Outbox Relay і Availability Projector (S9)
 #   make seed              data/seed.py у PG (coordinator) і PRIMARY rs0 (SEED_ARGS, за замовчуванням --truncate)
 #   make test-booking      pytest Booking API проти Citus coordinator (PG_ADDR з plan.py, локально 127.0.0.1:35432)
 #   make test-admission    pytest Admission проти Redis черги (REDIS_QUEUE_ADDR з plan.py)
 #   make plan-check        перевірити правила розкладки ролей (deploy/plan.py --check)
-# S10: спостереження і відмови
+# S11: спостереження і відмови
 #   make check-host        deploy/check_host.sh: чекліст хоста (helper.md), таблиця OK / FAIL, код виходу
 #   make run15             M2 у фоні: reset, seed, regions.js 15 хв (RATE 5 на DC, FOREIGN_SHARE 0.2), checker,
 #                          рестарти, посилання на дашборд: results/M2/summary.md (лог results/M2/run.log);
 #                          RUN15_FG=1 на передньому плані, DURATION, RATE, SKIP_RESET=1
 #   make dashboard         перегенерувати infra/grafana/dashboards/uz.json (gen_dashboard.py)
 #   tools/chaos.sh stop|pause|unpause|start <контейнер> | dc-down|dc-up <dc> | net-down|net-up (results/chaos.log)
-# S11: мультихост (deploy/inventory.yml, кожен учасник: make up HOST=<свій dc> INVENTORY=deploy/inventory.yml)
+# S12: мультихост (deploy/inventory.yml, кожен учасник: make up HOST=<свій dc> INVENTORY=deploy/inventory.yml)
 #   make bootstrap-multi   з будь-якого хоста: чекає БД-ролі всіх DC (PG SELECT 1, Mongo ping за адресами з .env),
 #                          citus_add_node, rs.initiate / rs.add, потім events, edge, obs (повторний запуск безпечний)
 #   make env-report        блок цього хоста в results/environment.md (CPU, RAM, ОС, podman, образи)
 #   make net-report        блок цього хоста в results/network.md (tailscale ping 10 разів до інших, TCP до edge)
 # Grafana: GRAFANA_PORT DC з роллю obs (локально 127.0.0.1:33000), дашборд /d/uz-main
-# Mongo rs0 (S8): tools/mongo_rs.sh status|primary|add|remove, MONGO_ADDR = поточний PRIMARY з хоста.
+# Mongo rs0 (S9): tools/mongo_rs.sh status|primary|add|remove, MONGO_ADDR = поточний PRIMARY з хоста.
 # Адреси з хоста (COORD_ADDR, PG_ADDR, MONGO_ADDR, REDIS_ADDR) за замовчуванням з plan.py, host.containers.internal
-#   замінено на 127.0.0.1. Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port>,
+#   замінено на 127.0.0.1. Citus (S7): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port>,
 #   адреса вузла така, як її бачить coordinator (host.containers.internal:35433).
-# Реплікація (S7): tools/set_sync.sh on|off, tools/failover.sh <N> (promote standby шарда N, citus_update_node,
+# Реплікація (S8): tools/set_sync.sh on|off, tools/failover.sh <N> (promote standby шарда N, citus_update_node,
 #   старий primary назад як standby через pg_basebackup)
 #   make test-services     pytest Payment Mock і Hold Expirer
 #   make test-search       pytest Search API (сам робить малий seed у Mongo-базу uz_test)
@@ -48,13 +48,13 @@
 INVENTORY ?= deploy/inventory.local.yml
 PLAN      := python3 deploy/plan.py
 COMPOSE   := podman-compose
-# Адреси з хоста беруться з розкладки plan.py (S7: coordinator у dc-c, 127.0.0.1:35432)
+# Адреси з хоста беруться з розкладки plan.py (S8: coordinator у dc-c, 127.0.0.1:35432)
 comma     := ,
 LOCAL      = $(shell $(PLAN) $(INVENTORY) --get $(1) --local)
 COORD_ADDR ?= $(call LOCAL,COORD_ADDR)
 PG_ADDR   ?= $(COORD_ADDR)
 MONGO_MEMBERS ?= $(call LOCAL,MONGO_RS_MEMBERS)
-# PRIMARY rs0 на момент виклику (S8: після виборів це може бути будь-який член); рекурсивна змінна,
+# PRIMARY rs0 на момент виклику (S9: після виборів це може бути будь-який член); рекурсивна змінна,
 # обчислюється в рецепті, коли .venv уже є
 MONGO_ADDR ?= $(shell MONGO_RS_MEMBERS=$(MONGO_MEMBERS) .venv/bin/python tools/mongo_primary.py)
 SEED_ARGS ?= --truncate
@@ -70,7 +70,7 @@ plan:
 plan-check:
 	$(PLAN) $(INVENTORY) --check
 
-# Роль hostmon (S10) читає сокет Podman користувача
+# Роль hostmon (S11) читає сокет Podman користувача
 podman-socket:
 	@systemctl --user is-active -q podman.socket || systemctl --user enable --now podman.socket
 
@@ -117,7 +117,7 @@ health:
 # k6 у ролі load проєкту LOAD_DC (BASE за замовчуванням http://HOST_ADDR:EDGE_PORT цього DC).
 # Контейнер k6 видаляється після прогону (run з прапорцем видалення).
 LOAD_DC ?= dc-a
-# --console-output: рядки TICKET / PAY_UNKNOWN для invariant_checker.py --k6-log (S9)
+# --console-output: рядки TICKET / PAY_UNKNOWN для invariant_checker.py --k6-log (S10)
 K6 = mkdir -p results/$(1) && rm -f results/$(1)/k6.log && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT) ADMISSION=$(ADMISSION) $(COMPOSE) -p $(LOAD_DC) \
 	--env-file deploy/hosts/$(LOAD_DC).env -f deploy/roles/load.yml run --rm k6 run --quiet \
 	--summary-export=/results/$(1)/summary.json --console-output=/results/$(1)/k6.log /load/$(1).js
@@ -156,7 +156,7 @@ check-host:
 dashboard:
 	python3 infra/grafana/gen_dashboard.py
 
-# S11: make run15 INVENTORY=deploy/inventory.yml RUN15_OUT=results/M3
+# S12: make run15 INVENTORY=deploy/inventory.yml RUN15_OUT=results/M3
 RUN15_OUT ?= results/M2
 run15:
 	@mkdir -p $(RUN15_OUT)
@@ -167,7 +167,7 @@ run15:
 check-invariants: venv
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py
 
-# S8: availability у Mongo проти seat_inventory у PG (гарячі рейси, PROJECTION_ARGS=--all для всіх)
+# S9: availability у Mongo проти seat_inventory у PG (гарячі рейси, PROJECTION_ARGS=--all для всіх)
 projection-check: venv
 	@PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_MEMBERS) .venv/bin/python tools/projection_check.py $(PROJECTION_ARGS)
 
@@ -186,7 +186,7 @@ venv:
 	  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
 	  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
 
-# S9: router (чисті функції і запит до метаданих Citus через COORD_ADDR)
+# S10: router (чисті функції і запит до метаданих Citus через COORD_ADDR)
 test-router: venv
 	cd services/router && COORD_ADDR=$(COORD_ADDR) ../../.venv/bin/pytest -q
 
@@ -194,7 +194,7 @@ test-booking: venv
 	cd services/booking_api && PG_ADDR=$(PG_ADDR) COORD_ADDR=$(COORD_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) \
 	  MONGO_DIRECT=1 ../../.venv/bin/pytest -q
 
-# S8: Outbox Relay (PG + фейковий продюсер) і Projector (Mongo uz_test). Запущені relay і projector
+# S9: Outbox Relay (PG + фейковий продюсер) і Projector (Mongo uz_test). Запущені relay і projector
 # ролі events ставимо на паузу, інакше relay забирав би тестові рядки outbox раніше за тест.
 test-events: venv
 	@ids=$$(podman ps -q --filter label=com.docker.compose.service=outbox-relay --filter status=running); \
@@ -214,7 +214,7 @@ test-admission: venv
 
 test-services: venv
 	cd services/payment_mock && ../../.venv/bin/pytest -q
-	@# запущений Hold Expirer (роль services) забирав би прострочені holds тестів раніше за тест (S7)
+	@# запущений Hold Expirer (роль services) забирав би прострочені holds тестів раніше за тест (S8)
 	@ids=$$(podman ps -q --filter label=com.docker.compose.service=hold-expirer --filter status=running); \
 	  test -z "$$ids" || podman pause $$ids >/dev/null; \
 	  cd services/hold_expirer && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q; rc=$$?; \

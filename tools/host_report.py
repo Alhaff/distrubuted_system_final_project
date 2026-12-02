@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Звіти про хост для M3 (S11): results/environment.md і results/network.md.
+"""Звіти про хост для M3 (S12): results/environment.md і results/network.md.
 
     python3 tools/host_report.py env deploy/inventory.yml    # make env-report
     python3 tools/host_report.py net deploy/inventory.yml    # make net-report
@@ -57,7 +57,7 @@ def mine(dcs: list[dict]) -> tuple[list[dict], list[dict]]:
 
 
 def write_block(path: str, name: str, title: str, body: str) -> None:
-    head = f"# {title}\n\nБлок кожного хоста пише `tools/host_report.py` на цьому хості (S11).\n"
+    head = f"# {title}\n\nБлок кожного хоста пише `tools/host_report.py` на цьому хості (S12).\n"
     text = open(path).read() if os.path.exists(path) else head
     block = f"<!-- host:{name} -->\n{body.rstrip()}\n<!-- /host:{name} -->"
     pat = re.compile(rf"<!-- host:{re.escape(name)} -->.*?<!-- /host:{re.escape(name)} -->", re.S)

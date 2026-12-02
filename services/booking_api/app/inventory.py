@@ -1,4 +1,4 @@
-"""Інвентар місць для hold (S8, E3): інтерфейс InventoryRepository і дві реалізації.
+"""Інвентар місць для hold (S9, E3): інтерфейс InventoryRepository і дві реалізації.
 
 INVENTORY_BACKEND=pg (за замовчуванням): book_hold / book_hold_tw у Citus (INVENTORY_KEY), один round trip,
   повний шлях (holds, orders, outbox).

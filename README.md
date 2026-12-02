@@ -23,7 +23,7 @@ make smoke                                           # k6 + Invariant Checker + 
 make run15                                           # 15 хв regions.js у фоні, results/M2/summary.md
 ```
 
-## Запуск з адресами хостів (M3, S11)
+## Запуск з адресами хостів (M3, S12)
 
 `deploy/inventory.yml`: `host` кожного DC = адреса хоста (`tailscale ip -4`, на одному ноутбуці його LAN-адреса).
 Якщо адреса змінилась, виправити інвентар і перестворити стенд (`make down-v`).

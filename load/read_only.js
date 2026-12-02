@@ -1,4 +1,4 @@
-// Лише читання (S9): пошук і схема вагона гарячих рейсів, без черги і бронювань (Search API, Mongo, кеш Redis).
+// Лише читання (S10): пошук і схема вагона гарячих рейсів, без черги і бронювань (Search API, Mongo, кеш Redis).
 // Env: BASE, HOT_TRIPS, RATE (ітерацій/с, кожна 2 запити, 200), DURATION (1m), RAMP (10s), PRE_VUS, MAX_VUS.
 import http from 'k6/http';
 import { hotTrips, pick } from './lib/util.js';

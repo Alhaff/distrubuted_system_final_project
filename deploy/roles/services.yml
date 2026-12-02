@@ -1,5 +1,5 @@
 # Роль services: Payment Mock і Hold Expirer (contracts/roles.md).
-# PG лише за адресою з .env: Hold Expirer ходить на ${COORD_ADDR} (S6, plan.py).
+# PG лише за адресою з .env: Hold Expirer ходить на ${COORD_ADDR} (S7, plan.py).
 # Перемикачі експериментів (PAYMENT_*, HOLD_EXPIRER_*) перевизначаються змінними оточення.
 services:
   payment-mock:

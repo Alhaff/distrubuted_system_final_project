@@ -1,4 +1,4 @@
-# Один Prometheus на систему (роль obs, S10). Targets усіх DC: file_sd з deploy/hosts/prometheus/*.json
+# Один Prometheus на систему (роль obs, S11). Targets усіх DC: file_sd з deploy/hosts/prometheus/*.json
 # (генерує deploy/plan.py, мітка dc у кожного). render.sh підставляє ${...} зі змінних оточення контейнера.
 global:
   scrape_interval: 5s

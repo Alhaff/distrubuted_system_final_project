@@ -2,23 +2,23 @@
 """Розкладка ролей по DC і генерація deploy/hosts/<dc>.env (contracts/roles.md, ARCHITECTURE.md 10.3).
 
 Інвентар: список dcs (name, host, port_prefix, db: true|false, roles: необов'язково).
-Без roles ролі розкладаються автоматично (S7) за правилами ARCHITECTURE.md 10.3 / helper.md:
+Без roles ролі розкладаються автоматично (S8) за правилами ARCHITECTURE.md 10.3 / helper.md:
   1. primary шарда і його standby на різних DC (standby навхрест / по колу);
   2. coordinator у DC без primary шардів (при 3+ DC з db), його standby в іншому DC;
   3. MongoDB: непарна кількість голосів на різних DC (2 DC: 2 члени + arbiter на клієнті);
   4. кожен DC з db є точкою входу (edge) і має свій k6 (load);
   5. k6 по можливості не на хості з БД: окремий клієнт (db: false) отримує load.
 Події (events), Payment Mock і Hold Expirer (services), спостереження (obs) стоять з coordinator.
-S10: роль hostmon (CPU і пам'ять контейнерів) отримує перший DC кожного host; поруч з .env пишуться
+S11: роль hostmon (CPU і пам'ять контейнерів) отримує перший DC кожного host; поруч з .env пишуться
 targets Prometheus deploy/hosts/prometheus/*.json (file_sd, мітка dc у кожного).
 Якщо roles задано хоча б в одному DC, явні списки мають бути в усіх (ручна розкладка); standby шарда
 тоді йде за першим primary з іншого DC, який ще не має standby, або за standby_of: <dc>.
 
-Змінні .env (крім портів і адрес усіх DC): REDIS_QUEUE_ADDR, ADMISSION_SECRET (S5), COORD_ADDR,
+Змінні .env (крім портів і адрес усіх DC): REDIS_QUEUE_ADDR, ADMISSION_SECRET (S6), COORD_ADDR,
 COORD_STANDBY_ADDR, SHARD_<N>_PRIMARY_ADDR, SHARD_<N>_STANDBY_ADDR, SHARD_STANDBY_UPSTREAM_ADDR (лише DC
-з shard-standby: за ким він іде), BOOKING_DB_ADDR (S6: worker свого DC, інакше coordinator),
+з shard-standby: за ким він іде), BOOKING_DB_ADDR (S7: worker свого DC, інакше coordinator),
 MONGO_RS_MEMBERS (члени з даними, перший ініціалізує rs0), MONGO_ARBITER_ADDR, KAFKA_ADDR, PAYMENT_ADDR,
-EDGE_REDIS_ADDRS (S8: Redis усіх DC з edge, для інвалідації кешу Search API).
+EDGE_REDIS_ADDRS (S9: Redis усіх DC з edge, для інвалідації кешу Search API).
 
 Використання:
     python3 deploy/plan.py INV                 # згенерувати .env усіх DC і надрукувати таблицю
@@ -26,8 +26,8 @@ EDGE_REDIS_ADDRS (S8: Redis усіх DC з edge, для інвалідації �
     python3 deploy/plan.py INV --check         # перевірити правила (код 1, якщо порушено)
     python3 deploy/plan.py INV --list          # DC, які мають що піднімати (up)
     python3 deploy/plan.py INV --files dc-a    # аргументи -f для podman-compose
-    python3 deploy/plan.py INV --role obs      # DC з роллю (S10)
-    python3 deploy/plan.py INV --ports dc-a    # VAR=порт усіх ролей DC, що піднімаються (S10)
+    python3 deploy/plan.py INV --role obs      # DC з роллю (S11)
+    python3 deploy/plan.py INV --ports dc-a    # VAR=порт усіх ролей DC, що піднімаються (S11)
     python3 deploy/plan.py INV --get COORD_ADDR [--dc dc-a] [--local]   # значення з .env;
                                                # --local: host.containers.internal -> 127.0.0.1
 """
@@ -53,7 +53,7 @@ PORTS = {
     "EXPIRER_PORT": 8050,
     "RELAY_PORT": 8060,
     "PROJECTOR_PORT": 8070,
-    "ROUTER_PORT": 8090,          # S9: router (trip-aware routing) ролі edge
+    "ROUTER_PORT": 8090,          # S10: router (trip-aware routing) ролі edge
     "REDIS_PORT": 6379,
     "PG_COORD_PORT": 5432,
     "PG_SHARD_PRIMARY_PORT": 5433,
@@ -66,7 +66,7 @@ PORTS = {
     "GRAFANA_PORT": 3000,
     "PG_EXPORTER_PORT": 9187,
     "MONGO_EXPORTER_PORT": 9216,
-    "CONTAINER_EXPORTER_PORT": 9882,   # S10: prometheus-podman-exporter (роль hostmon, один на хост)
+    "CONTAINER_EXPORTER_PORT": 9882,   # S11: prometheus-podman-exporter (роль hostmon, один на хост)
 }
 
 # Порти, які роль публікує (для таблиці). Ролі в порядку виводу.
@@ -85,7 +85,7 @@ ROLE_PORTS = {
     "load": [],
 }
 RUN_ONLY = {"load"}          # не входить в up: k6 запускається разово (make smoke)
-LEGACY: set[str] = set()     # тимчасові ролі поза правилами (edge-stub прибрано в S7)
+LEGACY: set[str] = set()     # тимчасові ролі поза правилами (edge-stub прибрано в S8)
 DEV_SECRET = "uz-local-dev-secret"
 
 
@@ -197,7 +197,7 @@ def load(path: str) -> tuple[list[dict], dict, bool]:
 
 
 def assign_hostmon(dcs: list[dict]) -> None:
-    """S10: CPU і пам'ять контейнерів знімає prometheus-podman-exporter, по одному на фізичний хост
+    """S11: CPU і пам'ять контейнерів знімає prometheus-podman-exporter, по одному на фізичний хост
     (він бачить усі контейнери користувача). Роль отримує перший DC кожного host, не з інвентаря."""
     seen = set()
     for d in dcs:
@@ -237,7 +237,7 @@ def shared_env(inv: dict, dcs: list[dict]) -> dict:
         env["MONGO_ARBITER_ADDR"] = addr(a, "MONGO_ARBITER_PORT")
     if e := first(dcs, "events"):
         env["KAFKA_ADDR"] = addr(e, "KAFKA_PORT")
-    # S8: Redis кожного DC з edge, Projector чистить у них кеш наявності Search API
+    # S9: Redis кожного DC з edge, Projector чистить у них кеш наявності Search API
     edge_redis = [addr(d, "REDIS_PORT") for d in dcs if "edge" in d["roles"]]
     if edge_redis:
         env["EDGE_REDIS_ADDRS"] = ",".join(edge_redis)
@@ -247,7 +247,7 @@ def shared_env(inv: dict, dcs: list[dict]) -> dict:
 
 
 def booking_db_addr(dc: dict, shared: dict) -> str:
-    """Рішення S6 ("query from any node", STATUS.md): Booking API ходить у worker свого DC.
+    """Рішення S7 ("query from any node", STATUS.md): Booking API ходить у worker свого DC.
     Метадані Citus синхронізовані на workers, тож виклик book_hold з worker-а виконується локально,
     якщо шард рейсу на ньому, або делегується одним запитом на worker шарда. Через coordinator
     той самий виклик завжди коштує ще один перехід (і міжрегіональний RTT, якщо coordinator в іншому DC).
@@ -373,7 +373,7 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-# ---------- targets Prometheus (S10) ----------
+# ---------- targets Prometheus (S11) ----------
 
 # Сервіси з /metrics: роль -> [(job, змінна порту)]. search: лише search-api-1 (друга копія без порту).
 SERVICE_JOBS = {
@@ -423,8 +423,8 @@ def main() -> None:
     ap.add_argument("--get", metavar="VAR", help="значення змінної з .env DC")
     ap.add_argument("--dc", help="DC для --get (за замовчуванням перший)")
     ap.add_argument("--local", action="store_true", help="--get: host.containers.internal -> 127.0.0.1")
-    ap.add_argument("--role", metavar="ROLE", help="DC, у яких є роль (S10: obs для Grafana)")
-    ap.add_argument("--ports", metavar="DC", help="порти, які публікують ролі DC (S10: check_host.sh)")
+    ap.add_argument("--role", metavar="ROLE", help="DC, у яких є роль (S11: obs для Grafana)")
+    ap.add_argument("--ports", metavar="DC", help="порти, які публікують ролі DC (S11: check_host.sh)")
     a = ap.parse_args()
     dcs, shared, manual = load(a.inventory)
     by_name = {d["name"]: d for d in dcs}

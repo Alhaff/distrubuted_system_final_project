@@ -1,4 +1,4 @@
-"""Router: trip-aware routing для nginx ролі edge (S9, ARCHITECTURE.md 6.4 і 10.4).
+"""Router: trip-aware routing для nginx ролі edge (S10, ARCHITECTURE.md 6.4 і 10.4).
 
 Раз на ROUTER_INTERVAL_S (5 с) одним запитом до метаданих Citus будує таблицю "рейс, вузол, DC":
 

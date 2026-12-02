@@ -4,7 +4,7 @@
 --
 -- seat_inventory_tw є в schema.sql. Щоб hold за trip_wagon робив ту саму роботу, що book_hold
 -- (UPDATE місць + INSERT hold, order, outbox) і лишався на одному шарді, тут colocated з
--- seat_inventory_tw таблиці holds_tw, orders_tw, outbox_tw (schema.sql: "додаються в S6, якщо знадобляться").
+-- seat_inventory_tw таблиці holds_tw, orders_tw, outbox_tw (schema.sql: "додаються в S7, якщо знадобляться").
 -- Лише hold: оплата, скасування і Hold Expirer працюють з таблицями trip_id. Прострочені місця
 -- забирає наступний hold (як у book_hold), тому для E4 досить малого HOLD_TTL_S.
 

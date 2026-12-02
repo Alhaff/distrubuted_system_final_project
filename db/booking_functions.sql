@@ -2,7 +2,7 @@
 -- SQL-функції Booking API (Р2). Застосовуються після contracts/schema.sql.
 -- Файл ідемпотентний (CREATE OR REPLACE), його можна накочувати повторно.
 --
--- Кожна функція працює з одним рейсом (p_trip_id), тож у Citus (S6) її можна
+-- Кожна функція працює з одним рейсом (p_trip_id), тож у Citus (S7) її можна
 -- зробити distributed з colocate_with := 'seat_inventory' і виклик піде на worker цілим.
 -- Час лише параметром p_now. Мітку DC для подій беремо з GUC uz.dc
 -- (застосунок передає її в options з'єднання, без зайвого round trip).

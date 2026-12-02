@@ -1,6 +1,6 @@
 # Середовище хостів
 
-Блок кожного хоста пише `tools/host_report.py` на цьому хості (S11).
+Блок кожного хоста пише `tools/host_report.py` на цьому хості (S12).
 
 <!-- host:dc-a dc-b dc-c -->
 ## dc-a dc-b dc-c

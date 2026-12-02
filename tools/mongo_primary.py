@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Друкує адресу поточного PRIMARY rs0, як її бачить цей хост (S8).
+"""Друкує адресу поточного PRIMARY rs0, як її бачить цей хост (S9).
 
     MONGO_RS_MEMBERS=127.0.0.1:17017,127.0.0.1:27017 python3 tools/mongo_primary.py
 

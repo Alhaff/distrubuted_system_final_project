@@ -1,13 +1,13 @@
 # Роль edge: точка входу DC (contracts/roles.md).
-# S2: Booking API (1 копія, також напряму на BOOKING_PORT), Redis.
-# S3: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
+# S3: Booking API (1 копія, також напряму на BOOKING_PORT), Redis.
+# S4: Search API, 2 копії. Опубліковано на SEARCH_PORT лише search-api-1: два контейнери не можуть
 # ділити один порт хоста, search-api-2 доступний усередині ролі через upstream nginx.
-# S4: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
-# S5: Admission (черга допуску, /check для auth_request), ADMISSION=off вимикає перевірку токена в nginx
+# S5: nginx з upstream booking і search, limit_req perip, JSON access log (infra/nginx/nginx.conf.template).
+# S6: Admission (черга допуску, /check для auth_request), ADMISSION=off вимикає перевірку токена в nginx
 # (infra/nginx/admission.envsh). Booking API збирається з контексту кореня (common/booking_pb2.py).
 # Інші ролі (PG, Payment Mock, Mongo) лише за адресою з .env.
-# S7: edge у кожному DC; PAYMENT_ADDR і MONGO_RS_MEMBERS з plan.py (Payment Mock і Mongo можуть бути в іншому DC).
-# S9: router (services/router) будує таблицю trip_id -> DC з метаданих Citus і пише її у том routes;
+# S8: edge у кожному DC; PAYMENT_ADDR і MONGO_RS_MEMBERS з plan.py (Payment Mock і Mongo можуть бути в іншому DC).
+# S10: router (services/router) будує таблицю trip_id -> DC з метаданих Citus і пише її у том routes;
 # nginx включає її і перезавантажується при зміні (infra/nginx/routes-watch.sh). Router отримує весь .env
 # свого DC (env_file), щоб знайти DC вузла за будь-якою DC_<X>_*_ADDR.
 # Для експериментів HOLD_TTL_S, PAYMENT_* і т. д. можна перевизначити змінними оточення.
@@ -63,7 +63,7 @@ services:
       dockerfile: services/booking_api/Dockerfile
     environment:
       DC_NAME: ${DC_NAME}
-      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py: worker свого DC, інакше coordinator (S6)
+      PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py: worker свого DC, інакше coordinator (S7)
       PG_USER: ${PG_USER:-uz}
       PG_PASSWORD: ${PG_PASSWORD:-uz}
       PG_DB: ${PG_DB:-uz}
@@ -71,12 +71,12 @@ services:
       POOL_MAX: ${POOL_MAX:-20}
       HOLD_TTL_S: ${HOLD_TTL_S:-600}
       PAYMENT_STUB: "0"
-      PAYMENT_ADDR: ${PAYMENT_ADDR}   # DC з роллю services (plan.py, S7)
+      PAYMENT_ADDR: ${PAYMENT_ADDR}   # DC з роллю services (plan.py, S8)
       PAYMENT_TIMEOUT_S: ${PAYMENT_TIMEOUT_S:-2}
       PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
       PG_SYNC: ${PG_SYNC:-on}
       INVENTORY_KEY: ${INVENTORY_KEY:-trip_id}
-      INVENTORY_BACKEND: ${INVENTORY_BACKEND:-pg}   # pg / mongo (E3, S8)
+      INVENTORY_BACKEND: ${INVENTORY_BACKEND:-pg}   # pg / mongo (E3, S9)
       MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}         # лише для INVENTORY_BACKEND=mongo
       MONGO_DIRECT: "0"
     ports:
@@ -116,7 +116,7 @@ services:
     build: ../../services/search_api
     environment:
       DC_NAME: ${DC_NAME}
-      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}   # усі члени rs0 з plan.py (S7), readPreference=nearest
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}   # усі члени rs0 з plan.py (S8), readPreference=nearest
       MONGO_DIRECT: "0"
       REDIS_ADDR: ${HOST_ADDR}:${REDIS_PORT}
       SEARCH_CACHE_TTL_S: ${SEARCH_CACHE_TTL_S:-1}

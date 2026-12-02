@@ -1,6 +1,6 @@
 # Метрики і порти спостереження
 
-Власник: Р4. Порти: `roles.md`. Збирає один Prometheus ролі obs (S10): targets усіх DC у `deploy/hosts/prometheus/*.json` (генерує `deploy/plan.py`), мітка `dc` у кожного target. Кожен HTTP-сервіс віддає `GET /metrics` (формат Prometheus) і `GET /healthz` на своєму порту.
+Власник: Р4. Порти: `roles.md`. Збирає один Prometheus ролі obs (S11): targets усіх DC у `deploy/hosts/prometheus/*.json` (генерує `deploy/plan.py`), мітка `dc` у кожного target. Кожен HTTP-сервіс віддає `GET /metrics` (формат Prometheus) і `GET /healthz` на своєму порту.
 
 ## Загальні правила
 
@@ -40,7 +40,7 @@
 | `admission_check_total` | counter | `dc, result` | `auth_request`: `ok`, `missing`, `invalid`, `expired` |
 | `admission_admit_rate` | gauge | `dc` | поточний `ADMIT_RATE` (з урахуванням `QUEUE_MODE`) |
 
-## Router (Р1, S9)
+## Router (Р1, S10)
 
 | Метрика | Тип | Мітки | Що |
 |---|---|---|---|
@@ -84,7 +84,7 @@
 
 | Джерело | Метрики |
 |---|---|
-| nginx | лог у JSON з полями `dc`, `route`, `status`, `request_time`, `upstream_addr`, `routed_to_dc` (DC, де виконається запит Booking API; порожнє для інших маршрутів і вже пересланих), `routed_from` (`X-Routed-From`, S9); RPS і коди рахує Prometheus з `http_requests_total` сервісів, `429` від `limit_req` видно в лозі nginx (і в `nginx_*` exporter, якщо додамо) |
+| nginx | лог у JSON з полями `dc`, `route`, `status`, `request_time`, `upstream_addr`, `routed_to_dc` (DC, де виконається запит Booking API; порожнє для інших маршрутів і вже пересланих), `routed_from` (`X-Routed-From`, S10); RPS і коди рахує Prometheus з `http_requests_total` сервісів, `429` від `limit_req` видно в лозі nginx (і в `nginx_*` exporter, якщо додамо) |
 | postgres_exporter | `pg_replication_lag_seconds` (на standby; 0, якщо весь отриманий WAL відтворено), `pg_replication_is_replica`, `pg_up`, `pg_stat_activity_count`, стандартні `pg_*`; мітки `dc`, `pg_role` (`coord`, `coord-standby`, `shard-<N>-primary`, `shard-<N>-standby`), `instance` = `host:port/uz` |
 | mongodb_exporter (percona 0.47) | `mongodb_myState` (1 PRIMARY, 2 SECONDARY), `mongodb_members_state`, `mongodb_members_health`, `mongodb_members_optimeDate` (мітки `member_idx`, `member_state`; лаг secondary = max optimeDate мінус його optimeDate) |
 | Redpanda | вбудований `/public_metrics` на порту Admin |
@@ -94,4 +94,4 @@
 
 RPS за `dc` і `route`; p95 / p99 `http_request_seconds`; помилки за кодом (`409`, `410`, `429`, `503`); `admission_queue_length`; `pg_replication_lag_seconds`; `projector_lag_seconds` p95; `booking_hold_total` за `result`; CPU і пам'ять контейнерів за `dc`.
 
-Реалізація (S10): `infra/grafana/dashboards/uz.json`, uid `uz-main`, `GRAFANA_PORT` DC з obs; анотації з тегом `chaos` ставить `tools/chaos.sh`.
+Реалізація (S11): `infra/grafana/dashboards/uz.json`, uid `uz-main`, `GRAFANA_PORT` DC з obs; анотації з тегом `chaos` ставить `tools/chaos.sh`.

@@ -258,7 +258,7 @@ async def test_refund_ticket(client, db, trip):
 # ------------------------------------------------------------------ INVENTORY_KEY=trip_wagon (E4)
 async def test_hold_trip_wagon(client, db, trip, monkeypatch):
     from app import main
-    monkeypatch.setattr(main.app.state.inventory, "key", "trip_wagon")   # PgInventory (S8)
+    monkeypatch.setattr(main.app.state.inventory, "key", "trip_wagon")   # PgInventory (S9)
     tw = trip * 32 + 5
     db.execute("""INSERT INTO seat_inventory_tw (trip_wagon, trip_id, wagon_no, seat_no, seat_class, price_uah)
                   SELECT %s, %s, 5, s, 'К', 500 FROM generate_series(1, 36) s""", (tw, trip))

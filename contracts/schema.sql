@@ -6,9 +6,9 @@
 --   * усі таблиці бронювання розподілені за trip_id і colocated з seat_inventory;
 --   * PK і UNIQUE кожної розподіленої таблиці містять trip_id;
 --   * час у запитах лише параметром $now з застосунку, now() у WHERE не використовуємо;
---   * hold робить одна функція book_hold(...) за один round trip (реалізація в S1, сигнатура нижче).
+--   * hold робить одна функція book_hold(...) за один round trip (реалізація в S2, сигнатура нижче).
 --
--- Файл працює і на звичайному PostgreSQL 18 (S1), і на Citus 14 (S6):
+-- Файл працює і на звичайному PostgreSQL 18 (S2), і на Citus 14 (S7):
 -- блок розподілу таблиць наприкінці виконується, лише якщо встановлено розширення citus.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
@@ -120,7 +120,7 @@ CREATE TABLE outbox (
     published_at timestamptz,
     PRIMARY KEY (trip_id, event_id)
 );
--- для Outbox Relay. Citus не виконує FOR UPDATE у multi-shard запиті (S8), тому relay спершу бере рейси з
+-- для Outbox Relay. Citus не виконує FOR UPDATE у multi-shard запиті (S9), тому relay спершу бере рейси з
 -- backlog (SELECT trip_id ... WHERE published_at IS NULL GROUP BY trip_id, без блокувань), потім на кожен рейс
 -- router-транзакція: SELECT ... WHERE trip_id = $1 AND published_at IS NULL ORDER BY event_id
 --                    FOR UPDATE SKIP LOCKED LIMIT n
@@ -130,7 +130,7 @@ CREATE INDEX outbox_unpublished ON outbox (event_id) WHERE published_at IS NULL;
 -- Альтернатива для експерименту E4: ключ trip_wagon = trip_id * 32 + wagon_no.
 -- Hold лише в межах одного вагона, тож він і тут локальний для одного шарда.
 -- Решта таблиць для E4 (holds_tw, orders_tw, outbox_tw, colocated з seat_inventory_tw) і функція
--- book_hold_tw(p_trip_wagon, ...) лежать у db/trip_wagon.sql (S6); Booking API з INVENTORY_KEY=trip_wagon.
+-- book_hold_tw(p_trip_wagon, ...) лежать у db/trip_wagon.sql (S7); Booking API з INVENTORY_KEY=trip_wagon.
 -- ---------------------------------------------------------------------------
 CREATE TABLE seat_inventory_tw (
     trip_wagon bigint       NOT NULL,                -- trip_id * 32 + wagon_no
@@ -148,7 +148,7 @@ CREATE TABLE seat_inventory_tw (
 );
 
 -- ---------------------------------------------------------------------------
--- Контракт функції hold (реалізація в S1, Р2)
+-- Контракт функції hold (реалізація в S2, Р2)
 -- ---------------------------------------------------------------------------
 -- book_hold(
 --     p_trip_id         bigint,

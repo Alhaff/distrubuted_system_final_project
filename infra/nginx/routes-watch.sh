@@ -1,5 +1,5 @@
 #!/bin/sh
-# S9: перезавантаження nginx при зміні таблиці маршрутів (services/router пише /etc/nginx/routes/*).
+# S10: перезавантаження nginx при зміні таблиці маршрутів (services/router пише /etc/nginx/routes/*).
 # Виконується образом nginx з /docker-entrypoint.d/ до старту nginx і лишає фоновий цикл: раз на
 # ROUTES_WATCH_S (1 с) рахує md5 файлів і робить nginx -s reload лише при зміні (і лише якщо nginx -t OK).
 # Reload плавний: старі workers дообслуговують поточні запити, нові беруть нову таблицю.

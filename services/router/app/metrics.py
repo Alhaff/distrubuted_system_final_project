@@ -1,4 +1,4 @@
-"""Метрики Router (S9). Мітка dc = DC цього router-а, target_dc = DC primary шарда."""
+"""Метрики Router (S10). Мітка dc = DC цього router-а, target_dc = DC primary шарда."""
 import os
 
 from prometheus_client import Counter, Gauge, Histogram

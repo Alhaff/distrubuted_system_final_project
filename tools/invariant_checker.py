@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Invariant Checker v1 (PLAN.md розділ 4, Р1): SQL-перевірки стану бронювань.
 
-Запити сумісні з Citus (S6): без now(), агрегати з GROUP BY trip_id, підзапити й з'єднання
+Запити сумісні з Citus (S7): без now(), агрегати з GROUP BY trip_id, підзапити й з'єднання
 лише між colocated-таблицями з рівністю за trip_id.
 
 Використання:
     PG_ADDR=127.0.0.1:15432 python3 tools/invariant_checker.py [--trips 129,229] [--samples 5] [--k6-log FILE]
 
---k6-log (S9): звірка квитків, які отримав k6 (рядки "TICKET <trip> <ticket> <order>" у --console-output),
+--k6-log (S10): звірка квитків, які отримав k6 (рядки "TICKET <trip> <ticket> <order>" у --console-output),
 з таблицею tickets в обидва боки:
   * квиток з логу k6, якого немає в tickets або він не ACTIVE;
   * ACTIVE квиток рейсів прогону, створений після RUN_START, якого немає в лозі k6.
@@ -100,7 +100,7 @@ K6_PAY_START = re.compile(r"PAY_START (\d+) ([0-9a-f-]{36})")
 K6_PAY_END = re.compile(r"PAY_END (\d+) ([0-9a-f-]{36})")   # 402 / 410: квитка бути не повинно
 # Вікно: від RUN_START (setup, до першої ітерації; запас на годинники) до моменту перевірки. Верхньої межі
 # за RUN_END немає: під перевантаженням Booking API завершує оплати ще десятки секунд після того, як k6
-# перестав чекати (S9), і такі квитки мають PAY_START у лозі. Інший прогін на тих самих рейсах після цього
+# перестав чекати (S10), і такі квитки мають PAY_START у лозі. Інший прогін на тих самих рейсах після цього
 # дасть хибні "відсутні в лозі".
 MARGIN_BEFORE = timedelta(seconds=2)
 
@@ -167,7 +167,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--trips", help="лише ці trip_id через кому (за замовчуванням усі)")
     ap.add_argument("--samples", type=int, default=5, help="скільки порушень кожного типу друкувати")
-    ap.add_argument("--k6-log", help="console-output k6 з рядками RUN_START / TICKET / PAY_UNKNOWN (S9)")
+    ap.add_argument("--k6-log", help="console-output k6 з рядками RUN_START / TICKET / PAY_UNKNOWN (S10)")
     args = ap.parse_args()
     k6 = None
     if args.k6_log:

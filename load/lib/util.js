@@ -31,7 +31,7 @@ export function hotTrips() {
   return (__ENV.HOT_TRIPS || '129,229,329,429,529').split(',').map((x) => parseInt(x, 10));
 }
 
-// Дата рейсу в каталозі за київським часом, departure в UTC (STATUS.md, S3)
+// Дата рейсу в каталозі за київським часом, departure в UTC (STATUS.md, S4)
 export function kyivDate(departureIso, offsetH) {
   return new Date(Date.parse(departureIso) + offsetH * 3600e3).toISOString().slice(0, 10);
 }

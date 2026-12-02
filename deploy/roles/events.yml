@@ -1,4 +1,4 @@
-# Роль events (S8, contracts/events.md): Redpanda, Outbox Relay, Availability Projector.
+# Роль events (S9, contracts/events.md): Redpanda, Outbox Relay, Availability Projector.
 # Redpanda один брокер (--smp 1 --memory 1G), advertised_kafka_addr = HOST_ADDR:KAFKA_PORT: клієнти з будь-якого
 # DC (і цей самий) ходять за адресою з .env, ім'я контейнера в метаданих брокера не з'являється.
 # redpanda-init (одноразовий, infra/redpanda/topic_init.sh): топік seat-events, 6 партицій, retention 24 год,

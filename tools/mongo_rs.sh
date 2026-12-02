@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ручні зміни складу rs0 (S8). Зазвичай члени додає сам healthcheck PRIMARY (infra/mongo/rs_health.js).
+# Ручні зміни складу rs0 (S9). Зазвичай члени додає сам healthcheck PRIMARY (infra/mongo/rs_health.js).
 #   tools/mongo_rs.sh status                 члени rs0 і їхній стан
 #   tools/mongo_rs.sh primary                адреса PRIMARY (як у rs0)
 #   tools/mongo_rs.sh add <host:port>        rs.add; адреса = MONGO_ARBITER_ADDR або --arbiter: rs.addArb

@@ -7,7 +7,7 @@ application/x-protobuf. Токен допуску перевіряє nginx (auth
 
 Змінні оточення:
     DC_NAME        мітка dc у метриках і подіях
-    PG_ADDR        HOST:PORT PostgreSQL (у S6 coordinator Citus), за замовчуванням localhost:15432
+    PG_ADDR        HOST:PORT PostgreSQL (у S7 coordinator Citus), за замовчуванням localhost:15432
     PG_USER, PG_PASSWORD, PG_DB
     POOL_MIN, POOL_MAX
     HOLD_TTL_S     TTL hold, 600

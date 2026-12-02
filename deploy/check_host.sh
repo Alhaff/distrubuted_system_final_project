@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Перевірка хоста перед розгортанням DC (S10, чекліст helper.md "Чекліст налаштування кожного хоста").
+# Перевірка хоста перед розгортанням DC (S11, чекліст helper.md "Чекліст налаштування кожного хоста").
 #   deploy/check_host.sh [--inventory INV] [--dc dc-a ...]
 # INV: deploy/inventory.yml, якщо є, інакше deploy/inventory.local.yml (або INVENTORY з оточення).
-# Свої DC: --dc, інакше ті, чий host = tailscale ip -4 або інша адреса цього хоста (S11), інакше
+# Свої DC: --dc, інакше ті, чий host = tailscale ip -4 або інша адреса цього хоста (S12), інакше
 # (локальний стенд) усі DC з host.containers.internal / 127.0.0.1 / localhost.
 # Вивід: таблиця перевірка | OK / WARN / FAIL / SKIP | деталі. Код виходу 1, якщо є хоч один FAIL.
 # Пороги: MIN_FREE_MB (2048) вільної RAM, MAX_OFFSET_MS (50) розбіжність годинника.
@@ -40,7 +40,7 @@ mapfile -t HOSTS < <(python3 -c 'import sys, yaml
 for d in yaml.safe_load(open(sys.argv[1]))["dcs"]: print(d["name"], d["host"])' "$INV")
 TS_IP=""
 have tailscale && TS_IP=$(tailscale ip -4 2>/dev/null | head -1)
-MY_IPS=" $TS_IP $(hostname -I 2>/dev/null) "   # S11: усі DC інвентаря можуть бути на цьому хості
+MY_IPS=" $TS_IP $(hostname -I 2>/dev/null) "   # S12: усі DC інвентаря можуть бути на цьому хості
 is_me() { [ -n "$1" ] && [[ "$MY_IPS" == *" $1 "* ]]; }
 MINE=("${DCS_ARG[@]}")
 if [ ${#MINE[@]} -eq 0 ]; then
