@@ -4,13 +4,16 @@
 # часовим діапазоном прогону. Усе в results/M2/ (run.log, reset.log, seed.log, regions.log, summary.md,
 # summary.json k6). Запуск у фоні: make run15 (RUN15_FG=1 на передньому плані).
 # Env: DURATION (15m), RATE (5 ітерацій/с на кожен DC), FOREIGN_SHARE (0.2), SKIP_RESET=1 (без reset і seed).
+# S11 (M3): INVENTORY=deploy/inventory.yml OUT=results/M3. Reset з таким інвентарем (down -v, make up кожного DC,
+# make bootstrap-multi) лише коли всі DC на цьому хості; на кількох ноутбуках SKIP_RESET=1 після спільного up.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT=${OUT:-results/M2}
 DURATION=${DURATION:-15m}
 RATE=${RATE:-5}
 FOREIGN_SHARE=${FOREIGN_SHARE:-0.2}
-INV=deploy/inventory.local.yml
+INV=${INVENTORY:-deploy/inventory.local.yml}
+export INVENTORY=$INV
 PLAN="python3 deploy/plan.py $INV"
 mkdir -p "$OUT"
 ts() { date '+%F %T'; }
@@ -21,8 +24,18 @@ restarts() {  # name=RestartCount усіх контейнерів dc-*
 }
 
 if [ "${SKIP_RESET:-0}" != 1 ]; then
-  say "make reset"
-  make reset > "$OUT/reset.log" 2>&1 || { say "reset FAIL, див. $OUT/reset.log"; exit 1; }
+  if [ "$INV" = deploy/inventory.local.yml ]; then
+    say "make reset"
+    make reset > "$OUT/reset.log" 2>&1 || { say "reset FAIL, див. $OUT/reset.log"; exit 1; }
+  else
+    my=" $(hostname -I) "
+    for h in $(python3 -c 'import sys, yaml; print(*{d["host"] for d in yaml.safe_load(open(sys.argv[1]))["dcs"]})' "$INV"); do
+      [[ "$my" == *" $h "* ]] || { say "DC на іншому хості ($h): reset лише вручну, запусти з SKIP_RESET=1"; exit 1; }
+    done
+    say "reset: down -v, make up кожного DC, bootstrap-multi ($INV)"
+    { make down-v && for dc in $($PLAN --list); do make up HOST="$dc" || exit 1; done && make bootstrap-multi; } \
+      > "$OUT/reset.log" 2>&1 || { say "reset FAIL, див. $OUT/reset.log"; exit 1; }
+  fi
   say "make seed"
   make seed > "$OUT/seed.log" 2>&1 || { say "seed FAIL, див. $OUT/seed.log"; exit 1; }
   grep -iE 'с$|seconds|разом|total' "$OUT/seed.log" | tail -3
@@ -77,7 +90,7 @@ done
 
 link="http://$GRAFANA/d/uz-main/uz-booking?from=$from&to=$to"
 {
-  echo "# M2: $DURATION regions.js на $DCS"
+  echo "# ${OUT##*/}: $DURATION regions.js на $DCS, інвентар $INV"
   echo
   echo "- час: $(date -d "@$(( from / 1000 ))" '+%F %T') - $(date -d "@$(( to / 1000 ))" '+%T'), $win с"
   echo "- параметри: RATE=$RATE ітерацій/с на DC, FOREIGN_SHARE=$FOREIGN_SHARE, k6 rc=$rc"

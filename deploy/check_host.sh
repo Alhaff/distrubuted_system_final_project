@@ -2,8 +2,8 @@
 # Перевірка хоста перед розгортанням DC (S10, чекліст helper.md "Чекліст налаштування кожного хоста").
 #   deploy/check_host.sh [--inventory INV] [--dc dc-a ...]
 # INV: deploy/inventory.yml, якщо є, інакше deploy/inventory.local.yml (або INVENTORY з оточення).
-# Свої DC: --dc, інакше ті, чий host = tailscale ip -4 цього хоста, інакше (локальний стенд) усі DC з
-# host.containers.internal / 127.0.0.1 / localhost.
+# Свої DC: --dc, інакше ті, чий host = tailscale ip -4 або інша адреса цього хоста (S11), інакше
+# (локальний стенд) усі DC з host.containers.internal / 127.0.0.1 / localhost.
 # Вивід: таблиця перевірка | OK / WARN / FAIL / SKIP | деталі. Код виходу 1, якщо є хоч один FAIL.
 # Пороги: MIN_FREE_MB (2048) вільної RAM, MAX_OFFSET_MS (50) розбіжність годинника.
 set -uo pipefail
@@ -40,11 +40,13 @@ mapfile -t HOSTS < <(python3 -c 'import sys, yaml
 for d in yaml.safe_load(open(sys.argv[1]))["dcs"]: print(d["name"], d["host"])' "$INV")
 TS_IP=""
 have tailscale && TS_IP=$(tailscale ip -4 2>/dev/null | head -1)
+MY_IPS=" $TS_IP $(hostname -I 2>/dev/null) "   # S11: усі DC інвентаря можуть бути на цьому хості
+is_me() { [ -n "$1" ] && [[ "$MY_IPS" == *" $1 "* ]]; }
 MINE=("${DCS_ARG[@]}")
 if [ ${#MINE[@]} -eq 0 ]; then
   for h in "${HOSTS[@]}"; do
     set -- $h
-    if { [ -n "$TS_IP" ] && [ "$2" = "$TS_IP" ]; } || is_local "$2"; then MINE+=("$1"); fi
+    if is_me "$2" || is_local "$2"; then MINE+=("$1"); fi
   done
 fi
 
@@ -107,9 +109,9 @@ fi
 
 # 3. firewalld: tailscale0 у зоні trusted
 all_local=1
-for h in "${HOSTS[@]}"; do set -- $h; is_local "$2" || all_local=0; done
+for h in "${HOSTS[@]}"; do set -- $h; is_local "$2" || is_me "$2" || all_local=0; done
 if [ $all_local = 1 ]; then
-  row "firewalld tailscale0" SKIP "локальний інвентар, Tailscale не потрібен"
+  row "firewalld tailscale0" SKIP "усі DC інвентаря на цьому хості, Tailscale не потрібен"
 elif ! systemctl is-active -q firewalld 2>/dev/null; then
   row "firewalld tailscale0" OK "firewalld не запущено"
 else
@@ -156,7 +158,7 @@ avail=$(awk '/^MemAvailable/ {print int($2 / 1024)}' /proc/meminfo)
 for h in "${HOSTS[@]}"; do
   set -- $h; name=$1 host=$2
   is_local "$host" && continue
-  [ "$host" = "$TS_IP" ] && continue
+  is_me "$host" && continue
   if ! have tailscale; then row "tailscale ping $name" FAIL "tailscale не встановлено"; continue; fi
   out=$(tailscale ping -c 3 --timeout 3s "$host" 2>&1 | grep -m1 '^pong')
   if [ -z "$out" ]; then
@@ -167,7 +169,7 @@ for h in "${HOSTS[@]}"; do
     row "tailscale ping $name" OK "напряму: ${out#*via }"
   fi
 done
-[ $all_local = 1 ] && row "tailscale ping" SKIP "локальний інвентар"
+[ $all_local = 1 ] && row "tailscale ping" SKIP "усі DC інвентаря на цьому хості"
 
 echo
 [ $FAILS -eq 0 ] && echo "усе OK" || echo "FAIL: $FAILS"

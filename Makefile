@@ -28,6 +28,11 @@
 #                          RUN15_FG=1 на передньому плані, DURATION, RATE, SKIP_RESET=1
 #   make dashboard         перегенерувати infra/grafana/dashboards/uz.json (gen_dashboard.py)
 #   tools/chaos.sh stop|pause|unpause|start <контейнер> | dc-down|dc-up <dc> | net-down|net-up (results/chaos.log)
+# S11: мультихост (deploy/inventory.yml, кожен учасник: make up HOST=<свій dc> INVENTORY=deploy/inventory.yml)
+#   make bootstrap-multi   з будь-якого хоста: чекає БД-ролі всіх DC (PG SELECT 1, Mongo ping за адресами з .env),
+#                          citus_add_node, rs.initiate / rs.add, потім events, edge, obs (повторний запуск безпечний)
+#   make env-report        блок цього хоста в results/environment.md (CPU, RAM, ОС, podman, образи)
+#   make net-report        блок цього хоста в results/network.md (tailscale ping 10 разів до інших, TCP до edge)
 # Grafana: GRAFANA_PORT DC з роллю obs (локально 127.0.0.1:33000), дашборд /d/uz-main
 # Mongo rs0 (S8): tools/mongo_rs.sh status|primary|add|remove, MONGO_ADDR = поточний PRIMARY з хоста.
 # Адреси з хоста (COORD_ADDR, PG_ADDR, MONGO_ADDR, REDIS_ADDR) за замовчуванням з plan.py, host.containers.internal
@@ -57,7 +62,7 @@ REDIS_ADDR ?= $(call LOCAL,REDIS_QUEUE_ADDR)
 FORMAT    ?= json
 ADMISSION ?= on
 
-.PHONY: check-host run15 dashboard podman-socket plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit open-sale read-only regions test-router check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
+.PHONY: bootstrap-multi env-report net-report check-host run15 dashboard podman-socket plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit open-sale read-only regions test-router check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -136,17 +141,28 @@ regions: venv
 	-$(call K6,regions)
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py --k6-log results/regions/k6.log
 
+bootstrap-multi: venv
+	@.venv/bin/python tools/bootstrap_multi.py $(INVENTORY)
+
+env-report: venv
+	@.venv/bin/python tools/host_report.py env $(INVENTORY)
+
+net-report: venv
+	@.venv/bin/python tools/host_report.py net $(INVENTORY)
+
 check-host:
 	@deploy/check_host.sh --inventory $(INVENTORY)
 
 dashboard:
 	python3 infra/grafana/gen_dashboard.py
 
+# S11: make run15 INVENTORY=deploy/inventory.yml RUN15_OUT=results/M3
+RUN15_OUT ?= results/M2
 run15:
-	@mkdir -p results/M2
-	@if [ "$(RUN15_FG)" = 1 ]; then tools/run15.sh 2>&1 | tee results/M2/run.log; else \
-	  nohup tools/run15.sh > results/M2/run.log 2>&1 & \
-	  echo "run15 у фоні (pid $$!): tail -f results/M2/run.log, підсумок results/M2/summary.md"; fi
+	@mkdir -p $(RUN15_OUT)
+	@export OUT=$(RUN15_OUT) INVENTORY=$(INVENTORY); if [ "$(RUN15_FG)" = 1 ]; then tools/run15.sh 2>&1 | tee $(RUN15_OUT)/run.log; else \
+	  nohup tools/run15.sh > $(RUN15_OUT)/run.log 2>&1 & \
+	  echo "run15 у фоні (pid $$!): tail -f $(RUN15_OUT)/run.log, підсумок $(RUN15_OUT)/summary.md"; fi
 
 check-invariants: venv
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py
