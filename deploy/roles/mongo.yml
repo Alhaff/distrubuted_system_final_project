@@ -1,23 +1,29 @@
 # Роль mongo: член rs0 (contracts/roles.md, contracts/mongo.md).
-# S2: один вузол. Член rs0 записано як HOST_ADDR:MONGO_PORT (не ім'я контейнера),
-# щоб у S8 лише додати члени (rs.add) з інших DC.
-# rs.initiate робить healthcheck, ідемпотентно: якщо rs0 уже є, нічого не змінює.
-# S7: роль стоїть у кількох DC (plan.py), rs0 ініціалізує лише перший член MONGO_RS_MEMBERS, і поки
-# лише з собою; решта членів чекають rs.add (S8), їхній healthcheck лише ping.
+# Член rs0 записано як HOST_ADDR:MONGO_PORT (не ім'я контейнера).
+# S8: rs0 з членів MONGO_RS_MEMBERS (plan.py: по одному в DC з роллю mongo) і, для 2 DC, arbiter
+# MONGO_ARBITER_ADDR (mongo-arbiter.yml). Усе робить healthcheck (infra/mongo/rs_health.js, ідемпотентний):
+# перший член робить rs.initiate з собою, далі PRIMARY (хто б ним не був) додає відсутніх членів по одному
+# і arbiter. Ручні зміни: tools/mongo_rs.sh add|remove <host:port>; щоб видалений член, який досі в
+# MONGO_RS_MEMBERS, не повернувся, MONGO_RS_AUTO=0 при up.
 services:
   mongo:
     image: docker.io/library/mongo:8.0
     command: ["mongod", "--replSet", "rs0", "--bind_ip_all", "--port", "27017",
               "--wiredTigerCacheSizeGB", "0.5"]
+    environment:
+      ME: ${HOST_ADDR}:${MONGO_PORT}
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}
+      MONGO_ARBITER_ADDR: ${MONGO_ARBITER_ADDR:-}
+      MONGO_RS_AUTO: ${MONGO_RS_AUTO:-1}
     volumes:
       - mongodata:/data/db
+      - ../../infra/mongo/rs_health.js:/etc/uz/rs_health.js:ro,z
     ports:
       - "${MONGO_PORT}:27017"
     networks: [dc]
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval",
-             "const me = '${HOST_ADDR}:${MONGO_PORT}'; if (me !== '${MONGO_RS_MEMBERS}'.split(',')[0]) { db.adminCommand({ping: 1}).ok } else try { rs.status().ok } catch (e) { if (e.codeName !== 'NotYetInitialized') throw e; rs.initiate({_id: 'rs0', members: [{_id: 0, host: me}]}).ok }"]
+      test: ["CMD", "mongosh", "--quiet", "--file", "/etc/uz/rs_health.js"]
       interval: 5s
       timeout: 10s
       retries: 12

@@ -1,0 +1,103 @@
+# Роль events (S8, contracts/events.md): Redpanda, Outbox Relay, Availability Projector.
+# Redpanda один брокер (--smp 1 --memory 1G), advertised_kafka_addr = HOST_ADDR:KAFKA_PORT: клієнти з будь-якого
+# DC (і цей самий) ходять за адресою з .env, ім'я контейнера в метаданих брокера не з'являється.
+# redpanda-init (одноразовий, infra/redpanda/topic_init.sh): топік seat-events, 6 партицій, retention 24 год,
+# ідемпотентно; вимикає автостворення топіків.
+# Outbox Relay читає outbox через coordinator (COORD_ADDR). Projector пише availability у rs0
+# (MONGO_RS_MEMBERS) і чистить кеш Search API у Redis кожного DC з edge (EDGE_REDIS_ADDRS з plan.py).
+services:
+  redpanda:
+    image: docker.io/redpandadata/redpanda:v25.3.18
+    command:
+      - redpanda
+      - start
+      - --smp=1
+      - --memory=1G
+      - --reserve-memory=0M
+      - --overprovisioned
+      - --check=false
+      - --default-log-level=warn
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://${HOST_ADDR}:${KAFKA_PORT}
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=127.0.0.1:33145
+    volumes:
+      - redpandadata:/var/lib/redpanda/data
+    ports:
+      - "${KAFKA_PORT}:9092"
+      - "${KAFKA_ADMIN_PORT}:9644"
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -Eq 'Healthy:[[:space:]]+true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  redpanda-init:
+    image: docker.io/redpandadata/redpanda:v25.3.18
+    entrypoint: ["/bin/sh", "/init/topic_init.sh"]
+    environment:
+      KAFKA_ADDR: ${KAFKA_ADDR}
+      KAFKA_ADMIN_ADDR: ${HOST_ADDR}:${KAFKA_ADMIN_PORT}
+    volumes:
+      - ../../infra/redpanda/topic_init.sh:/init/topic_init.sh:ro,z
+    networks: [dc]
+    depends_on: [redpanda]
+    restart: "no"
+    healthcheck:
+      disable: true
+
+  outbox-relay:
+    image: localhost/uz-outbox-relay:dev
+    build: ../../services/outbox_relay
+    environment:
+      DC_NAME: ${DC_NAME}
+      PG_ADDR: ${COORD_ADDR}
+      PG_USER: ${PG_USER:-uz}
+      PG_PASSWORD: ${PG_PASSWORD:-uz}
+      PG_DB: ${PG_DB:-uz}
+      KAFKA_ADDR: ${KAFKA_ADDR}
+      RELAY_BATCH: ${RELAY_BATCH:-500}
+      RELAY_POLL_S: ${RELAY_POLL_S:-0.2}
+    ports:
+      - "${RELAY_PORT}:8000"
+    networks: [dc]
+    depends_on: [redpanda]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  availability-projector:
+    image: localhost/uz-availability-projector:dev
+    build:
+      context: ../..
+      dockerfile: services/availability_projector/Dockerfile
+    environment:
+      DC_NAME: ${DC_NAME}
+      KAFKA_ADDR: ${KAFKA_ADDR}
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}
+      MONGO_DIRECT: "0"
+      MONGO_DB: ${MONGO_DB:-uz}
+      REDIS_ADDR: ${EDGE_REDIS_ADDRS}
+      PROJECTOR_BATCH: ${PROJECTOR_BATCH:-500}
+    ports:
+      - "${PROJECTOR_PORT}:8000"
+    networks: [dc]
+    depends_on: [redpanda]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  redpandadata: {}
+
+networks:
+  dc: {}

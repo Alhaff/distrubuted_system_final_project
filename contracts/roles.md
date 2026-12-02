@@ -28,7 +28,7 @@
 | obs | `obs.yml` | Prometheus, Grafana, exporters | Р4 |
 | load | `load.yml` | k6 | Р1 |
 
-Існують (S7): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `coord-standby.yml`, `shard-primary.yml`, `shard-standby.yml`, `mongo.yml`, `services.yml`, `obs.yml`, `load.yml`. Ще немає: `events.yml`, `mongo-arbiter.yml` (S8); `plan.py` їх розміщує, але в `up` пропускає. Тимчасову `edge-stub.yml` видалено в S7: `edge` стоїть у кожному DC з БД.
+Існують (S8): `edge.yml`, `coord.yml` (з одноразовим `coord-init`), `coord-standby.yml`, `shard-primary.yml`, `shard-standby.yml`, `mongo.yml`, `mongo-arbiter.yml`, `events.yml` (з одноразовим `redpanda-init`), `services.yml`, `obs.yml`, `load.yml`. Тимчасову `edge-stub.yml` видалено в S7: `edge` стоїть у кожному DC з БД.
 
 ## Схема портів
 
@@ -93,6 +93,7 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 | `MONGO_ARBITER_ADDR` | усі DC, якщо є arbiter | arbiter rs0 (2 DC з БД + клієнт) |
 | `KAFKA_ADDR` | усі DC | Redpanda (DC з роллю `events`) |
 | `PAYMENT_ADDR` | усі DC | Payment Mock (DC з роллю `services`) |
+| `EDGE_REDIS_ADDRS` | усі DC | Redis кожного DC з роллю `edge`, `host:port,...` (S8): Projector чистить у них кеш наявності Search API |
 
 Після `tools/failover.sh` `.env` не змінюється: поточний primary шарда беремо з `pg_dist_node` coordinator-а, а пара `SHARD_<N>_PRIMARY_ADDR` / `SHARD_<N>_STANDBY_ADDR` лише каже, між якими адресами шард перемикається.
 
@@ -108,9 +109,9 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 | `DC_NAME` | усі сервіси | `local` | мітка `dc` у метриках і подіях |
 | `PG_USER`, `PG_PASSWORD`, `PG_DB` | усі, хто ходить у PG | `uz` | облікові дані PostgreSQL / Citus |
 | `MONGO_RS_MEMBERS` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | - | `host:port,host:port,...` членів rs0; role-файл ставить `${MONGO_RS_MEMBERS}` з `.env` (S7) |
-| `MONGO_DB` | Search API, Projector, seed | `uz` | база MongoDB; тести Search API беруть `uz_test` |
-| `MONGO_DIRECT` | Search API, seed | `0` (Search API), `1` (seed) | `1` = `directConnection` до одного члена rs0 (з хоста, де `host.containers.internal` не резолвиться), `0` = `replicaSet=rs0` |
-| `REDIS_ADDR` | Search API, Projector, Admission | - | локальний Redis DC, `HOST_ADDR:REDIS_PORT` |
+| `MONGO_DB` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | `uz` | база MongoDB; тести Search API беруть `uz_test` |
+| `MONGO_DIRECT` | Search API, Projector, Booking API (`INVENTORY_BACKEND=mongo`), seed | `0` (сервіси), `1` (seed) | `1` = `directConnection` до одного члена rs0 (з хоста, де `host.containers.internal` не резолвиться), `0` = `replicaSet=rs0` |
+| `REDIS_ADDR` | Search API, Projector, Admission | - | локальний Redis DC, `HOST_ADDR:REDIS_PORT`; у Projector кома-список, role-файл ставить `${EDGE_REDIS_ADDRS}` (S8) |
 | `KAFKA_ADDR` | Outbox Relay, Projector | - | Redpanda з `.env` (генерує `plan.py`) |
 
 ### Адреси PostgreSQL, які генерує `plan.py`
@@ -172,7 +173,10 @@ SHARD_STANDBY_UPSTREAM_ADDR=host.containers.internal:25433   # лише в DC з
 |---|---|---|---|
 | `SEARCH_CACHE_TTL_S` | Search API | `1` | TTL кешу наявності в Redis |
 | `PG_ADDR` | Outbox Relay | - | `${COORD_ADDR}` |
-| `RELAY_BATCH` | Outbox Relay | `500` | `LIMIT` одного циклу |
+| `RELAY_BATCH` | Outbox Relay | `500` | подій за один цикл (сума `LIMIT` по рейсах) |
+| `RELAY_POLL_S` | Outbox Relay | `0.2` | пауза, коли публікувати нічого |
+| `PROJECTOR_BATCH` | Availability Projector | `500` | повідомлень за одну пачку (один `bulk_write` і commit offset) |
+| `MONGO_RS_AUTO` | роль `mongo` (healthcheck) | `1` | `1` = PRIMARY сам додає відсутніх членів `MONGO_RS_MEMBERS` і arbiter; `0` вимикає (щоб `tools/mongo_rs.sh remove` не відкотився) |
 | `SEED` | `data/seed.py` | `42` | детермінованість (dataset.md) |
 | `START_DATE` | `data/seed.py` | завтра | день 0 рейсів |
 

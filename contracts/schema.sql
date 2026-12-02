@@ -120,7 +120,10 @@ CREATE TABLE outbox (
     published_at timestamptz,
     PRIMARY KEY (trip_id, event_id)
 );
--- для Outbox Relay: SELECT ... WHERE published_at IS NULL ORDER BY event_id FOR UPDATE SKIP LOCKED LIMIT 500
+-- для Outbox Relay. Citus не виконує FOR UPDATE у multi-shard запиті (S8), тому relay спершу бере рейси з
+-- backlog (SELECT trip_id ... WHERE published_at IS NULL GROUP BY trip_id, без блокувань), потім на кожен рейс
+-- router-транзакція: SELECT ... WHERE trip_id = $1 AND published_at IS NULL ORDER BY event_id
+--                    FOR UPDATE SKIP LOCKED LIMIT n
 CREATE INDEX outbox_unpublished ON outbox (event_id) WHERE published_at IS NULL;
 
 -- ---------------------------------------------------------------------------

@@ -12,6 +12,8 @@ services:
       SEARCH_PORT: ${SEARCH_PORT}
       PAYMENT_PORT: ${PAYMENT_PORT}
       EXPIRER_PORT: ${EXPIRER_PORT}
+      RELAY_PORT: ${RELAY_PORT}
+      PROJECTOR_PORT: ${PROJECTOR_PORT}
       PG_EXPORTER_PORT: ${PG_EXPORTER_PORT}
     entrypoint: ["/bin/sh", "/etc/prometheus/render.sh"]
     volumes:

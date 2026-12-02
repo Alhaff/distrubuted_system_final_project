@@ -48,6 +48,9 @@ services:
       PAYMENT_ATTEMPTS: ${PAYMENT_ATTEMPTS:-3}
       PG_SYNC: ${PG_SYNC:-on}
       INVENTORY_KEY: ${INVENTORY_KEY:-trip_id}
+      INVENTORY_BACKEND: ${INVENTORY_BACKEND:-pg}   # pg / mongo (E3, S8)
+      MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}         # лише для INVENTORY_BACKEND=mongo
+      MONGO_DIRECT: "0"
     ports:
       - "${BOOKING_PORT}:8000"
     networks: [dc]

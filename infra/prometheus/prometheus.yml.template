@@ -25,6 +25,12 @@ scrape_configs:
   - job_name: expirer
     static_configs:
       - targets: ["${HOST_ADDR}:${EXPIRER_PORT}"]
+  - job_name: relay
+    static_configs:
+      - targets: ["${HOST_ADDR}:${RELAY_PORT}"]
+  - job_name: projector
+    static_configs:
+      - targets: ["${HOST_ADDR}:${PROJECTOR_PORT}"]
   - job_name: postgres
     static_configs:
       - targets: ["${HOST_ADDR}:${PG_EXPORTER_PORT}"]

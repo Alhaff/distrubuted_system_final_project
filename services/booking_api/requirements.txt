@@ -5,3 +5,4 @@ psycopg_pool==3.3.3
 prometheus_client==0.26.0
 httpx==0.29.0
 protobuf==7.36.2
+pymongo==4.20.1

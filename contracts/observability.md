@@ -54,9 +54,12 @@
 | `relay_published_total` | counter | `dc` | опубліковано подій |
 | `relay_batch_seconds` | histogram | `dc` | один цикл SELECT, produce, UPDATE |
 | `relay_outbox_backlog` | gauge | `dc` | неопубліковані рядки outbox |
-| `projector_applied_total` | counter | `dc, type, result` | `result` = `applied`, `duplicate` |
+| `projector_applied_total` | counter | `dc, type, result` | `result` = `applied`, `duplicate`, `unknown_trip` (немає документа availability, напр. тестові рейси Booking API; документ не створюється) |
 | `projector_lag_seconds` | histogram | `dc` | `now - occurred_at_ms` у момент застосування |
 | `projector_consumer_lag` | gauge | `dc, partition` | відставання в повідомленнях |
+| `relay_errors_total` | counter | `dc, kind` | помилки циклу Relay, `kind` = `pg`, `kafka` |
+| `projector_errors_total` | counter | `dc, kind` | помилки Projector, `kind` = `mongo`, `kafka`, `decode`, `redis` |
+| `projector_batch_seconds` | histogram | `dc` | запис пачки в Mongo з інвалідацією кешу |
 
 ## Фонові процеси і Payment Mock (Р4)
 

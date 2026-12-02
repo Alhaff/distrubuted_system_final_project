@@ -15,7 +15,8 @@
 Змінні .env (крім портів і адрес усіх DC): REDIS_QUEUE_ADDR, ADMISSION_SECRET (S5), COORD_ADDR,
 COORD_STANDBY_ADDR, SHARD_<N>_PRIMARY_ADDR, SHARD_<N>_STANDBY_ADDR, SHARD_STANDBY_UPSTREAM_ADDR (лише DC
 з shard-standby: за ким він іде), BOOKING_DB_ADDR (S6: worker свого DC, інакше coordinator),
-MONGO_RS_MEMBERS (члени з даними, перший ініціалізує rs0), MONGO_ARBITER_ADDR, KAFKA_ADDR, PAYMENT_ADDR.
+MONGO_RS_MEMBERS (члени з даними, перший ініціалізує rs0), MONGO_ARBITER_ADDR, KAFKA_ADDR, PAYMENT_ADDR,
+EDGE_REDIS_ADDRS (S8: Redis усіх DC з edge, для інвалідації кешу Search API).
 
 Використання:
     python3 deploy/plan.py INV                 # згенерувати .env усіх DC і надрукувати таблицю
@@ -217,6 +218,10 @@ def shared_env(inv: dict, dcs: list[dict]) -> dict:
         env["MONGO_ARBITER_ADDR"] = addr(a, "MONGO_ARBITER_PORT")
     if e := first(dcs, "events"):
         env["KAFKA_ADDR"] = addr(e, "KAFKA_PORT")
+    # S8: Redis кожного DC з edge, Projector чистить у них кеш наявності Search API
+    edge_redis = [addr(d, "REDIS_PORT") for d in dcs if "edge" in d["roles"]]
+    if edge_redis:
+        env["EDGE_REDIS_ADDRS"] = ",".join(edge_redis)
     if s := first(dcs, "services"):
         env["PAYMENT_ADDR"] = addr(s, "PAYMENT_PORT")
     return env

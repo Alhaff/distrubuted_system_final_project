@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Чекає, поки PG (PG_ADDR) приймає з'єднання, а Mongo (MONGO_ADDR) стане PRIMARY rs0.
+"""Чекає, поки PG (PG_ADDR) приймає з'єднання, а в rs0 з'явиться PRIMARY (MONGO_RS_MEMBERS, S8: будь-який член).
 
 S6: PG готовий, коли coord-init закінчив: остання дія init робить book_refund розподіленою функцією Citus.
 
@@ -11,12 +11,13 @@ import sys
 import time
 
 import psycopg
-import pymongo
 
 deadline = time.time() + float(os.environ.get("WAIT_S", "90"))
 host, _, port = os.environ.get("PG_ADDR", "127.0.0.1:15432").partition(":")
-mongo = pymongo.MongoClient(os.environ.get("MONGO_ADDR", "127.0.0.1:17017"),
-                            directConnection=True, serverSelectionTimeoutMS=2000)
+sys.path.insert(0, os.path.dirname(__file__))
+from mongo_primary import find_primary, members_from_env  # noqa: E402
+
+members = members_from_env()
 
 
 READY_SQL = """
@@ -36,10 +37,7 @@ def pg_ok() -> bool:
 
 
 def mongo_ok() -> bool:
-    try:
-        return bool(mongo.admin.command("hello").get("isWritablePrimary"))
-    except pymongo.errors.PyMongoError:
-        return False
+    return find_primary(members) is not None
 
 
 t0 = time.time()

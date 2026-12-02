@@ -17,6 +17,9 @@ application/x-protobuf. Токен допуску перевіряє nginx (auth
     INVENTORY_KEY  trip_id (book_hold) / trip_wagon (book_hold_tw на seat_inventory_tw, E4). trip_wagon
                    змінює лише hold: оплата, скасування і стан замовлення працюють з таблицями trip_id,
                    тому для hold з trip_wagon вони дають 404 (E4 міряє лише hold)
+    INVENTORY_BACKEND pg / mongo (E3): де робиться hold, app/inventory.py (InventoryRepository). mongo: лише hold
+                   у wagon_inventory, решта ендпоінтів працює з PG і для такого hold дає 404
+    MONGO_RS_MEMBERS, MONGO_DB, MONGO_DIRECT  лише для INVENTORY_BACKEND=mongo
 """
 import asyncio
 import json
@@ -40,8 +43,10 @@ from google.protobuf.message import DecodeError
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from common import booking_pb2 as pb
+from pymongo.errors import PyMongoError
 
 from . import metrics as m
+from .inventory import HoldArgs, make_inventory
 
 DC = m.DC
 SERVICE = m.SERVICE
@@ -67,20 +72,6 @@ PAYMENT_ATTEMPTS = int(env("PAYMENT_ATTEMPTS", "3"))
 INVENTORY_KEY = env("INVENTORY_KEY", "trip_id")
 if INVENTORY_KEY not in ("trip_id", "trip_wagon"):
     raise SystemExit(f"INVENTORY_KEY={INVENTORY_KEY}: очікується trip_id або trip_wagon")
-
-# Один round trip: функція розподілена в Citus за першим аргументом (trip_id або trip_wagon)
-HOLD_SQL = {
-    "trip_id": "SELECT * FROM book_hold(%s, %s::smallint, %s::smallint[], %s, %s, %s, %s, %s, %s)",
-    "trip_wagon": "SELECT * FROM book_hold_tw(%s, %s, %s::smallint, %s::smallint[], %s, %s, %s, %s, %s, %s)",
-}
-HOLD_OWNER_SQL = {
-    "trip_id": "SELECT wagon_no, user_id FROM holds WHERE trip_id = %s AND hold_id = %s",
-    "trip_wagon": "SELECT wagon_no, user_id FROM holds_tw WHERE trip_wagon = %s AND hold_id = %s",
-}
-
-
-def trip_wagon(trip_id: int, wagon_no: int) -> int:
-    return trip_id * 32 + wagon_no
 
 
 # --------------------------------------------------------------------- моделі
@@ -202,9 +193,12 @@ async def lifespan(app: FastAPI):
         return s.get("pool_size", 0) - s.get("pool_available", 0)
 
     m.db_pool_in_use.labels(DC).set_function(in_use)
+    # читається тут, а не при імпорті: тести перемикають бекенд через env
+    app.state.inventory = make_inventory(env("INVENTORY_BACKEND", "pg"), pool, INVENTORY_KEY)
     try:
         yield
     finally:
+        await app.state.inventory.close()
         await app.state.http.aclose()
         await pool.close()
 
@@ -250,6 +244,12 @@ async def on_db_down(request: Request, exc: psycopg.OperationalError):
                retry_after_s=2)
 
 
+@app.exception_handler(PyMongoError)
+async def on_mongo_down(request: Request, exc: PyMongoError):
+    return err(503, "SHARD_UNAVAILABLE", f"inventory unavailable: {type(exc).__name__}", request,
+               retry_after_s=2)
+
+
 @app.exception_handler(TimeoutError)
 async def on_pool_timeout(request: Request, exc: TimeoutError):
     return err(503, "SHARD_UNAVAILABLE", "database pool timeout", request, retry_after_s=2)
@@ -282,41 +282,22 @@ async def create_hold(request: Request, trip_id: int,
     t0 = time.perf_counter()
     result = "error"
     try:
-        row = None
-        for attempt in range(3):
-            try:
-                async with app.state.pool.connection() as conn:
-                    args = (trip_id, body.wagon_no, body.seats, body.user_id, uuid.uuid4(), uuid.uuid4(),
-                            key, now(), HOLD_TTL)
-                    if INVENTORY_KEY == "trip_wagon":
-                        args = (trip_wagon(trip_id, body.wagon_no),) + args
-                    row = await (await conn.execute(HOLD_SQL[INVENTORY_KEY], args)).fetchone()
-                break
-            except (psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure):
-                if attempt == 2:
-                    raise
-                await asyncio.sleep(0.01 * (attempt + 1))
-        result = row["result"].lower()
+        res = await app.state.inventory.hold(HoldArgs(trip_id, body.wagon_no, body.seats, body.user_id, key,
+                                                      now(), HOLD_TTL))
+        result = res.result.lower()
         if result == "seat_taken":
-            raise ApiError(409, "SEAT_TAKEN", "some seats are not available",
-                           unavailable_seats=list(row["seats"]))
-        if result == "replay":
-            async with app.state.pool.connection() as conn:
-                shard_key = trip_wagon(trip_id, body.wagon_no) if INVENTORY_KEY == "trip_wagon" else trip_id
-                h = await (await conn.execute(HOLD_OWNER_SQL[INVENTORY_KEY],
-                                              (shard_key, row["hold_id"]))).fetchone()
-            if (h["wagon_no"], h["user_id"], sorted(row["seats"])) != (
-                    body.wagon_no, body.user_id, sorted(body.seats)):
-                result = "error"
-                raise ApiError(422, "IDEMPOTENCY_KEY_REUSED", "key already used with another body")
+            raise ApiError(409, "SEAT_TAKEN", "some seats are not available", unavailable_seats=res.seats)
+        if result == "key_reused":
+            result = "error"
+            raise ApiError(422, "IDEMPOTENCY_KEY_REUSED", "key already used with another body")
         payload = {
-            "hold_id": str(row["hold_id"]), "order_id": str(row["order_id"]), "trip_id": trip_id,
-            "wagon_no": body.wagon_no, "seats": list(row["seats"]),
-            "expires_at_ms": ms(row["expires_at"]), "amount_kop": kop(row["amount_uah"]),
+            "hold_id": str(res.hold_id), "order_id": str(res.order_id), "trip_id": trip_id,
+            "wagon_no": body.wagon_no, "seats": res.seats,
+            "expires_at_ms": ms(res.expires_at), "amount_kop": kop(res.amount_uah),
             "replayed": result == "replay",
         }
         return respond(request, payload, 200 if result == "replay" else 201, hold_resp_pb)
-    except (psycopg.OperationalError, TimeoutError):
+    except (psycopg.OperationalError, TimeoutError, PyMongoError):
         result = "shard_unavailable"
         raise
     finally:

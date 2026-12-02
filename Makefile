@@ -11,10 +11,13 @@
 #   make proto             згенерувати common/booking_pb2.py з contracts/booking.proto (результат у git)
 #   make ratelimit         k6 load/ratelimit.js: 200 запитів/с з однієї IP, очікуються 429 від limit_req
 #   make check-invariants  лише invariant_checker.py проти PG dc-a
-#   make seed              data/seed.py у PG dc-a і Mongo dc-a (SEED_ARGS, за замовчуванням --truncate)
+#   make projection-check  tools/projection_check.py: availability у Mongo = FREE у seat_inventory (S8, входить у smoke)
+#   make test-events       pytest Outbox Relay і Availability Projector (S8)
+#   make seed              data/seed.py у PG (coordinator) і PRIMARY rs0 (SEED_ARGS, за замовчуванням --truncate)
 #   make test-booking      pytest Booking API проти Citus coordinator (PG_ADDR з plan.py, локально 127.0.0.1:35432)
 #   make test-admission    pytest Admission проти Redis черги (REDIS_QUEUE_ADDR з plan.py)
 #   make plan-check        перевірити правила розкладки ролей (deploy/plan.py --check)
+# Mongo rs0 (S8): tools/mongo_rs.sh status|primary|add|remove, MONGO_ADDR = поточний PRIMARY з хоста.
 # Адреси з хоста (COORD_ADDR, PG_ADDR, MONGO_ADDR, REDIS_ADDR) за замовчуванням з plan.py, host.containers.internal
 #   замінено на 127.0.0.1. Citus (S6): tools/join_node.sh <host:port> і tools/drain_node.sh <host:port>,
 #   адреса вузла така, як її бачить coordinator (host.containers.internal:35433).
@@ -33,13 +36,16 @@ comma     := ,
 LOCAL      = $(shell $(PLAN) $(INVENTORY) --get $(1) --local)
 COORD_ADDR ?= $(call LOCAL,COORD_ADDR)
 PG_ADDR   ?= $(COORD_ADDR)
-MONGO_ADDR ?= $(firstword $(subst $(comma), ,$(call LOCAL,MONGO_RS_MEMBERS)))
+MONGO_MEMBERS ?= $(call LOCAL,MONGO_RS_MEMBERS)
+# PRIMARY rs0 на момент виклику (S8: після виборів це може бути будь-який член); рекурсивна змінна,
+# обчислюється в рецепті, коли .venv уже є
+MONGO_ADDR ?= $(shell MONGO_RS_MEMBERS=$(MONGO_MEMBERS) .venv/bin/python tools/mongo_primary.py)
 SEED_ARGS ?= --truncate
 REDIS_ADDR ?= $(call LOCAL,REDIS_QUEUE_ADDR)
 FORMAT    ?= json
 ADMISSION ?= on
 
-.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit check-invariants seed wait-ready venv proto test-booking test-services test-search test-admission
+.PHONY: plan plan-check up-local up down down-v reset ps check-local health smoke ratelimit check-invariants projection-check seed wait-ready venv proto test-booking test-events test-services test-search test-admission
 
 plan:
 	$(PLAN) $(INVENTORY)
@@ -97,6 +103,7 @@ K6 = mkdir -p results/$(1) && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT)
 smoke: venv
 	$(call K6,smoke)
 	@$(MAKE) --no-print-directory check-invariants
+	@$(MAKE) --no-print-directory projection-check
 
 ratelimit:
 	$(call K6,ratelimit)
@@ -104,22 +111,39 @@ ratelimit:
 check-invariants: venv
 	@PG_ADDR=$(PG_ADDR) .venv/bin/python tools/invariant_checker.py
 
-# З хоста члени rs0 (host.containers.internal) не резолвляться, тому directConnection до MONGO_ADDR
+# S8: availability у Mongo проти seat_inventory у PG (гарячі рейси, PROJECTION_ARGS=--all для всіх)
+projection-check: venv
+	@PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_MEMBERS) .venv/bin/python tools/projection_check.py $(PROJECTION_ARGS)
+
+# З хоста члени rs0 (host.containers.internal) не резолвляться, тому directConnection до PRIMARY (MONGO_ADDR)
 seed: venv wait-ready
+	PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 .venv/bin/python data/seed.py $(SEED_ARGS)
 
 # Після reset rs0 ініціалізує healthcheck mongo (до ~15 с), тому seed чекає PRIMARY і PG
 wait-ready: venv
-	@PG_ADDR=$(PG_ADDR) MONGO_ADDR=$(MONGO_ADDR) .venv/bin/python tools/wait_ready.py
-	PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 .venv/bin/python data/seed.py $(SEED_ARGS)
+	@PG_ADDR=$(PG_ADDR) MONGO_RS_MEMBERS=$(MONGO_MEMBERS) .venv/bin/python tools/wait_ready.py
 
 venv:
 	test -d .venv || python3 -m venv .venv
 	.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
 	  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
-	  -r services/search_api/requirements-dev.txt
+	  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+	  -r services/availability_projector/requirements-dev.txt
 
 test-booking: venv
-	cd services/booking_api && PG_ADDR=$(PG_ADDR) COORD_ADDR=$(COORD_ADDR) ../../.venv/bin/pytest -q
+	cd services/booking_api && PG_ADDR=$(PG_ADDR) COORD_ADDR=$(COORD_ADDR) MONGO_RS_MEMBERS=$(MONGO_ADDR) \
+	  MONGO_DIRECT=1 ../../.venv/bin/pytest -q
+
+# S8: Outbox Relay (PG + фейковий продюсер) і Projector (Mongo uz_test). Запущені relay і projector
+# ролі events ставимо на паузу, інакше relay забирав би тестові рядки outbox раніше за тест.
+test-events: venv
+	@ids=$$(podman ps -q --filter label=com.docker.compose.service=outbox-relay --filter status=running); \
+	  test -z "$$ids" || podman pause $$ids >/dev/null; \
+	  rc=0; \
+	  (cd services/outbox_relay && PG_ADDR=$(PG_ADDR) ../../.venv/bin/pytest -q) || rc=$$?; \
+	  (cd services/availability_projector && MONGO_RS_MEMBERS=$(MONGO_ADDR) MONGO_DIRECT=1 \
+	    ../../.venv/bin/pytest -q) || rc=$$?; \
+	  test -z "$$ids" || podman unpause $$ids >/dev/null; exit $$rc
 
 # Згенеровані файли в git (образ Booking API лише копіює common/); grpcio-tools з requirements-dev
 proto: venv

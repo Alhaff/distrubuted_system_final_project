@@ -4,3 +4,5 @@
 !common/*.py
 !services/booking_api/requirements.txt
 !services/booking_api/app/*.py
+!services/availability_projector/requirements.txt
+!services/availability_projector/app/*.py

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Детермінований генератор даних UZ Booking (contracts/dataset.md, contracts/mongo.md).
 
-Mongo: stations, trips, wagon_layouts, availability (усі місця вільні).
+Mongo: stations, trips, wagon_layouts, availability (усі місця вільні), wagon_inventory (E3, S8: інвентар для
+INVENTORY_BACKEND=mongo, документ на вагон, усі місця FREE).
 PostgreSQL: users, seat_inventory, seat_inventory_tw через COPY.
 
     python3 data/seed.py [--trips N] [--only pg|mongo] [--truncate]
@@ -9,7 +10,7 @@ PostgreSQL: users, seat_inventory, seat_inventory_tw через COPY.
 --trips N   лише N рейсів: спершу гарячі (129, 229, 329, 429, 529), далі за зростанням trip_id.
             Генерація всіх потягів однакова за будь-якого N, тож id і розклад збігаються з повним seed.
 --only      лише одне сховище.
---truncate  очистити перед заливкою (PG: усі таблиці бронювання; Mongo: чотири колекції).
+--truncate  очистити перед заливкою (PG: усі таблиці бронювання; Mongo: п'ять колекцій).
             Без нього непорожні таблиці або колекції дають помилку.
 
 Змінні оточення (contracts/roles.md):
@@ -152,6 +153,21 @@ def availability_doc(trip_id: int, now: datetime) -> dict:
             "seats": {}, "updated_at": now, "recent_event_ids": []}
 
 
+def wagon_inventory_docs(trip_ids: list[int]):
+    """wagon_inventory (mongo.md): документ на вагон, пачками для insert_many."""
+    buf = []
+    for t in trip_ids:
+        for w, cls, _, seats, _ in WAGONS:
+            buf.append({"_id": f"{t}:{w}", "trip_id": t, "wagon_no": w, "type": cls, "version": 0,
+                        "seats": [{"no": n, "status": "FREE", "hold_id": None, "hold_until": None}
+                                  for n in range(1, seats + 1)]})
+            if len(buf) >= 5000:
+                yield buf
+                buf = []
+    if buf:
+        yield buf
+
+
 def select_trips(n: int | None) -> list[int]:
     all_ids = [t * 100 + d for t in range(1, TRAINS + 1) for d in range(DAYS)]
     if n is None or n >= len(all_ids):
@@ -180,7 +196,7 @@ def mongo_db():
     return client[os.environ.get("MONGO_DB", "uz")]
 
 
-MONGO_COLLECTIONS = ["stations", "trips", "wagon_layouts", "availability"]
+MONGO_COLLECTIONS = ["stations", "trips", "wagon_layouts", "availability", "wagon_inventory"]
 
 
 def seed_mongo(timer: Timer, trips: list[dict], truncate: bool):
@@ -198,6 +214,9 @@ def seed_mongo(timer: Timer, trips: list[dict], truncate: bool):
     timer.stage(f"mongo: trips ({len(trips)})", db.trips.insert_many, trips, False)
     timer.stage("mongo: availability", db.availability.insert_many,
                 [availability_doc(t["_id"], now) for t in trips], False)
+    timer.stage(f"mongo: wagon_inventory ({len(trips) * len(WAGONS)})",
+                lambda: [db.wagon_inventory.insert_many(b, ordered=False)
+                         for b in wagon_inventory_docs([t["_id"] for t in trips])])
     timer.stage("mongo: indexes", db.trips.create_index, [("from", 1), ("to", 1), ("date", 1)])
 
 

@@ -69,7 +69,10 @@
 Hold: один `findOneAndUpdate` з `writeConcern: { w: "majority" }`:
 
 ```js
-filter: { _id: "129:5", seats: { $not: { $elemMatch: { no: { $in: [14, 15] },
+filter: { _id: "129:5",
+          "seats.no": { $all: [14, 15] },          // усі місця існують (інакше arrayFilters нічого не змінять)
+          "seats.hold_id": { $ne: h },             // ключ ще не використано в цьому вагоні
+          seats: { $not: { $elemMatch: { no: { $in: [14, 15] },
           $or: [ { status: "SOLD" }, { status: "HELD", hold_until: { $gte: now } } ] } } } }
 update: { $set: { "seats.$[s].status": "HELD", "seats.$[s].hold_id": h, "seats.$[s].hold_until": now + 10 хв },
           $inc: { version: 1 } }
@@ -77,3 +80,4 @@ arrayFilters: [ { "s.no": { $in: [14, 15] } } ]
 ```
 
 `now` передає застосунок, як і в PostgreSQL. Атомарність дає те, що оновлення одного документа атомарне.
+`h = uuid5("<trip_id>:<Idempotency-Key>")` (S8): ідемпотентність без окремої колекції. Якщо документ не знайдено, застосунок читає його: усі обрані місця з `hold_id = h` дають REPLAY, частина з `h` дає KEY_REUSED (422), інакше SEAT_TAKEN з переліком зайнятих місць.
