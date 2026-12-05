@@ -1,0 +1,146 @@
+[
+ {
+  "targets": [
+   "host.containers.internal:18030"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "job": "booking"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:18010"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "job": "admission"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:18020"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "job": "search"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:18090"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "job": "router"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:28030"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "job": "booking"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:28010"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "job": "admission"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:28020"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "job": "search"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:28090"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "job": "router"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38030"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "booking"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38010"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "admission"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38020"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "search"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38090"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "router"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38060"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "relay"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38070"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "projector"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38040"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "payment"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:38050"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "job": "expirer"
+  }
+ }
+]

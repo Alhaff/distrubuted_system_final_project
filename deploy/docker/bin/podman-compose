@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Обгортка podman-compose -> docker compose для хостів без Podman (Ubuntu + Docker), див. deploy/docker/README.md.
+#  - --compatibility: імена контейнерів <проєкт>_<сервіс>_1, як у podman-compose (на них спираються tools/);
+#  - роль hostmon (prometheus-podman-exporter) пропускаємо: Docker не має API libpod;
+#  - кожному сервісу додаємо extra_hosts host.containers.internal:host-gateway (у Podman це ім'я є саме).
+set -euo pipefail
+. "$(dirname "$0")/docker-env.sh"
+case ${1:-} in --version|version) echo "podman-compose version 1.x (docker compose shim: $(docker compose version --short))"; exit 0 ;; esac
+
+G=()            # глобальні аргументи (-p, --env-file, -f) до підкоманди
+while [ $# -gt 0 ]; do
+  case $1 in
+    -f|--file) [[ $2 == *hostmon.yml ]] || G+=(-f "$2"); shift 2 ;;
+    -p|--project-name|--env-file) G+=("$1" "$2"); shift 2 ;;
+    -*) G+=("$1"); shift ;;
+    *) break ;;
+  esac
+done
+[ $# -gt 0 ] || exec docker compose --compatibility "${G[@]}"
+
+OVR=$(mktemp "${TMPDIR:-/tmp}/uz-compose-XXXXXX.yml")
+trap 'rm -f "$OVR"' EXIT
+{
+  echo "services:"
+  docker compose --compatibility "${G[@]}" config --services 2>/dev/null | while read -r s; do
+    printf '  %s:\n    extra_hosts: ["host.containers.internal:host-gateway"]\n' "$s"
+  done
+} > "$OVR"
+grep -q '^  ' "$OVR" && G+=(-f "$OVR")
+docker compose --compatibility "${G[@]}" "$@"

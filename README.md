@@ -5,7 +5,7 @@
 
 ## Підготовка хоста (один раз)
 
-Fedora, rootless Podman, podman-compose, Python 3. Повний чекліст: `helper.md`, розділ "Чекліст налаштування кожного хоста".
+Fedora, rootless Podman, podman-compose, Python >= 3.12. Хост лише з Docker (Ubuntu): `deploy/docker/README.md`. Повний чекліст: `helper.md`, розділ "Чекліст налаштування кожного хоста".
 
 ```bash
 systemctl --user enable --now podman.socket          # роль hostmon (make up робить це сам)

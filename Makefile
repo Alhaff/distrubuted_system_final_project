@@ -45,8 +45,15 @@
 # Образи сервісів (uz-*:dev) збираються в up (--build, кеш шарів), але podman-compose
 # не перестворює контейнер з незмінним конфігом: після зміни коду make up-local UP_FLAGS=--force-recreate.
 
+# Хост без Podman (Ubuntu + Docker): обгортки deploy/docker/bin (podman, podman-compose, python3) у PATH,
+# роль hostmon пропускається. Примусово: make ... UZ_RUNTIME=docker. Деталі: deploy/docker/README.md
+UZ_RUNTIME ?= $(if $(shell command -v podman-compose 2>/dev/null),podman,docker)
+ifeq ($(UZ_RUNTIME),docker)
+export PATH := $(CURDIR)/deploy/docker/bin:$(PATH)
+endif
+
 INVENTORY ?= deploy/inventory.local.yml
-PLAN      := python3 deploy/plan.py
+PLAN      := $(if $(filter docker,$(UZ_RUNTIME)),$(CURDIR)/deploy/docker/bin/python3,python3) deploy/plan.py
 COMPOSE   := podman-compose
 # Адреси з хоста беруться з розкладки plan.py (S8: coordinator у dc-c, 127.0.0.1:35432)
 comma     := ,
@@ -72,7 +79,7 @@ plan-check:
 
 # Роль hostmon (S11) читає сокет Podman користувача
 podman-socket:
-	@systemctl --user is-active -q podman.socket || systemctl --user enable --now podman.socket
+	@test "$(UZ_RUNTIME)" = docker || systemctl --user is-active -q podman.socket || systemctl --user enable --now podman.socket
 
 up-local: INVENTORY = deploy/inventory.local.yml
 up-local: plan podman-socket

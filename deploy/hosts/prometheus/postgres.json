@@ -1,0 +1,56 @@
+[
+ {
+  "targets": [
+   "host.containers.internal:15432/uz"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "pg_role": "coord-standby"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:15433/uz"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "pg_role": "shard-1-primary"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:15434/uz"
+  ],
+  "labels": {
+   "dc": "dc-a",
+   "pg_role": "shard-2-standby"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:25433/uz"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "pg_role": "shard-2-primary"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:25434/uz"
+  ],
+  "labels": {
+   "dc": "dc-b",
+   "pg_role": "shard-1-standby"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:35432/uz"
+  ],
+  "labels": {
+   "dc": "dc-c",
+   "pg_role": "coord"
+  }
+ }
+]

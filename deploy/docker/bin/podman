@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Обгортка podman -> docker для хостів без Podman, див. deploy/docker/README.md.
+# Мітку проєкту podman-compose (io.podman.compose.project) замінюємо на мітку docker compose.
+set -uo pipefail
+. "$(dirname "$0")/docker-env.sh"
+A=()
+for a in "$@"; do A+=("${a//io.podman.compose.project/com.docker.compose.project}"); done
+case ${A[0]:-} in
+  --version|version) echo "podman version 0 (docker shim: $(docker --version))"; exit 0 ;;
+  container)
+    if [ "${A[1]:-}" = exists ]; then docker container inspect "${A[2]}" >/dev/null 2>&1; exit $?; fi ;;
+  info)  # check_host.sh / host_report.py питають поля Podman, яких у Docker немає
+    case "${A[*]}" in *Rootless*) echo docker; exit 0 ;; *NetworkBackend*) echo "docker bridge"; exit 0 ;; esac ;;
+esac
+exec docker "${A[@]}"

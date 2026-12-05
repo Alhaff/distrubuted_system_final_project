@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Скриптам потрібен Python >= 3.12 (f-рядки PEP 701, pin-и в requirements) з PyYAML і venv.
+# Перший такий: UZ_PYTHON, python3.14..3.12 з PATH, conda-середовище uz, системний python3.
+here=$(cd "$(dirname "$0")" && pwd)
+cands=(${UZ_PYTHON:-})
+for v in 3.14 3.13 3.12; do
+  p=$(PATH=$(echo "$PATH" | tr : '\n' | grep -vx "$here" | paste -sd:) command -v python$v) && cands+=("$p")
+done
+cands+=("$HOME"/{anaconda3,miniconda3,miniforge3}/envs/uz/bin/python3 /usr/bin/python3)
+for p in "${cands[@]}"; do
+  [ -x "$p" ] && "$p" -c 'import sys, yaml, ensurepip; assert sys.version_info >= (3, 12)' 2>/dev/null && exec "$p" "$@"
+done
+echo "deploy/docker/bin/python3: немає Python >= 3.12 з yaml і venv (conda create -n uz python=3.14 pyyaml або UZ_PYTHON=...)" >&2
+exit 1

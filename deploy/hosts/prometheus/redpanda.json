@@ -1,0 +1,10 @@
+[
+ {
+  "targets": [
+   "host.containers.internal:39644"
+  ],
+  "labels": {
+   "dc": "dc-c"
+  }
+ }
+]

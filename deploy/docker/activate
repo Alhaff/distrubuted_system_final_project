@@ -1,0 +1,3 @@
+# source deploy/docker/activate: обгортки podman, podman-compose, python3 (Docker) у PATH цієї оболонки,
+# щоб tools/*.sh працювали і поза make. make вмикає їх сам, якщо podman-compose не встановлено.
+export PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/bin:$PATH"

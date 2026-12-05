@@ -1,0 +1,26 @@
+[
+ {
+  "targets": [
+   "host.containers.internal:19216"
+  ],
+  "labels": {
+   "dc": "dc-a"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:29216"
+  ],
+  "labels": {
+   "dc": "dc-b"
+  }
+ },
+ {
+  "targets": [
+   "host.containers.internal:39216"
+  ],
+  "labels": {
+   "dc": "dc-c"
+  }
+ }
+]
