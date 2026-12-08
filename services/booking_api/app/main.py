@@ -57,9 +57,14 @@ def env(name: str, default: str) -> str:
 
 
 def conninfo() -> str:
-    host, _, port = env("PG_ADDR", "localhost:15432").rpartition(":")
+    # E7: PG_ADDR першим, далі PG_FALLBACK_ADDRS. libpq бере перший вузол, що приймає запис: після failover
+    # і rejoin вузол свого DC може стати standby, тоді нові з'єднання йдуть на coordinator.
+    addrs = [env("PG_ADDR", "localhost:15432")] + [a for a in env("PG_FALLBACK_ADDRS", "").split(",") if a]
+    hp = [a.rpartition(":") for a in addrs]
     return psycopg.conninfo.make_conninfo(
-        host=host, port=port, user=env("PG_USER", "uz"), password=env("PG_PASSWORD", "uz"),
+        host=",".join(h for h, _, _ in hp), port=",".join(p for _, _, p in hp),
+        target_session_attrs="read-write", connect_timeout=3,
+        user=env("PG_USER", "uz"), password=env("PG_PASSWORD", "uz"),
         dbname=env("PG_DB", "uz"), options=f"-c uz.dc={DC}", application_name=f"booking-{DC}")
 
 
@@ -245,6 +250,13 @@ async def on_api_error(request: Request, exc: ApiError):
 @app.exception_handler(psycopg.OperationalError)
 async def on_db_down(request: Request, exc: psycopg.OperationalError):
     return err(503, "SHARD_UNAVAILABLE", f"database unavailable: {type(exc).__name__}", request,
+               retry_after_s=2)
+
+
+@app.exception_handler(psycopg.errors.ReadOnlySqlTransaction)
+async def on_read_only(request: Request, exc: psycopg.errors.ReadOnlySqlTransaction):
+    # E7: вузол став standby. Помилка тимчасова, як і недоступність бази, тому 503, а не 500
+    return err(503, "SHARD_UNAVAILABLE", "database node is read-only (failover in progress)", request,
                retry_after_s=2)
 
 

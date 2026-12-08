@@ -67,6 +67,7 @@ services:
     environment:
       DC_NAME: ${DC_NAME}
       PG_ADDR: ${BOOKING_DB_ADDR}   # з plan.py: worker свого DC, інакше coordinator (S7)
+      PG_FALLBACK_ADDRS: ${BOOKING_DB_FALLBACK:-}   # E7: наступні вузли, якщо PG_ADDR став standby
       PG_USER: ${PG_USER:-uz}
       PG_PASSWORD: ${PG_PASSWORD:-uz}
       PG_DB: ${PG_DB:-uz}

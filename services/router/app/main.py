@@ -125,7 +125,10 @@ def conninfo(addr: str) -> str:
     return psycopg.conninfo.make_conninfo(
         host=host, port=port or "5432", user=os.environ.get("PG_USER", "uz"),
         password=os.environ.get("PG_PASSWORD", "uz"), dbname=os.environ.get("PG_DB", "uz"),
-        application_name=f"router-{DC}", connect_timeout=3)
+        application_name=f"router-{DC}", connect_timeout=3,
+        # E7: без тайм-ауту запит через coordinator висів на з'єднанні з primary за розділом мережі,
+        # і таблиця маршрутів не оновлювалась до кінця розділу. Тайм-аут рве запит, loop перепідключається.
+        options=f"-c statement_timeout={int(float(os.environ.get('ROUTER_STATEMENT_TIMEOUT_S', '3')) * 1000)}")
 
 
 def candidates() -> list[str]:

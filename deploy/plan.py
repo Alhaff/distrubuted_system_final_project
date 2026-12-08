@@ -261,6 +261,18 @@ def booking_db_addr(dc: dict, shared: dict) -> str:
     return shared.get("COORD_ADDR", "")
 
 
+def booking_db_fallback(dc: dict, shared: dict) -> str:
+    """E7: після failover і rejoin вузол BOOKING_DB_ADDR може стати standby (read-only). Booking API
+    з'єднується з першим вузлом списку, що приймає запис (libpq target_session_attrs=read-write):
+    BOOKING_DB_ADDR, другий PG-контейнер шарда цього DC, coordinator, standby coordinator."""
+    out = []
+    if "shard-standby" in dc["roles"]:
+        out.append(addr(dc, "PG_SHARD_STANDBY_PORT"))
+    out += [shared.get("COORD_ADDR", ""), shared.get("COORD_STANDBY_ADDR", "")]
+    first = booking_db_addr(dc, shared)
+    return ",".join(a for a in dict.fromkeys(out) if a and a != first)
+
+
 # ---------- перевірка правил ----------
 
 def check(dcs: list[dict], shared: dict) -> tuple[list[str], list[str]]:
@@ -371,7 +383,8 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
             lines.append(f"{key}_{k.removesuffix('_PORT')}_ADDR={d['host']}:{port(d['port_prefix'], s)}")
     lines += ["", "# Спільне для всіх DC (розкладка ролей)"]
     lines += [f"{k}={v}" for k, v in shared.items()]
-    lines += ["", "# Цей DC", f"BOOKING_DB_ADDR={booking_db_addr(dc, shared)}"]
+    lines += ["", "# Цей DC", f"BOOKING_DB_ADDR={booking_db_addr(dc, shared)}",
+              f"BOOKING_DB_FALLBACK={booking_db_fallback(dc, shared)}"]
     if "standby_of" in dc:
         lines.append(f"SHARD_STANDBY_UPSTREAM_ADDR={shared[f'SHARD_{dc['standby_of']}_PRIMARY_ADDR']}")
     return "\n".join(lines) + "\n"
