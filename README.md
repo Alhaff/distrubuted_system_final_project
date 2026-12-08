@@ -5,7 +5,7 @@
 
 ## Підготовка хоста (один раз)
 
-Fedora, rootless Podman, podman-compose, Python >= 3.12. Хост лише з Docker (Ubuntu): `deploy/docker/README.md`. Повний чекліст: `helper.md`, розділ "Чекліст налаштування кожного хоста".
+Fedora, rootless Podman, podman-compose, Python >= 3.12. Хост лише з Docker (Ubuntu): `deploy/docker/README.md`. Повний чекліст: `helper.md`, розділ "Чекліст налаштування кожного хоста". Три DC на VM Azure і ноутбук-клієнт: `helper.md`, розділ "DC на віртуалках Azure".
 
 ```bash
 systemctl --user enable --now podman.socket          # роль hostmon (make up робить це сам)

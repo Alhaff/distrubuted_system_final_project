@@ -264,9 +264,92 @@ hosts:
 
 ## DC на віртуалках Azure, ноутбук як легкий клієнт
 
-**Не перевірено** на справжньому запуску. Ціни й назви розмірів з порталу Azure for Students станом на 2026-12-08.
+Покрокова інструкція: від створення VM до працюючого UI. Ціни й розміри з порталу Azure for Students станом на 2026-12-08. **На справжніх VM ще не перевірено**, усе, що не збіглося, дописуйте сюди.
 
-Схема: три VM (dc-a, dc-b, dc-c) несуть усі ролі з БД, ноутбук лише клієнт (`db: false`). На клієнті нічого не піднімається (`make up` не потрібен): з нього запускаються `make bootstrap-multi`, `make seed`, k6 і відкриваються Grafana та gateway у браузері. Усі хости в одному tailnet.
+Схема: три VM (dc-a, dc-b, dc-c) несуть усі ролі з БД, ноутбук лише клієнт (`db: false`, ролі hostmon і load). На ноутбуці нічого не піднімається: з нього запускаються `make bootstrap-multi`, `make seed`, k6 і відкриваються UI та Grafana. Усі хости в одному tailnet, трафік між ними йде лише через Tailscale.
+
+### 1. Підписка, бюджет, регіони
+
+1. **Бюджет:** Cost Management, Budgets: 100 USD, сповіщення на пошту при 25 %, 50 %, 80 %.
+2. **Resource group** `uz-booking`: після захисту видаляється разом з усім вмістом.
+3. **Дозволені регіони.** Студентська підписка дозволяє лише кілька регіонів; інший регіон дає помилку `RequestDisallowedByAzure` на всіх ресурсах (так було з West Europe). Список: Policy, Assignments, призначення на кшталт "Allowed resource deployment regions", Parameters, `listOfAllowedLocations`. Або в Cloud Shell:
+
+   ```bash
+   az policy assignment list --query "[].parameters.listOfAllowedLocations.value" -o json
+   ```
+
+   Беремо три різні європейські регіони з цього списку (затримка між DC тоді справжня). Якщо європейських менше трьох, два DC в одному регіоні теж годяться: ліміт близько 6 vCPU на регіон, VM по 2 vCPU.
+
+### 2. Три VM (Virtual machines, Create)
+
+| Параметр | Значення |
+|---|---|
+| Resource group, Region | `uz-booking`, дозволений регіон (крок 1.3) |
+| Availability options | Availability zone; зону, яку радить Azure (у вибраній може не бути місця під розмір), або "No infrastructure redundancy required". Для проєкту зона не важлива |
+| Security type | Trusted launch |
+| Image | Ubuntu Server 24.04 LTS, x64 Gen2 |
+| Size | **Standard_B2s_v2** (2 vCPU, 8 ГБ, 0.096 USD/год) або B2as_v2 (те саме на AMD) |
+| Name | `dc-a`, `dc-b`, `dc-c` |
+| Authentication | SSH public key, користувач `azureuser`, "Use existing public key": вміст `~/.ssh/id_ed25519.pub` ноутбука (немає ключа: `ssh-keygen -t ed25519`). Один ключ на всі три VM |
+| Public inbound ports | Allow selected ports: SSH (22). Порти застосунку не відкривати |
+| Disks | OS disk 64 ГБ, Standard SSD, "Delete with VM" |
+| Networking | за замовчуванням; NIC network security group: Basic (не None) |
+| Management | Auto-shutdown, наприклад о 03:00 |
+
+B-серія burstable: під тривалим навантаженням (довгий k6) кредити CPU закінчуються і VM сповільнюється, що спотворює експерименти. Тоді Resize на D2as_v5 або D2s_v3 (2 vCPU, 8 ГБ, без кредитів, ціна близька). Resize = перезапуск VM.
+
+**Безпека.** Network security group стоїть перед VM, поза нею, і пропускає з інтернету лише 22. Docker публікує порти на 0.0.0.0 повз ufw, тож захищає саме NSG: правило "Any port" не додавати. Перевірка з ноутбука після запуску: `nc -zv -w 3 <public ip> 19090` має дати timeout, `nc -zv -w 3 <public ip> 22` з'єднання. Коли Tailscale працює, SSH можна робити на 100.x, а правило 22 видалити (запасний вхід: Serial console або Run command у порталі).
+
+### 3. Налаштування кожної VM (один раз)
+
+```bash
+ssh azureuser@<public ip>
+
+# Tailscale: відкриє посилання входу в tailnet, підтвердити на ноутбуці
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --hostname=dc-a                 # dc-b, dc-c
+tailscale ip -4                                    # 100.x.y.z для inventory
+
+# пакети і Docker (Python 3.12 в Ubuntu 24.04 підходить, PyYAML з apt)
+sudo apt-get update
+sudo apt-get install -y git make python3-venv python3-yaml chrony docker.io docker-compose-v2
+sudo usermod -aG docker $USER
+exit                                               # перелогін, щоб діяла група docker
+```
+
+Після повторного входу:
+
+```bash
+docker compose version                             # v2.x
+chronyc tracking | grep "System time"              # розбіжність у мілісекундах
+git clone -b ubuntu_support https://github.com/Alhaff/distrubuted_system_final_project.git final_project
+cd final_project
+make plan-check && make venv                       # plan-check тут на inventory.local.yml, попередження про клієнта очікуване
+```
+
+`make` сам вмикає Docker-обгортки (`deploy/docker/`), якщо `podman-compose` немає. Роль hostmon на Docker не запускається, панелі ресурсів контейнерів у Grafana для VM порожні.
+
+**Лише на dc-c:** порти 3xxxx лежать в ефемерному діапазоні, їх резервуємо (пункт 7 чекліста вище):
+
+```bash
+echo 'net.ipv4.ip_local_reserved_ports = 33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644' | sudo tee /etc/sysctl.d/90-uz.conf
+sudo sysctl --system
+```
+
+**Необов'язково:** образи заздалегідь, щоб перший `make up` був швидшим (потрібно щонайменше 8 ГБ вільного місця):
+
+```bash
+for i in citusdata/citus:14.2.0 grafana/grafana:12.3.0 grafana/k6:1.4.2 library/mongo:8.0 library/nginx:1.27-alpine \
+         library/redis:7.4-alpine percona/mongodb_exporter:0.47.1 prom/prometheus:v3.5.0 redpandadata/redpanda:v25.3.18; do
+  docker pull -q docker.io/$i; done
+docker pull -q quay.io/prometheuscommunity/postgres-exporter:v0.17.1
+```
+
+Образи сервісів (`uz-*:dev`) збирає перший `make up`.
+
+### 4. Ноутбук-клієнт
+
+Tailscale (розділ "Встановлення Tailscale"), `sudo tailscale up --hostname=client`, репозиторій на тій самій гілці і `make venv`. Коли відомі всі чотири адреси 100.x, редагуємо `deploy/inventory.yml` **один раз на ноутбуці**:
 
 ```yaml
 # deploy/inventory.yml
@@ -277,60 +360,75 @@ dcs:
   - { name: client, host: <tailscale ip ноутбука>, port_prefix: 4, db: false }
 ```
 
-### Створення VM (portal.azure.com)
-
-1. **Бюджет:** Cost Management, Budgets: 100 USD, сповіщення на пошту при 25 %, 50 %, 80 %.
-2. **Resource group** `uz-booking`: після захисту видаляється разом з усім вмістом.
-3. **Регіони:** дозволені для студентської підписки видно в Policy, Assignments, "Allowed locations". Беремо європейські (Poland Central, North Europe, West Europe, Germany West Central), бажано різні для кожного DC: тоді затримка між DC справжня. Регіон за замовчуванням може бути далеким (South Africa North), його треба змінити. Ліміт студентської підписки близько 6 vCPU на регіон.
-4. **Три VM** (Virtual machines, Create):
-
-   | Параметр | Значення |
-   |---|---|
-   | Image | Ubuntu Server 24.04 LTS (x64) |
-   | Size | **B2as_v2** (2 vCPU, 8 ГБ, ≈ 71 USD/міс, ≈ 0.10 USD/год). B2ms у списку "Retiring soon" і недоступний |
-   | Name | `dc-a`, `dc-b`, `dc-c` |
-   | Authentication | SSH public key, користувач `azureuser` |
-   | Inbound ports | лише SSH (22). Порти застосунку відкривати не треба: трафік іде через Tailscale |
-   | Disk | Standard SSD, 64 ГБ |
-   | Management | Auto-shutdown, наприклад о 23:00 |
-
-   B-серія burstable: під тривалим навантаженням (довгий k6) кредити CPU закінчуються і VM сповільнюється, що спотворює експерименти. Тоді Resize на D2as_v5 або D2s_v3 (2 vCPU, 8 ГБ, не burstable, ціна близька). Якщо 8 ГБ мало, B4as_v2 (16 ГБ), удвічі дорожче. Resize = перезапуск VM.
-
-### Налаштування кожної VM
+і роздаємо той самий файл на VM:
 
 ```bash
-ssh azureuser@<public ip>
-# Tailscale: кроки для Ubuntu з розділу "Встановлення Tailscale"
-sudo tailscale up --hostname=dc-a          # dc-b, dc-c
-sudo apt-get install -y git make python3-venv chrony
-git clone <repo> final_project && cd final_project
+python3 deploy/plan.py deploy/inventory.yml --check          # "правила виконано", без попередження про клієнта
+for h in <ip dc-a> <ip dc-b> <ip dc-c>; do scp deploy/inventory.yml azureuser@$h:final_project/deploy/; done
 ```
 
-Контейнери: на Ubuntu у S13 працював Docker з обгортками гілки `ubuntu_support` (другий ПК); на VM так само. Далі той самий `deploy/inventory.yml` на всіх хостах і чекліст вище: `make check-host INVENTORY=deploy/inventory.yml` (firewalld на Ubuntu немає, той FAIL очікуваний; ufw на Azure-образі вимкнено). На dc-c резервуємо порти (пункт 7 чекліста).
+Розкладка ролей для 3 VM і клієнта: dc-a edge, shard-1-primary, shard-2-standby, coord-standby, mongo; dc-b edge, shard-2-primary, shard-1-standby, mongo; dc-c edge, coord, mongo, events, services, obs (Prometheus, Grafana); client load.
 
-### Запуск
+### 5. Запуск
 
 ```bash
 # на кожній VM
-make down-v INVENTORY=deploy/inventory.yml          # лише перед першим запуском: старі адреси в томах
-make up HOST=dc-a INVENTORY=deploy/inventory.yml    # dc-b, dc-c на своїх VM
-
-# на ноутбуці (клієнт)
-make bootstrap-multi INVENTORY=deploy/inventory.yml
-make seed INVENTORY=deploy/inventory.yml
-make smoke LOAD_DC=dc-a INVENTORY=deploy/inventory.yml
+cd final_project
+make check-host INVENTORY=deploy/inventory.yml     # FAIL про firewalld і podman на Ubuntu очікувані
+make down-v INVENTORY=deploy/inventory.yml         # лише перед першим запуском або після зміни адрес: старі адреси в томах
+make up HOST=dc-a INVENTORY=deploy/inventory.yml   # dc-b, dc-c на своїх VM; перший раз збирає образи
 ```
+
+```bash
+# на ноутбуці, коли всі три VM підняті
+make bootstrap-multi INVENTORY=deploy/inventory.yml          # Citus, rs0, Redpanda з адресами 100.x
+make seed INVENTORY=deploy/inventory.yml                     # станції й рейси з data/osm/, без мережі
+BASE=http://<ip dc-a>:18080 make smoke LOAD_DC=client INVENTORY=deploy/inventory.yml
+```
+
+У клієнта немає edge, тому k6 потрібна адреса DC у `BASE` (інакше вона береться з `EDGE_PORT` клієнта, якого немає).
 
 У браузері ноутбука:
 
-- gateway кожного DC: `http://<tailscale ip DC>:<префікс>8080` (dc-a 18080, dc-b 28080, dc-c 38080);
+- UI: `http://<ip будь-якого DC>:<префікс>8080/ui/` (dc-a 18080, dc-b 28080, dc-c 38080), кнопка "Під капотом" показує стан DC і сховищ;
 - Grafana: DC з роллю obs (`python3 deploy/plan.py deploy/inventory.yml --role obs`), порт `<префікс>3000`.
 
-### Гроші
+### 6. Оновлення коду на VM
 
-- 3 × B2as_v2 ≈ 0.30 USD/год, 100 USD вистачає на ≈ 330 год роботи.
-- **Коли VM не потрібні, Stop у порталі** (стан "Stopped (deallocated)"): обчислення не тарифікуються, лише диски. `shutdown` зсередини VM не звільняє ресурси, оплата йде далі.
-- Після захисту видалити resource group.
+```bash
+cd final_project
+git checkout -- deploy/hosts deploy/inventory.yml   # згенеровані і роздані файли, інакше pull може конфліктувати
+git pull
+scp ... deploy/inventory.yml                        # з ноутбука ще раз, якщо файл на VM повернувся до версії з git
+make up HOST=dc-a INVENTORY=deploy/inventory.yml UP_FLAGS=--force-recreate
+```
+
+Після зміни лише `infra/nginx/nginx.conf.template`: `docker restart dc-a_nginx_1`. Ручний `nginx -s reload` з власним envsubst ламає `auth_request` (STATUS.md, S14a).
+
+### 7. Публічна сторінка (необов'язково)
+
+Назовні публікуємо лише nginx одного DC: він віддає UI і `/api/`, а Prometheus, Grafana і БД лишаються закритими.
+
+- **Tailscale Funnel** (рекомендовано): HTTPS, NSG не змінюється.
+
+  ```bash
+  sudo tailscale funnel --bg 18080        # на dc-a; перший раз дасть посилання увімкнути HTTPS і Funnel в адмін-консолі
+  tailscale funnel status                 # публічна адреса https://dc-a.<tailnet>.ts.net
+  sudo tailscale funnel --bg 18080 off    # закрити
+  ```
+
+  Перевірити, що nginx бачить справжній IP відвідувача, а не 127.0.0.1 (інакше ліміт 50 запитів/с на IP стає спільним для всіх).
+- **Або порт у NSG:** inbound TCP 18080 з Any, сторінка `http://<public ip>:18080/ui/`. Лише HTTP.
+
+Під час експериментів публічний доступ закриваємо, щоб чужий трафік не змішувався з вимірами; після показу `make seed` повертає дані.
+
+### 8. Гроші
+
+- 3 VM ≈ 0.29 USD/год, 100 USD вистачає на ≈ 340 год роботи.
+- **Коли VM не потрібні, Stop у порталі** (стан "Stopped (deallocated)"): обчислення не тарифікуються. `shutdown` зсередини VM не звільняє ресурси, оплата йде далі. Auto-shutdown теж робить deallocate, але це запасний варіант.
+- У стані deallocated платимо лише за диски (≈ 5 USD/міс кожен) і статичні публічні IP (≈ 3.6 USD/міс кожен), разом ≈ 26 USD/міс за три VM. Диск, образи, томи, адреса 100.x і публічний IP зберігаються, inventory міняти не треба.
+- Звичайна сесія: Start трьох VM (1-2 хв), `make up` на кожній, робота з ноутбука, Stop трьох VM.
+- Після захисту видалити resource group `uz-booking`.
 
 ## Запасний вузол, якщо когось не буде
 
