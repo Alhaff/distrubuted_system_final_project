@@ -124,10 +124,11 @@ health:
 # k6 у ролі load проєкту LOAD_DC (BASE за замовчуванням http://HOST_ADDR:EDGE_PORT цього DC).
 # Контейнер k6 видаляється після прогону (run з прапорцем видалення).
 LOAD_DC ?= dc-a
+# K6_ARGS: додаткові аргументи k6 run (E6: --out csv=/results/...)
 # --console-output: рядки TICKET / PAY_UNKNOWN для invariant_checker.py --k6-log (S10)
 K6 = mkdir -p results/$(1) && rm -f results/$(1)/k6.log && RATE=$(RATE) DURATION=$(DURATION) FORMAT=$(FORMAT) ADMISSION=$(ADMISSION) $(COMPOSE) -p $(LOAD_DC) \
 	--env-file deploy/hosts/$(LOAD_DC).env -f deploy/roles/load.yml run --rm k6 run --quiet \
-	--summary-export=/results/$(1)/summary.json --console-output=/results/$(1)/k6.log /load/$(1).js
+	--summary-export=/results/$(1)/summary.json --console-output=/results/$(1)/k6.log $(K6_ARGS) /load/$(1).js
 
 smoke: venv
 	$(call K6,smoke)

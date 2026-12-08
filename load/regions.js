@@ -19,7 +19,8 @@ const RATE = parseInt(__ENV.RATE || '10', 10);
 const DURATION = __ENV.DURATION || '1m';
 const FOREIGN_SHARE = parseFloat(__ENV.FOREIGN_SHARE || '0');
 const TRIPS_PER_DC = parseInt(__ENV.TRIPS_PER_DC || '20', 10);
-const ROUTER = __ENV.ROUTER_ADDR || __ENV[`${key(__ENV.DC_NAME || DCS[0])}_ROUTER_ADDR`];
+// Генератор на клієнті (db: false, без router): router першого DC зі списку
+const ROUTER = __ENV.ROUTER_ADDR || __ENV[`${key(DCS.includes(__ENV.DC_NAME) ? __ENV.DC_NAME : DCS[0])}_ROUTER_ADDR`];
 
 http.setResponseCallback(http.expectedStatuses(200, 201, 204, 402, 409, 410));
 
@@ -77,7 +78,8 @@ export function region(data) {
   buy(baseOf(dc), trip, {
     saleId: `${data.saleId}-${dc}`,
     admission: ADMISSION_ON,
-    tags: { region: isForeign ? 'foreign' : 'local' },
+    // trip: для обробки k6 --out csv (E6: запити рейсів шарда, що відмовив); у пороги summary не входить
+    tags: { region: isForeign ? 'foreign' : 'local', trip: String(trip.id) },
   });
 }
 

@@ -35,3 +35,19 @@ placements() {
   sql "SELECT nodename || ':' || nodeport || '  shards=' || count(*) || '  ' || pg_size_pretty(sum(shard_size))
          FROM citus_shards GROUP BY nodename, nodeport ORDER BY nodeport"
 }
+# ctr <host:port або host> <аргументи podman>: команда контейнерів на хості адреси. Локальний хост
+# (127.0.0.1, host.containers.internal, адреса з hostname -I): podman. Інший хост: ssh REMOTE_SSH@host
+# REMOTE_CTR (за замовчуванням docker, як на VM Azure), аргументи екрануються для віддаленої оболонки.
+REMOTE_CTR=${REMOTE_CTR:-docker}
+is_local_host() {
+  case "$1" in 127.0.0.1|localhost|host.containers.internal|"$LOCAL_HOST") return 0 ;; esac
+  case " $(hostname -I 2>/dev/null) " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+ctr() {
+  h=${1%:*}; shift
+  if is_local_host "$h"; then podman "$@"; return; fi
+  [ -n "${REMOTE_SSH:-}" ] || { echo "ctr: $h не локальний, задай REMOTE_SSH (користувач ssh, напр. azureuser)" >&2; return 1; }
+  q=""; for a in "$@"; do q="$q '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done
+  ssh -o BatchMode=yes "$REMOTE_SSH@$h" "$REMOTE_CTR$q"
+}

@@ -1,0 +1,9 @@
+[2026-12-08 23:52:19] повтор 5/5 (pg)
+failover: promote 100.98.93.120:15433 за 2715 мс
+failover: citus_update_node за 1116 мс
+failover: ПРОСТІЙ шарда 1 13706 мс (від kill до першого успішного запиту через coordinator)
+failover: rejoin за 20228 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+
+| вікно, с | запитів | помилок | hold помилок / всього | pay помилок / всього | search помилок / всього | seats помилок / всього | hold+pay p50 / max, мс |
+[2026-12-08 23:56:39] готово: results/E6/pg/summary_runs.md

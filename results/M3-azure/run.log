@@ -1,0 +1,4 @@
+[2026-12-08 20:41:26] regions.js: DCS=dc-a,dc-b,dc-c,client RATE=5/DC DURATION=15m FOREIGN_SHARE=0.2
+[2026-12-08 20:56:44] regions rc=0 (918 с)
+[2026-12-08 20:56:45] готово: results/M3-azure/summary.md
+[2026-12-08 20:56:45] дашборд: http://100.104.24.26:33000/d/uz-main/uz-booking?from=1796755286249&to=1796756204861

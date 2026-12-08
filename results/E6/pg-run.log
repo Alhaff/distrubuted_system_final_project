@@ -1,0 +1,33 @@
+[2026-12-08 22:37:58] повтор 1/5 (pg)
+failover: promote 100.98.93.120:15433 за 2440 мс
+failover: citus_update_node за 1002 мс
+failover: ПРОСТІЙ шарда 1 13843 мс (від kill до першого успішного запиту через coordinator)
+failover: rejoin за 21256 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+
+| вікно, с | запитів | помилок | hold помилок / всього | pay помилок / всього | search помилок / всього | seats помилок / всього | hold+pay p50 / max, мс |
+[2026-12-08 22:42:48] повтор 2/5 (pg)
+failover: promote 100.119.205.67:25434 за 2131 мс
+failover: citus_update_node за 1059 мс
+failover: ПРОСТІЙ шарда 1 13176 мс (від kill до першого успішного запиту через coordinator)
+failover: rejoin за 22498 мс: dc-a_shard_primary streaming async
+checker FAIL: 0
+
+| вікно, с | запитів | помилок | hold помилок / всього | pay помилок / всього | search помилок / всього | seats помилок / всього | hold+pay p50 / max, мс |
+[2026-12-08 22:47:40] повтор 3/5 (pg)
+failover: promote 100.98.93.120:15433 за 1961 мс
+failover: citus_update_node за 812 мс
+failover: ПРОСТІЙ шарда 1 12369 мс (від kill до першого успішного запиту через coordinator)
+failover: rejoin за 20195 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+
+| вікно, с | запитів | помилок | hold помилок / всього | pay помилок / всього | search помилок / всього | seats помилок / всього | hold+pay p50 / max, мс |
+[2026-12-08 22:52:30] повтор 4/5 (pg)
+failover: promote 100.119.205.67:25434 за 2449 мс
+failover: citus_update_node за 904 мс
+failover: ПРОСТІЙ шарда 1 12944 мс (від kill до першого успішного запиту через coordinator)
+failover: rejoin за 22750 мс: dc-a_shard_primary streaming async
+checker FAIL: 0
+
+| вікно, с | запитів | помилок | hold помилок / всього | pay помилок / всього | search помилок / всього | seats помилок / всього | hold+pay p50 / max, мс |
+[2026-12-08 22:57:22] повтор 5/5 (pg)

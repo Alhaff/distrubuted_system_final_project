@@ -4,7 +4,8 @@
 # Поточний primary шарда N беремо з pg_dist_node coordinator-а (N-та група workers за groupid), standby -
 # друга адреса пари SHARD_<N>_PRIMARY_ADDR / SHARD_<N>_STANDBY_ADDR з plan.py. Так скрипт працює і для
 # повторного failover назад.
-#  1. kill: podman stop -t 0 контейнера primary (локально; знаходимо за опублікованим портом).
+#  1. kill: podman stop -t 0 контейнера primary (знаходимо за опублікованим портом). Хост primary не цей:
+#     ssh REMOTE_SSH@host docker (ctr у citus_lib.sh), так само stop, inspect, run і start у rejoin.
 #     --no-kill: primary уже впав (chaos, відмова DC); якщо він відповідає, скрипт зупиняється
 #     (два primary одночасно = split brain).
 #  2. pg_promote() на standby, чекаємо кінця recovery.
@@ -38,8 +39,8 @@ all_shards() { ok=$(sql "SELECT count(*) FILTER (WHERE success) FROM run_command
 streaming() { [ "$(sql_at "$STANDBY" "SELECT count(*) FROM pg_stat_replication WHERE state = 'streaming'")" -ge 1 ]; }
 since() { echo "$(( $(ms) - $1 )) мс"; }
 pg_up() { a=$(local_addr "$1"); $PSQL -h "${a%:*}" -p "${a##*:}" -U "$PG_USER" -d "$PG_DB" -qAtX -c 'SELECT 1' >/dev/null 2>&1; }
-# контейнер, що публікує порт адреси (лише локально: усі DC на цьому хості)
-container_of() { podman ps -a --format '{{.Names}} {{.Ports}}' | awk -v p=":${1##*:}->" 'index($0, p) {print $1; exit}'; }
+# контейнер, що публікує порт адреси, на хості цієї адреси
+container_of() { ctr "$1" ps -a --format '{{.Names}} {{.Ports}}' | awk -v p=":${1##*:}->" 'index($0, p) {print $1; exit}'; }
 
 row=$(sql "SELECT nodeid || ' ' || groupid || ' ' || nodename || ':' || nodeport FROM pg_dist_node
             WHERE noderole = 'primary' AND groupid > 0 ORDER BY groupid OFFSET $((N - 1)) LIMIT 1")
@@ -56,8 +57,9 @@ OLD_CTR=""
 if [ "$KILL" = 1 ]; then
   OLD_CTR=$(container_of "$PRIMARY")
   [ -n "$OLD_CTR" ] || { echo "failover: не знайшов контейнер з портом ${PRIMARY##*:}" >&2; exit 1; }
-  podman stop -t 0 "$OLD_CTR" >/dev/null
-  echo "failover: kill $OLD_CTR ($PRIMARY)"
+  T0=$(ms)  # простій рахуємо від stop, а не від пошуку контейнера (через ssh це до 2 с)
+  ctr "$PRIMARY" stop -t 0 "$OLD_CTR" >/dev/null
+  echo "failover: kill $OLD_CTR ($PRIMARY) kill_ms=$T0"
 elif pg_up "$PRIMARY"; then
   echo "failover: primary $PRIMARY відповідає, failover скасовано (split brain); зупиніть його або дайте без --no-kill" >&2
   exit 1
@@ -81,20 +83,20 @@ sql "SELECT 'failover: pg_dist_node ' || string_agg(groupid || '=' || nodename |
 
 [ "$REJOIN" = 1 ] || exit 0
 OLD_CTR=${OLD_CTR:-$(container_of "$PRIMARY")}
-[ -n "$OLD_CTR" ] || { echo "failover: rejoin лише локально, контейнер $PRIMARY не знайдено"; exit 0; }
+[ -n "$OLD_CTR" ] || { echo "failover: rejoin: контейнер $PRIMARY не знайдено"; exit 0; }
 T4=$(ms)
-podman stop -t 10 "$OLD_CTR" >/dev/null 2>&1 || true
-VOL=$(podman inspect "$OLD_CTR" --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}')
-NET=$(podman inspect "$OLD_CTR" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' | cut -d' ' -f1)
-ENTRY=$(podman inspect "$OLD_CTR" --format '{{range .Mounts}}{{if eq .Destination "/usr/local/bin/uz-entrypoint.sh"}}{{.Source}}{{end}}{{end}}')
+ctr "$PRIMARY" stop -t 10 "$OLD_CTR" >/dev/null 2>&1 || true
+VOL=$(ctr "$PRIMARY" inspect "$OLD_CTR" --format '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql"}}{{.Name}}{{end}}{{end}}')
+NET=$(ctr "$PRIMARY" inspect "$OLD_CTR" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}' | cut -d' ' -f1)
+ENTRY=$(ctr "$PRIMARY" inspect "$OLD_CTR" --format '{{range .Mounts}}{{if eq .Destination "/usr/local/bin/uz-entrypoint.sh"}}{{.Source}}{{end}}{{end}}')
 PREFIX=$(echo "${PRIMARY##*:}" | cut -c1)
 echo "failover: rejoin $OLD_CTR як standby $STANDBY (том $VOL, мережа $NET)"
 # у мережі DC-проєкту: адреса primary_conninfo від -R має бути така, як її бачить контейнер
-podman run --rm --network "$NET" -v "$VOL:/var/lib/postgresql" -v "$ENTRY:/usr/local/bin/uz-entrypoint.sh:ro,z" \
+ctr "$PRIMARY" run --rm --network "$NET" -v "$VOL:/var/lib/postgresql" -v "$ENTRY:/usr/local/bin/uz-entrypoint.sh:ro,z" \
   -e POSTGRES_USER="$PG_USER" -e POSTGRES_PASSWORD="$PGPASSWORD" -e POSTGRES_DB="$PG_DB" \
   -e UPSTREAM_ADDR="$STANDBY" -e SLOT_NAME="standby_${PREFIX}_shard" -e BASEBACKUP_ONLY=1 \
   --entrypoint /bin/sh "$CITUS_IMAGE" /usr/local/bin/uz-entrypoint.sh 2>&1 | grep '^standby:' || true
-podman start "$OLD_CTR" >/dev/null
+ctr "$PRIMARY" start "$OLD_CTR" >/dev/null
 wait_until 300 "standby $OLD_CTR streaming" streaming
 echo "failover: rejoin за $(since "$T4"): $(sql_at "$STANDBY" "SELECT string_agg(application_name || ' ' || state || ' ' || sync_state, ', ') FROM pg_stat_replication")"
 echo "failover: $PRIMARY у recovery: $(sql_at "$PRIMARY" "SELECT pg_is_in_recovery()")"

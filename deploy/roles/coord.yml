@@ -12,7 +12,9 @@ services:
       POSTGRES_USER: ${PG_USER:-uz}
       POSTGRES_PASSWORD: ${PG_PASSWORD:-uz}
       POSTGRES_DB: ${PG_DB:-uz}
-    command: ["postgres", "-c", "max_connections=300", "-c", "synchronous_commit=on",
+    # plan_cache_mode: без кешу загальних планів. Інакше PL/pgSQL (book_hold, book_pay) у довгоживучих
+    # з'єднаннях Citus кешує плани по шардах і backend росте до сотень МБ (VM dc-b без пам'яті, E6 2026-12-08)
+    command: ["postgres", "-c", "max_connections=300", "-c", "plan_cache_mode=force_custom_plan", "-c", "synchronous_commit=on",
               "-c", "wal_level=logical", "-c", "uz.dc=${DC_NAME}",
               "-c", "hba_file=/etc/uz/pg_hba.conf", "-c", "max_slot_wal_keep_size=1GB",
               "-c", "cluster_name=${DC_NAME}_coord",

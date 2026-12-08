@@ -1,0 +1,800 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "search 200": {
+                    "passes": 3585,
+                    "fails": 0,
+                    "name": "search 200",
+                    "path": "::search 200",
+                    "id": "f1430541508c538fdf29bbd85cfe5de5"
+                },
+                "seats 200": {
+                    "id": "4e6f5865d4a7e06f6ae2235d6c54c414",
+                    "passes": 3585,
+                    "fails": 0,
+                    "name": "seats 200",
+                    "path": "::seats 200"
+                },
+                "hold 201 or 409": {
+                    "name": "hold 201 or 409",
+                    "path": "::hold 201 or 409",
+                    "id": "9e27f8cfca66ae31f5da9325159c0690",
+                    "passes": 3520,
+                    "fails": 46
+                },
+                "hold seats match": {
+                    "fails": 0,
+                    "name": "hold seats match",
+                    "path": "::hold seats match",
+                    "id": "b82ddfeb8a70b64fc948cc0dc7c1da0b",
+                    "passes": 3520
+                },
+                "pay 200, 402 or 410": {
+                    "name": "pay 200, 402 or 410",
+                    "path": "::pay 200, 402 or 410",
+                    "id": "6113250707e1ae5fae67ed2788eb59a5",
+                    "passes": 3508,
+                    "fails": 12
+                },
+                "ticketed": {
+                    "fails": 0,
+                    "name": "ticketed",
+                    "path": "::ticketed",
+                    "id": "d7f29e6b9d34eb61548ee9f4a5475a7e",
+                    "passes": 3142
+                }
+            }
+    },
+    "metrics": {
+        "http_req_duration{name:pay,dc:dc-b,region:foreign}": {
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:pay,dc:dc-a,region:local}": {
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:hold,dc:dc-b,region:foreign}": {
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "pays_unknown": {
+            "rate": 0.048778950933609365,
+            "count": 12
+        },
+        "holds_created": {
+            "count": 3520,
+            "rate": 14.308492273858747
+        },
+        "checks": {
+            "passes": 20860,
+            "fails": 58,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 0.9972272683812984
+        },
+        "pays_failed": {
+            "count": 366,
+            "rate": 1.4877580034750857
+        },
+        "rate_limited": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "vus": {
+            "max": 40,
+            "value": 1,
+            "min": 0
+        },
+        "http_req_duration{name:pay,dc:dc-c,region:foreign}": {
+            "avg": 700.3839539738179,
+            "p(50)": 628.4278635000001,
+            "p(95)": 2178.5116055999997,
+            "p(99)": 2220.6162428400007,
+            "max": 3428.347745,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_blocked": {
+            "avg": 0.19641408305186805,
+            "p(50)": 0.012274,
+            "p(95)": 0.018147,
+            "p(99)": 0.05162860000000043,
+            "max": 53.254981
+        },
+        "tickets_issued": {
+            "count": 4724,
+            "rate": 19.202647017530886
+        },
+        "http_req_duration{name:hold,dc:dc-c,region:foreign}": {
+            "avg": 99.24451567207797,
+            "p(50)": 88.370417,
+            "p(95)": 132.68227295000003,
+            "p(99)": 315.25650883000225,
+            "max": 1307.305162,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:pay,dc:dc-c,region:local}": {
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "data_received": {
+            "count": 21467338,
+            "rate": 87262.85224810065
+        },
+        "http_req_failed": {
+            "passes": 177,
+            "fails": 21436,
+            "value": 0.008189515569333271
+        },
+        "http_req_duration{name:pay,dc:dc-b,region:local}": {
+            "avg": 653.1877841735819,
+            "p(50)": 598.394363,
+            "p(95)": 1498.727702,
+            "p(99)": 2208.0018914,
+            "max": 4124.050381,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_connecting": {
+            "avg": 0.17685293092120477,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 52.991199
+        },
+        "pays_ticketed": {
+            "count": 3142,
+            "rate": 12.771955319450052
+        },
+        "iterations": {
+            "count": 3586,
+            "rate": 14.576776503993598
+        },
+        "http_req_duration{name:hold,dc:dc-b,region:local}": {
+            "max": 1358.905513,
+            "avg": 61.007952058346895,
+            "p(50)": 48.84957300000001,
+            "p(95)": 87.30295844999999,
+            "p(99)": 284.35245316000174,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 1085.1816047000148,
+            "max": 4124.050381,
+            "avg": 163.77331867372826,
+            "p(50)": 59.5904775,
+            "p(95)": 757.53116325
+        },
+        "http_req_duration{name:hold,dc:dc-a,region:foreign}": {
+            "max": 1390.496855,
+            "avg": 84.07380350368554,
+            "p(50)": 77.8747,
+            "p(95)": 118.451228,
+            "p(99)": 277.057927,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_sending": {
+            "p(50)": 0.051185,
+            "p(95)": 0.08768919999999998,
+            "p(99)": 0.13918888000000007,
+            "max": 87.418034,
+            "avg": 0.06420502993568733
+        },
+        "no_free_seats": {
+            "count": 19,
+            "rate": 0.07723333897821483
+        },
+        "http_req_receiving": {
+            "max": 94.387556,
+            "avg": 0.7691313576088479,
+            "p(50)": 0.13792,
+            "p(95)": 5.158494199999995,
+            "p(99)": 9.218666960000023
+        },
+        "vus_max": {
+            "value": 46,
+            "min": 30,
+            "max": 46
+        },
+        "admission_rejected": {
+            "count": 1,
+            "rate": 0.004064912577800781
+        },
+        "holds_conflict": {
+            "count": 27,
+            "rate": 0.10975263960062107
+        },
+        "http_req_duration{name:hold,dc:dc-c,region:local}": {
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "queue_wait": {
+            "max": 1680,
+            "avg": 1130.4714086471408,
+            "p(50)": 1120,
+            "p(95)": 1162,
+            "p(99)": 1202.4799999999996
+        },
+        "server_errors": {
+            "count": 59,
+            "rate": 0.23982984209024605,
+            "thresholds": {
+                "count==0": true
+            }
+        },
+        "http_reqs": {
+            "count": 21613,
+            "rate": 87.85495554400826
+        },
+        "data_sent": {
+            "count": 6155732,
+            "rate": 25022.512432370753
+        },
+        "iteration_duration": {
+            "p(95)": 3421.77923275,
+            "p(99)": 3590.37031695,
+            "max": 5455.84121,
+            "avg": 1992.5041640117124,
+            "p(50)": 1921.6940815
+        },
+        "http_req_duration{name:pay,dc:dc-a,region:foreign}": {
+            "p(50)": 618.163504,
+            "p(95)": 2168.9839706,
+            "p(99)": 2228.7918574200003,
+            "max": 3060.966244,
+            "avg": 684.5707710720948,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "http_req_duration{name:hold,dc:dc-a,region:local}": {
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "thresholds": {
+                "max>=0": false
+            }
+        },
+        "dropped_iterations": {
+            "count": 16,
+            "rate": 0.06503860124481249
+        },
+        "http_req_duration": {
+            "p(99)": 1115.451066520031,
+            "max": 4124.050381,
+            "avg": 163.57597423763664,
+            "p(50)": 59.602378,
+            "p(95)": 756.418461799996
+        },
+        "http_req_waiting": {
+            "p(99)": 1115.260012320031,
+            "max": 4123.83913,
+            "avg": 162.74263785009023,
+            "p(50)": 59.219484,
+            "p(95)": 756.1103629999966
+        }
+    },
+    "setup_data": {
+        "home": {
+            "dc-b": [
+                {
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-13",
+                    "from": "KOVEL",
+                    "id": 1204,
+                    "to": "KYIV"
+                },
+                {
+                    "from": "KYIV",
+                    "id": 3225,
+                    "to": "KHARKIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2027-01-03"
+                },
+                {
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-14",
+                    "from": "ODESA",
+                    "id": 6705,
+                    "to": "BALTA"
+                },
+                {
+                    "date": "2026-12-20",
+                    "from": "ODESA",
+                    "id": 5511,
+                    "to": "KYIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-21",
+                    "from": "KYIV",
+                    "id": 4712,
+                    "to": "KOVEL"
+                },
+                {
+                    "date": "2026-12-29",
+                    "from": "RAKHIV_2",
+                    "id": 9120,
+                    "to": "LUTSK",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "from": "UZHHOROD",
+                    "id": 7306,
+                    "to": "KYIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-15"
+                },
+                {
+                    "date": "2027-01-05",
+                    "from": "OLEVSK",
+                    "id": 9027,
+                    "to": "BALTA",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "date": "2026-12-09",
+                    "from": "LVIV",
+                    "id": 8000,
+                    "to": "DARNYTSIA",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "date": "2026-12-28",
+                    "from": "KOVEL",
+                    "id": 2719,
+                    "to": "ODESA",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "from": "DNIPRO",
+                    "id": 8519,
+                    "to": "KHARKIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-28"
+                },
+                {
+                    "date": "2026-12-14",
+                    "from": "KYIV",
+                    "id": 305,
+                    "to": "KHARKIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-28",
+                    "from": "KOVEL",
+                    "id": 1219,
+                    "to": "KYIV"
+                },
+                {
+                    "to": "DNIPRO",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2026-12-25",
+                    "from": "KYIV",
+                    "id": 516
+                },
+                {
+                    "date": "2027-01-03",
+                    "from": "ODESA",
+                    "id": 2225,
+                    "to": "KOVEL",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "date": "2026-12-19",
+                    "from": "LUTSK",
+                    "id": 7510,
+                    "to": "KYIV",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "to": "DNIPRO",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ],
+                    "date": "2027-01-03",
+                    "from": "YAHODYN",
+                    "id": 1825
+                },
+                {
+                    "date": "2026-12-22",
+                    "from": "LVIV",
+                    "id": 813,
+                    "to": "ODESA",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "date": "2026-12-22",
+                    "from": "KOVEL",
+                    "id": 2713,
+                    "to": "ODESA",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                },
+                {
+                    "date": "2026-12-14",
+                    "from": "KRYVYI_RIH",
+                    "id": 9905,
+                    "to": "KOVEL",
+                    "wagons": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6,
+                        7,
+                        8,
+                        9,
+                        10,
+                        11,
+                        12,
+                        13,
+                        14,
+                        15
+                    ]
+                }
+            ]
+        },
+        "saleId": "regions-1796766746340"
+    }
+}

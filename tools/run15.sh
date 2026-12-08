@@ -53,7 +53,7 @@ obs=$($PLAN --role obs | awk '{print $1}')
 key=$(echo "$obs" | tr a-z- A-Z_)
 GRAFANA=$($PLAN --get "${key}_GRAFANA_ADDR" --local)
 PROM=$($PLAN --get "${key}_PROMETHEUS_ADDR" --local)
-DCS=$($PLAN --list | tr ' ' ,)
+DCS=$($PLAN --role edge | tr ' ' ,)  # DC з edge (без клієнта db: false)
 
 say "regions.js: DCS=$DCS RATE=$RATE/DC DURATION=$DURATION FOREIGN_SHARE=$FOREIGN_SHARE"
 from=$(date +%s%3N)

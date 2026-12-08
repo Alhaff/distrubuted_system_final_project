@@ -1,0 +1,15 @@
+failover: шард 1 (groupid 1, nodeid 2): primary 100.119.205.67:25434, standby 100.98.93.120:15433
+failover: lag standby 0 B, останній replay 2026-12-08 21:53:55.455645+00
+failover: kill dc-b_shard-standby_1 (100.119.205.67:25434) kill_ms=1796766836670
+failover: promote 100.98.93.120:15433 за 2715 мс
+failover: citus_update_node за 1116 мс
+failover: усі 32 шардів seat_inventory відповідають (перевірка 7720 мс)
+failover: ПРОСТІЙ шарда 1 13706 мс (від kill до першого успішного запиту через coordinator)
+failover: pg_dist_node 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433
+failover: rejoin dc-b_shard-standby_1 як standby 100.98.93.120:15433 (том dc-b_shardstandbydata, мережа dc-b_dc)
+standby: чекаю primary 100.98.93.120:15433
+standby: pg_basebackup з 100.98.93.120:15433, слот standby_2_shard
+standby: pg_basebackup за 12 с
+failover: rejoin за 20228 мс: dc-b_shard_standby streaming async
+failover: 100.119.205.67:25434 у recovery: t
+rc=0
