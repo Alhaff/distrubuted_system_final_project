@@ -114,10 +114,12 @@ services:
       timeout: 3s
       retries: 3
 
-  search-api-1: &search
+  # build лише в search-api-1: docker compose v2 інакше збирає той самий тег двічі паралельно
+  # і падає з "image already exists" (podman-compose збирає послідовно)
+  search-api-1:
     image: localhost/uz-search-api:dev
     build: ../../services/search_api
-    environment:
+    environment: &search-env
       DC_NAME: ${DC_NAME}
       MONGO_RS_MEMBERS: ${MONGO_RS_MEMBERS}   # усі члени rs0 з plan.py (S8), readPreference=nearest
       MONGO_DIRECT: "0"
@@ -127,15 +129,20 @@ services:
       - "${SEARCH_PORT}:8000"
     networks: [dc]
     restart: unless-stopped
-    healthcheck:
+    healthcheck: &search-health
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
       interval: 10s
       timeout: 3s
       retries: 3
 
   search-api-2:
-    <<: *search
-    ports: []
+    image: localhost/uz-search-api:dev
+    pull_policy: never                       # образ з build search-api-1, не з реєстру
+    environment: *search-env
+    networks: [dc]
+    restart: unless-stopped
+    healthcheck: *search-health
+    depends_on: [search-api-1]
 
   redis:
     image: docker.io/library/redis:7.4-alpine

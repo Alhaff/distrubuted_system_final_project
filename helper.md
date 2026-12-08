@@ -195,7 +195,7 @@ sudo tc filter add dev $IF parent 1: protocol ip u32 match ip dst <IP_інший
    # одразу (до перезавантаження)
    sudo sysctl -w net.ipv4.ip_local_reserved_ports=33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644
    # назавжди
-   echo 'net.ipv4.ip_local_reserved_ports = 33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644' | sudo tee /etc/sysctl.d/90-uz.conf
+   echo 'net.ipv4.ip_local_reserved_ports = 33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644,39882' | sudo tee /etc/sysctl.d/90-uz.conf
    ```
 
    Якщо роль додає новий порт, список треба оновити (знову `make check-host`).
@@ -298,7 +298,7 @@ hosts:
 
 B-серія burstable: під тривалим навантаженням (довгий k6) кредити CPU закінчуються і VM сповільнюється, що спотворює експерименти. Тоді Resize на D2as_v5 або D2s_v3 (2 vCPU, 8 ГБ, без кредитів, ціна близька). Resize = перезапуск VM.
 
-**Безпека.** Network security group стоїть перед VM, поза нею, і пропускає з інтернету лише 22. Docker публікує порти на 0.0.0.0 повз ufw, тож захищає саме NSG: правило "Any port" не додавати. Перевірка з ноутбука після запуску: `nc -zv -w 3 <public ip> 19090` має дати timeout, `nc -zv -w 3 <public ip> 22` з'єднання. Коли Tailscale працює, SSH можна робити на 100.x, а правило 22 видалити (запасний вхід: Serial console або Run command у порталі).
+**Безпека.** Network security group стоїть перед VM, поза нею, і пропускає з інтернету лише 22. Docker публікує порти на 0.0.0.0 повз ufw, тож захищає саме NSG: правило "Any port" не додавати. Перевірка з ноутбука після запуску: `nc -zv -w 3 <public ip> 19090` має дати timeout, `nc -zv -w 3 <public ip> 22` з'єднання. Якщо `make check-host` показує `tailscale ping ... через relay: DERP` і повторний `tailscale ping` не переходить на `via <ip>:41641`, додати inbound правило UDP 41641 з Any: відповідає лише Tailscale (шифрування, ключі tailnet), а relay додає затримку і ріже пропускну здатність. Коли Tailscale працює, SSH можна робити на 100.x, а правило 22 видалити (запасний вхід: Serial console або Run command у порталі).
 
 ### 3. Налаштування кожної VM (один раз)
 
@@ -329,10 +329,12 @@ make plan-check && make venv                       # plan-check тут на inve
 
 `make` сам вмикає Docker-обгортки (`deploy/docker/`), якщо `podman-compose` немає. Роль hostmon на Docker не запускається, панелі ресурсів контейнерів у Grafana для VM порожні.
 
+Сон на VM не буває, але FAIL `сон` у `check-host` прибирає `sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target`. FAIL про podman rootless і podman.socket на Docker очікувані (hostmon на Docker не запускається).
+
 **Лише на dc-c:** порти 3xxxx лежать в ефемерному діапазоні, їх резервуємо (пункт 7 чекліста вище):
 
 ```bash
-echo 'net.ipv4.ip_local_reserved_ports = 33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644' | sudo tee /etc/sysctl.d/90-uz.conf
+echo 'net.ipv4.ip_local_reserved_ports = 33000,35432,36379,37017,38010,38020,38030,38040,38050,38060,38070,38080,38090,39090,39092,39187,39216,39644,39882' | sudo tee /etc/sysctl.d/90-uz.conf
 sudo sysctl --system
 ```
 
