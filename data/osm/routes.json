@@ -1,0 +1,3610 @@
+{
+ "source": "OpenStreetMap, Overpass API",
+ "license": "ODbL 1.0, © OpenStreetMap contributors",
+ "routes": [
+  {
+   "osm_id": 2456812,
+   "ref": "122К",
+   "name": "Нічний поїзд №122: Київ-Пасажирський → Миколаївв",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "KORSUN",
+    "HORODYSHCHE",
+    "TSVITKOVE",
+    "IMENI_TARASA_SHEVCHENKA",
+    "KAMIANKA",
+    "FUNDUKLIIVKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "KUTSIVKA",
+    "DOLYNSKA",
+    "KAZANKA",
+    "NOVYI_BUH",
+    "NOVOPOLTAVKA",
+    "YAVKYNE",
+    "MYKOLAIV"
+   ]
+  },
+  {
+   "osm_id": 2519644,
+   "ref": "141: Київ-Львів",
+   "name": "141: Київ-Львів",
+   "passenger": "",
+   "stations": [
+    "KYIV",
+    "SVIATOSHYN",
+    "TETERIV",
+    "MALYN",
+    "KOROSTEN",
+    "OSTKY",
+    "ROKYTNE_VOLYNSKE",
+    "TOMASHHOROD",
+    "KLESIV",
+    "SARNY",
+    "RAFALIVKA",
+    "CHORTORYISK",
+    "MANEVYCHI",
+    "KOVEL",
+    "TURIISK",
+    "VOLODYMYR",
+    "IVANYCHI",
+    "SOKAL",
+    "SHEPTYTSKYI",
+    "SOSNIVKA",
+    "LVIV",
+    "BILOKOROVYCHI",
+    "OLEVSK"
+   ]
+  },
+  {
+   "osm_id": 2519715,
+   "ref": "142: Львів-Київ",
+   "name": "142: Львів-Київ",
+   "passenger": "",
+   "stations": [
+    "LVIV",
+    "SOSNIVKA",
+    "SHEPTYTSKYI",
+    "SOKAL",
+    "IVANYCHI",
+    "VOLODYMYR",
+    "TURIISK",
+    "KOVEL",
+    "MANEVYCHI",
+    "CHORTORYISK",
+    "RAFALIVKA",
+    "SARNY",
+    "KLESIV",
+    "TOMASHHOROD",
+    "ROKYTNE_VOLYNSKE",
+    "OSTKY",
+    "OLEVSK",
+    "KOROSTEN",
+    "MALYN",
+    "TETERIV",
+    "SVIATOSHYN",
+    "BILOKOROVYCHI",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 2519763,
+   "ref": "98",
+   "name": "Нічний поїзд №98: Ковель-Пасажирський → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KOVEL",
+    "HOLOBY",
+    "ROZHYSHCHE",
+    "KIVERTSI",
+    "LUTSK",
+    "KLEVAN",
+    "RIVNE",
+    "ZDOLBUNIV",
+    "OSTROH",
+    "KRYVYN",
+    "SLAVUTA_1",
+    "SESTRYNIVKA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 2573954,
+   "ref": "",
+   "name": "Помічна - Голованівськ",
+   "passenger": "",
+   "stations": [
+    "POMICHNA",
+    "HOLOVANIVSK_VUZK"
+   ]
+  },
+  {
+   "osm_id": 3478672,
+   "ref": "",
+   "name": "",
+   "passenger": "",
+   "stations": [
+    "KAKHOVKA",
+    "SNIHURIVKA",
+    "ZASILLIA",
+    "102_KM",
+    "MYKOLAIV",
+    "MYKOLAIV_VANTAZHNYI"
+   ]
+  },
+  {
+   "osm_id": 3482873,
+   "ref": "",
+   "name": "Приміський поїзд: Колосівка → Одеса-Головна",
+   "passenger": "suburban",
+   "stations": [
+    "KOLOSIVKA",
+    "BEREZIVKA",
+    "RAUKHIVKA",
+    "SERBKA",
+    "BUIALYK",
+    "CHORNOMORSKA",
+    "KREMYDIVKA",
+    "KULYNDOROVE",
+    "ODESA_SKHIDNA",
+    "ODESA_SORTUVALNA",
+    "ODESA_PERESYP",
+    "ODESA_ZASTAVA_2",
+    "ODESA_POIZNA",
+    "ODESA_MALA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 3483178,
+   "ref": "122Ш",
+   "name": "Поїзд №122: Миколаїв → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "MYKOLAIV",
+    "YAVKYNE",
+    "NOVOPOLTAVKA",
+    "NOVYI_BUH",
+    "KAZANKA",
+    "DOLYNSKA",
+    "KUTSIVKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "FUNDUKLIIVKA",
+    "KAMIANKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "TSVITKOVE",
+    "HORODYSHCHE",
+    "KORSUN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 3485895,
+   "ref": "6002/6001",
+   "name": "Поїзд № 6002-6001: Миколаїв — Колосівка",
+   "passenger": "",
+   "stations": [
+    "MYKOLAIV_VANTAZHNYI",
+    "MYKOLAIV",
+    "MISHKOVE",
+    "TERNIVKA_MYKOLAIVSKA",
+    "BALOVNE",
+    "TRYKHATY",
+    "YASNA_ZORIA",
+    "ZELENYI_HAI",
+    "PERVENETS",
+    "KOLOSIVKA"
+   ]
+  },
+  {
+   "osm_id": 3488408,
+   "ref": "6004/6003",
+   "name": "Поїзд № 6004-6003: Колосівка — Миколаїв",
+   "passenger": "",
+   "stations": [
+    "KOLOSIVKA",
+    "PERVENETS",
+    "ZELENYI_HAI",
+    "YASNA_ZORIA",
+    "TRYKHATY",
+    "BALOVNE",
+    "TERNIVKA_MYKOLAIVSKA",
+    "MISHKOVE",
+    "MYKOLAIV",
+    "MYKOLAIV_VANTAZHNYI"
+   ]
+  },
+  {
+   "osm_id": 6760507,
+   "ref": "687О",
+   "name": "поїзд № 687: Арциз — Березине",
+   "passenger": "",
+   "stations": [
+    "ARTSYZ",
+    "BEREZYNE"
+   ]
+  },
+  {
+   "osm_id": 6760550,
+   "ref": "Роздільна - Одеса",
+   "name": "Роздільна - Одеса",
+   "passenger": "",
+   "stations": [
+    "ROZDILNA_1",
+    "KAMIANKA_2",
+    "BUTSENIVKA",
+    "KUZMENKOVE",
+    "YEREMIIVKA",
+    "NOVOSELIVKA",
+    "KARPOVE",
+    "SONIACHNE",
+    "VYHODA",
+    "DACHNE",
+    "USATOVE",
+    "NOVODEPOVSKA",
+    "ODESA_ZASTAVA_I",
+    "ODESA_POIZNA",
+    "ODESA_MALA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 6762054,
+   "ref": "105",
+   "name": "Фірмовий поїзд «Чорноморець»: Київ-Пасажирський → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "KOZIATYN",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "VAPNIARKA",
+    "RUDNYTSIA",
+    "KODYMA",
+    "PODILSK",
+    "ROZDILNA_1",
+    "YEREMIIVKA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 7086017,
+   "ref": "Помічна - Подільськ",
+   "name": "Помічна - Подільськ",
+   "passenger": "",
+   "stations": [
+    "POMICHNA",
+    "BESHKETOVE",
+    "HLYNIANA",
+    "BANDURKA",
+    "PIDHORODNA",
+    "ORLYK",
+    "HOLTA",
+    "KINETSPIL",
+    "KAMIANYI_MIST",
+    "LIUBASHIVKA",
+    "ZAPLAZY",
+    "ZHEREBKOVE",
+    "BALTA",
+    "OBKHIDNA",
+    "POBEREZHZHIA",
+    "PODILSK_PIVNICHNYI",
+    "PODILSK"
+   ]
+  },
+  {
+   "osm_id": 7505433,
+   "ref": "Ковель - Камінь-Каширський",
+   "name": "Ковель - Камінь-Каширський",
+   "passenger": "",
+   "stations": [
+    "KOVEL",
+    "VERBKA",
+    "KAMIN_KASHYRSKYI"
+   ]
+  },
+  {
+   "osm_id": 8290833,
+   "ref": "",
+   "name": "Лебединська–Боромля",
+   "passenger": "",
+   "stations": [
+    "LEBEDYNSKA",
+    "RIABUSHKY",
+    "BOROMLIA"
+   ]
+  },
+  {
+   "osm_id": 10050269,
+   "ref": "6317",
+   "name": "Поїзд № 6317: Долинська — Миколаїв",
+   "passenger": "",
+   "stations": [
+    "DOLYNSKA",
+    "NOVODANYLIVKA",
+    "KAZANKA",
+    "NOVYI_BUH",
+    "NOVOPOLTAVKA",
+    "HOROZHENE",
+    "YAVKYNE",
+    "LOTSKYNE",
+    "MYROLIUBOVE",
+    "HOROKHIVKA",
+    "102_KM",
+    "MYKOLAIV",
+    "MYKOLAIV_VANTAZHNYI"
+   ]
+  },
+  {
+   "osm_id": 10050270,
+   "ref": "6318",
+   "name": "Поїзд № 6318: Миколаїв — Долинська",
+   "passenger": "",
+   "stations": [
+    "MYKOLAIV_VANTAZHNYI",
+    "MYKOLAIV",
+    "102_KM",
+    "HOROKHIVKA",
+    "MYROLIUBOVE",
+    "LOTSKYNE",
+    "YAVKYNE",
+    "HOROZHENE",
+    "NOVOPOLTAVKA",
+    "NOVYI_BUH",
+    "KAZANKA",
+    "NOVODANYLIVKA",
+    "DOLYNSKA"
+   ]
+  },
+  {
+   "osm_id": 10067102,
+   "ref": "286Ш",
+   "name": "поїзд № 286: Ізмаїл — Білгород-Дністровський",
+   "passenger": "",
+   "stations": [
+    "IZMAIL",
+    "TASHBUNAR",
+    "KOTLABUKH",
+    "DZYNILOR",
+    "ALIIAHA",
+    "HLAVANI",
+    "DAVLET_AHACH",
+    "ARTSYZ",
+    "SARATA",
+    "KULEVCHA",
+    "KANTEMYR",
+    "BILHOROD_DNISTROVSKYI"
+   ]
+  },
+  {
+   "osm_id": 10067103,
+   "ref": "285Ш",
+   "name": "поїзд № 285: Білгород-Дністровський — Ізмаїл",
+   "passenger": "",
+   "stations": [
+    "BILHOROD_DNISTROVSKYI",
+    "KANTEMYR",
+    "KULEVCHA",
+    "SARATA",
+    "ARTSYZ",
+    "DAVLET_AHACH",
+    "HLAVANI",
+    "ALIIAHA",
+    "DZYNILOR",
+    "KOTLABUKH",
+    "TASHBUNAR",
+    "IZMAIL"
+   ]
+  },
+  {
+   "osm_id": 11351352,
+   "ref": "6503",
+   "name": "Потяг №6503: Бахмач-Пасажирський - Сновськ",
+   "passenger": "regional",
+   "stations": [
+    "MAKOSHYNE",
+    "NYZKIVKA"
+   ]
+  },
+  {
+   "osm_id": 11351353,
+   "ref": "6501",
+   "name": "Потяг №6501: Бахмач-Пасажирський - Сновськ",
+   "passenger": "regional",
+   "stations": [
+    "MAKOSHYNE",
+    "NYZKIVKA"
+   ]
+  },
+  {
+   "osm_id": 11351354,
+   "ref": "6504",
+   "name": "Потяг №6504: Сновськ - Бахмач-Пасажирський",
+   "passenger": "regional",
+   "stations": [
+    "NYZKIVKA",
+    "MAKOSHYNE"
+   ]
+  },
+  {
+   "osm_id": 11351355,
+   "ref": "6502",
+   "name": "Потяг №6502: Сновськ - Бахмач-Пасажирський",
+   "passenger": "regional",
+   "stations": [
+    "NYZKIVKA",
+    "MAKOSHYNE"
+   ]
+  },
+  {
+   "osm_id": 13346871,
+   "ref": "712Д",
+   "name": "712Д: Краматорськ-Київ",
+   "passenger": "",
+   "stations": [
+    "SLOVIANSK",
+    "BARVINKOVE",
+    "LOZOVA",
+    "BERESTYN",
+    "MYRHOROD",
+    "LUBNY",
+    "HREBINKA",
+    "DARNYTSIA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 13363985,
+   "ref": "6382/6381",
+   "name": "Здолбунів-Пас. – Красне",
+   "passenger": "",
+   "stations": [
+    "OZERIANY",
+    "MYROHOSHCHA",
+    "DUBNO",
+    "VERBA",
+    "RUDNIA_POCHAIVSKA_2",
+    "RADYVYLIV",
+    "BRODY",
+    "ZABOLOTTSI",
+    "OZHYDIV"
+   ]
+  },
+  {
+   "osm_id": 14391693,
+   "ref": "106",
+   "name": "Фірмовий поїзд «Чорноморець»: Одеса-Головна → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "ODESA",
+    "ROZDILNA_1",
+    "PODILSK",
+    "KODYMA",
+    "RUDNYTSIA",
+    "KRYZHOPIL",
+    "VAPNIARKA",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KOZIATYN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 14530085,
+   "ref": "",
+   "name": "Приміський поїзд: Білгород-Дністровський → Одеса-Головна",
+   "passenger": "suburban",
+   "stations": [
+    "KAROLINA_BUHAZ",
+    "BARABOI",
+    "AKKARZHA",
+    "POST_25_KM",
+    "POST_22_KM",
+    "KSENIIEVE",
+    "POROMNA",
+    "ODESA_ZAKHIDNA",
+    "ODESA_ZASTAVA_I",
+    "ODESA_POIZNA",
+    "ODESA_MALA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 14530086,
+   "ref": "6304/6303;6310",
+   "name": "Приміський потяг 6304/6303: Одеса => Білгород-Дністровський",
+   "passenger": "regional",
+   "stations": [
+    "ODESA",
+    "ODESA_MALA",
+    "ODESA_POIZNA",
+    "ODESA_ZASTAVA_I",
+    "ODESA_ZAKHIDNA",
+    "POROMNA",
+    "KSENIIEVE",
+    "POST_22_KM",
+    "POST_25_KM",
+    "AKKARZHA",
+    "BARABOI",
+    "KAROLINA_BUHAZ"
+   ]
+  },
+  {
+   "osm_id": 14955033,
+   "ref": "",
+   "name": "Приміський поїзд: Одеса-Головна → Колосівка",
+   "passenger": "suburban",
+   "stations": [
+    "ODESA",
+    "ODESA_MALA",
+    "ODESA_POIZNA",
+    "ODESA_ZASTAVA_2",
+    "ODESA_PERESYP",
+    "ODESA_SORTUVALNA",
+    "ODESA_SKHIDNA",
+    "KULYNDOROVE",
+    "KREMYDIVKA",
+    "CHORNOMORSKA",
+    "BUIALYK",
+    "SERBKA",
+    "RAUKHIVKA",
+    "BEREZIVKA",
+    "KOLOSIVKA"
+   ]
+  },
+  {
+   "osm_id": 14958231,
+   "ref": "Одеса - Роздільна",
+   "name": "Одеса - Роздільна",
+   "passenger": "",
+   "stations": [
+    "ODESA",
+    "ODESA_MALA",
+    "ODESA_POIZNA",
+    "ODESA_ZASTAVA_I",
+    "NOVODEPOVSKA",
+    "USATOVE",
+    "DACHNE",
+    "VYHODA",
+    "SONIACHNE",
+    "KARPOVE",
+    "NOVOSELIVKA",
+    "YEREMIIVKA",
+    "KUZMENKOVE",
+    "BUTSENIVKA",
+    "KAMIANKA_2",
+    "ROZDILNA_1"
+   ]
+  },
+  {
+   "osm_id": 14962311,
+   "ref": "Балта => Одеса",
+   "name": "Балта => Одеса",
+   "passenger": "",
+   "stations": [
+    "BALTA",
+    "OBKHIDNA",
+    "POBEREZHZHIA",
+    "PODILSK_PIVNICHNYI",
+    "PODILSK",
+    "CHUBIVKA",
+    "PETRIVKA",
+    "MARDARIVKA",
+    "SHCHASLYVE",
+    "PEREKHRESTOVE",
+    "ZATYSHSHIA",
+    "IVANIVKA",
+    "VESELYI_KUT",
+    "MYHAIEVE",
+    "ROZDILNA_SORTUVALNA",
+    "ROZDILNA_1",
+    "KAMIANKA_2",
+    "BUTSENIVKA",
+    "KUZMENKOVE",
+    "YEREMIIVKA",
+    "NOVOSELIVKA",
+    "KARPOVE",
+    "SONIACHNE",
+    "VYHODA",
+    "DACHNE",
+    "USATOVE",
+    "NOVODEPOVSKA",
+    "ODESA_ZASTAVA_I",
+    "ODESA_POIZNA",
+    "ODESA_MALA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 14962312,
+   "ref": "Одеса => Балта",
+   "name": "Одеса => Балта",
+   "passenger": "",
+   "stations": [
+    "ODESA",
+    "ODESA_MALA",
+    "ODESA_POIZNA",
+    "ODESA_ZASTAVA_I",
+    "NOVODEPOVSKA",
+    "USATOVE",
+    "DACHNE",
+    "VYHODA",
+    "SONIACHNE",
+    "KARPOVE",
+    "NOVOSELIVKA",
+    "YEREMIIVKA",
+    "KUZMENKOVE",
+    "BUTSENIVKA",
+    "KAMIANKA_2",
+    "ROZDILNA_1",
+    "ROZDILNA_SORTUVALNA",
+    "MYHAIEVE",
+    "VESELYI_KUT",
+    "IVANIVKA",
+    "ZATYSHSHIA",
+    "PEREKHRESTOVE",
+    "SHCHASLYVE",
+    "MARDARIVKA",
+    "PETRIVKA",
+    "CHUBIVKA",
+    "PODILSK",
+    "PODILSK_PIVNICHNYI",
+    "POBEREZHZHIA",
+    "OBKHIDNA",
+    "BALTA"
+   ]
+  },
+  {
+   "osm_id": 14965539,
+   "ref": "",
+   "name": "",
+   "passenger": "",
+   "stations": [
+    "VAPNIARKA",
+    "KNIAZHEVE",
+    "KRYZHOPIL",
+    "RUDNYTSIA",
+    "POPELIUKHY",
+    "KODYMA",
+    "ABAMELIKOVE",
+    "SLOBIDKA",
+    "BORSHCHI",
+    "POBEREZHZHIA",
+    "PODILSK_PIVNICHNYI",
+    "PODILSK",
+    "CHUBIVKA",
+    "PETRIVKA",
+    "MARDARIVKA",
+    "SHCHASLYVE",
+    "PEREKHRESTOVE",
+    "ZATYSHSHIA",
+    "IVANIVKA",
+    "VESELYI_KUT",
+    "MYHAIEVE",
+    "ROZDILNA_SORTUVALNA",
+    "ROZDILNA_1",
+    "KAMIANKA_2",
+    "BUTSENIVKA",
+    "KUZMENKOVE",
+    "YEREMIIVKA",
+    "NOVOSELIVKA",
+    "KARPOVE",
+    "SONIACHNE",
+    "VYHODA",
+    "DACHNE",
+    "USATOVE",
+    "NOVODEPOVSKA",
+    "ODESA_ZASTAVA_I",
+    "ODESA_POIZNA",
+    "ODESA_MALA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 16855532,
+   "ref": "183А",
+   "name": "Скорый поезд 183А: Мурманск → Севастополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL",
+    "BAKHCHYSARAI",
+    "SEVASTOPOL"
+   ]
+  },
+  {
+   "osm_id": 17219448,
+   "ref": "Евпатория => Севастополь",
+   "name": "Электропоезд-экспресс: Евпатория-Курорт => Севастополь",
+   "passenger": "",
+   "stations": [
+    "YEVPATORIIA_KURORT",
+    "PRYBEREZHNA",
+    "SAKY",
+    "29_KM",
+    "YARKA",
+    "OSTRIAKOVE",
+    "SIMFEROPOL",
+    "POSHTOVA",
+    "SAMOKHVALOVE",
+    "BAKHCHYSARAI",
+    "INKERMAN_1",
+    "SEVASTOPOL"
+   ]
+  },
+  {
+   "osm_id": 17219449,
+   "ref": "Евпатория => Симферополь",
+   "name": "Пригородный электропоезд: Евпатория-Курорт => Симферополь-Пассажирский",
+   "passenger": "",
+   "stations": [
+    "YEVPATORIIA_KURORT",
+    "YEVPATORIIA_VANTAZHNA",
+    "PRYBEREZHNA",
+    "SAKY",
+    "29_KM",
+    "YARKA",
+    "STOROZHOVE",
+    "OSTRIAKOVE",
+    "SIMFEROPOL_VANTAZHNYI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17219450,
+   "ref": "Симферополь => Евпатория",
+   "name": "Пригородный электропоезд: Симферополь-Пассажирский => Евпатория-Курорт",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "SIMFEROPOL_VANTAZHNYI",
+    "OSTRIAKOVE",
+    "STOROZHOVE",
+    "YARKA",
+    "29_KM",
+    "SAKY",
+    "PRYBEREZHNA",
+    "YEVPATORIIA_VANTAZHNA",
+    "YEVPATORIIA_KURORT"
+   ]
+  },
+  {
+   "osm_id": 17219451,
+   "ref": "Севастополь => Евпатория",
+   "name": "Электропоезд-экспресс: Севастополь => Евпатория-Курорт",
+   "passenger": "",
+   "stations": [
+    "SEVASTOPOL",
+    "INKERMAN_1",
+    "MEKENZIIEVI_HORY",
+    "VERKHNOSADOVA",
+    "BUZOK",
+    "BAKHCHYSARAI",
+    "POSHTOVA",
+    "SIMFEROPOL",
+    "OSTRIAKOVE",
+    "YARKA",
+    "29_KM",
+    "SAKY",
+    "PRYBEREZHNA",
+    "YEVPATORIIA_KURORT"
+   ]
+  },
+  {
+   "osm_id": 17219452,
+   "ref": "Бахчисарай => Севастополь",
+   "name": "Пригородный электропоезд: Бахчисарай => Севастополь",
+   "passenger": "",
+   "stations": [
+    "BAKHCHYSARAI",
+    "BUZOK",
+    "VERKHNOSADOVA",
+    "MEKENZIIEVI_HORY",
+    "INKERMAN_1",
+    "INKERMAN_II",
+    "INKERMAN_1",
+    "SEVASTOPOL"
+   ]
+  },
+  {
+   "osm_id": 17219453,
+   "ref": "Севастополь => Симферополь",
+   "name": "Пригородный электропоезд: Севастополь => Симферополь-Пассажирский",
+   "passenger": "",
+   "stations": [
+    "SEVASTOPOL",
+    "INKERMAN_1",
+    "INKERMAN_II",
+    "INKERMAN_1",
+    "MEKENZIIEVI_HORY",
+    "VERKHNOSADOVA",
+    "BUZOK",
+    "BAKHCHYSARAI",
+    "SAMOKHVALOVE",
+    "POSHTOVA",
+    "CHYSTENKA",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17219454,
+   "ref": "Симферополь => Севастополь",
+   "name": "Пригородный электропоезд: Симферополь-Пассажирский => Севастополь",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "CHYSTENKA",
+    "POSHTOVA",
+    "SAMOKHVALOVE",
+    "BAKHCHYSARAI",
+    "BUZOK",
+    "VERKHNOSADOVA",
+    "MEKENZIIEVI_HORY",
+    "INKERMAN_1",
+    "INKERMAN_II",
+    "INKERMAN_1",
+    "SEVASTOPOL"
+   ]
+  },
+  {
+   "osm_id": 17219799,
+   "ref": "Солёное Озеро => Джанкой",
+   "name": "Пригородный электропоезд: Солёное Озеро => Джанкой",
+   "passenger": "",
+   "stations": [
+    "SOLONE_OZERO",
+    "MAMUT",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219800,
+   "ref": "Джанкой => Солёное Озеро",
+   "name": "Пригородный электропоезд: Джанкой => Солёное Озеро",
+   "passenger": "",
+   "stations": [
+    "DZHANKOI",
+    "MAMUT",
+    "SOLONE_OZERO"
+   ]
+  },
+  {
+   "osm_id": 17219801,
+   "ref": "Джанкой => Симферополь",
+   "name": "Пригородный электропоезд: Джанкой => Симферополь-Пассажирский",
+   "passenger": "",
+   "stations": [
+    "DZHANKOI",
+    "VTISHNA",
+    "UROZHAINA",
+    "BORANHAR",
+    "YEFREMOVSKA",
+    "ELEVATORNA",
+    "PROLITNA",
+    "OSTRIAKOVE",
+    "SIMFEROPOL_VANTAZHNYI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17219802,
+   "ref": "Симферополь => Джанкой",
+   "name": "Пригородный электропоезд: Симферополь-Пассажирский => Джанкой",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "SIMFEROPOL_VANTAZHNYI",
+    "OSTRIAKOVE",
+    "PROLITNA",
+    "ELEVATORNA",
+    "YEFREMOVSKA",
+    "BORANHAR",
+    "UROZHAINA",
+    "VTISHNA",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219803,
+   "ref": "Солёное Озеро => Симферополь",
+   "name": "Пригородный электропоезд: Солёное Озеро => Симферополь-Пассажирский",
+   "passenger": "",
+   "stations": [
+    "SOLONE_OZERO",
+    "MAMUT",
+    "DZHANKOI",
+    "VTISHNA",
+    "UROZHAINA",
+    "BORANHAR",
+    "YEFREMOVSKA",
+    "ELEVATORNA",
+    "PROLITNA",
+    "OSTRIAKOVE",
+    "SIMFEROPOL_VANTAZHNYI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17219804,
+   "ref": "Симферополь => Солёное Озеро",
+   "name": "Пригородный электропоезд: Симферополь-Пассажирский => Солёное Озеро",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "SIMFEROPOL_VANTAZHNYI",
+    "OSTRIAKOVE",
+    "PROLITNA",
+    "ELEVATORNA",
+    "YEFREMOVSKA",
+    "BORANHAR",
+    "UROZHAINA",
+    "VTISHNA",
+    "DZHANKOI",
+    "MAMUT",
+    "SOLONE_OZERO"
+   ]
+  },
+  {
+   "osm_id": 17219876,
+   "ref": "Феодосия => Симферополь",
+   "name": "Дизельпоезд-экспресс: Феодосия => Симферополь-Пассажирский",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "VLADYSLAVIVKA",
+    "ISLIAM_TEREK",
+    "NOVOFEDORIVKA",
+    "ICHKI",
+    "NYZHNOHIRSKA",
+    "30_KM",
+    "AZOVSKA",
+    "10_KM",
+    "DZHANKOI",
+    "VTISHNA",
+    "UROZHAINA",
+    "BORANHAR",
+    "YEFREMOVSKA",
+    "ELEVATORNA",
+    "PROLITNA",
+    "OSTRIAKOVE",
+    "SIMFEROPOL_VANTAZHNYI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17219877,
+   "ref": "Симферополь => Феодосия",
+   "name": "Дизельпоезд-экспресс: Симферополь-Пассажирский => Феодосия",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "SIMFEROPOL_VANTAZHNYI",
+    "OSTRIAKOVE",
+    "ELEVATORNA",
+    "YEFREMOVSKA",
+    "BORANHAR",
+    "UROZHAINA",
+    "DZHANKOI",
+    "AZOVSKA",
+    "30_KM",
+    "NYZHNOHIRSKA",
+    "ICHKI",
+    "ISLIAM_TEREK",
+    "VLADYSLAVIVKA",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219878,
+   "ref": "Джанкой => Феодосия",
+   "name": "Дизельпоезд-экспресс: Джанкой => Феодосия",
+   "passenger": "",
+   "stations": [
+    "DZHANKOI",
+    "10_KM",
+    "AZOVSKA",
+    "30_KM",
+    "NYZHNOHIRSKA",
+    "ICHKI",
+    "ISLIAM_TEREK",
+    "VLADYSLAVIVKA",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219879,
+   "ref": "Феодосия => Джанкой",
+   "name": "Дизельпоезд-экспресс: Феодосия => Джанкой",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "VLADYSLAVIVKA",
+    "ISLIAM_TEREK",
+    "ICHKI",
+    "NYZHNOHIRSKA",
+    "30_KM",
+    "AZOVSKA",
+    "10_KM",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219880,
+   "ref": "Владиславовка => Феодосия",
+   "name": "Пригородный дизельпоезд: Владиславовка => Феодосия",
+   "passenger": "",
+   "stations": [
+    "VLADYSLAVIVKA",
+    "107_KM",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219881,
+   "ref": "Феодосия => Владиславовка",
+   "name": "Пригородный дизельпоезд: Феодосия => Владиславовка",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "107_KM",
+    "VLADYSLAVIVKA"
+   ]
+  },
+  {
+   "osm_id": 17219882,
+   "ref": "Краснофлотская => Феодосия",
+   "name": "Пригородный дизельпоезд: Краснофлотская => Феодосия",
+   "passenger": "",
+   "stations": [
+    "ICHKI",
+    "NOVOFEDORIVKA",
+    "ISLIAM_TEREK",
+    "VLADYSLAVIVKA",
+    "107_KM",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219883,
+   "ref": "Феодосия => Джанкой",
+   "name": "Пригородный дизельпоезд: Феодосия => Джанкой",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "107_KM",
+    "VLADYSLAVIVKA",
+    "ISLIAM_TEREK",
+    "NOVOFEDORIVKA",
+    "ICHKI",
+    "50_KM",
+    "NYZHNOHIRSKA",
+    "30_KM",
+    "AZOVSKA",
+    "10_KM",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219884,
+   "ref": "Армянск => Феодосия",
+   "name": "Пригородный дизельпоезд: Армянск => Феодосия",
+   "passenger": "",
+   "stations": [
+    "ARMIANSK",
+    "YANY_KAPU",
+    "VOINKA",
+    "PAKHARIVKA",
+    "BOHEMKA",
+    "DZHANKOI",
+    "10_KM",
+    "AZOVSKA",
+    "30_KM",
+    "NYZHNOHIRSKA",
+    "50_KM",
+    "ICHKI",
+    "NOVOFEDORIVKA",
+    "ISLIAM_TEREK",
+    "VLADYSLAVIVKA",
+    "107_KM",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219885,
+   "ref": "Армянск => Джанкой",
+   "name": "Пригородный дизельпоезд: Армянск => Джанкой",
+   "passenger": "",
+   "stations": [
+    "ARMIANSK",
+    "YANY_KAPU",
+    "VOINKA",
+    "PAKHARIVKA",
+    "BOHEMKA",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219886,
+   "ref": "Джанкой => Армянск",
+   "name": "Пригородный дизельпоезд: Джанкой => Армянск",
+   "passenger": "",
+   "stations": [
+    "DZHANKOI",
+    "BOHEMKA",
+    "PAKHARIVKA",
+    "VOINKA",
+    "YANY_KAPU",
+    "ARMIANSK"
+   ]
+  },
+  {
+   "osm_id": 17219950,
+   "ref": "Феодосия => Керчь",
+   "name": "Пригородный дизельпоезд: Феодосия => Керчь",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "107_KM",
+    "VLADYSLAVIVKA",
+    "PETROVE",
+    "SIM_KOLODIAZIV",
+    "OSTANINE",
+    "PRISNOVODNA",
+    "CHYSTOPILLIA",
+    "BAHEROVE",
+    "KERCH"
+   ]
+  },
+  {
+   "osm_id": 17219951,
+   "ref": "Керчь => Феодосия",
+   "name": "Пригородный дизельпоезд: Керчь => Феодосия",
+   "passenger": "",
+   "stations": [
+    "KERCH",
+    "BAHEROVE",
+    "CHYSTOPILLIA",
+    "PRISNOVODNA",
+    "OSTANINE",
+    "SIM_KOLODIAZIV",
+    "PETROVE",
+    "VLADYSLAVIVKA",
+    "107_KM",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17219952,
+   "ref": "Керчь => Джанкой",
+   "name": "Пригородный дизельпоезд: Керчь => Джанкой",
+   "passenger": "",
+   "stations": [
+    "KERCH",
+    "BAHEROVE",
+    "CHYSTOPILLIA",
+    "PRISNOVODNA",
+    "OSTANINE",
+    "SIM_KOLODIAZIV",
+    "PETROVE",
+    "VLADYSLAVIVKA",
+    "ISLIAM_TEREK",
+    "NOVOFEDORIVKA",
+    "ICHKI",
+    "50_KM",
+    "NYZHNOHIRSKA",
+    "30_KM",
+    "AZOVSKA",
+    "10_KM",
+    "DZHANKOI"
+   ]
+  },
+  {
+   "osm_id": 17219953,
+   "ref": "Джанкой => Керчь",
+   "name": "Пригородный дизельпоезд: Джанкой => Керчь",
+   "passenger": "",
+   "stations": [
+    "DZHANKOI",
+    "10_KM",
+    "AZOVSKA",
+    "30_KM",
+    "NYZHNOHIRSKA",
+    "50_KM",
+    "ICHKI",
+    "NOVOFEDORIVKA",
+    "ISLIAM_TEREK",
+    "VLADYSLAVIVKA",
+    "PETROVE",
+    "SIM_KOLODIAZIV",
+    "OSTANINE",
+    "PRISNOVODNA",
+    "CHYSTOPILLIA",
+    "BAHEROVE",
+    "KERCH"
+   ]
+  },
+  {
+   "osm_id": 17219997,
+   "ref": "Анапа => Керчь",
+   "name": "Пригородный дизельпоезд: Анапа => Керчь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "KERCH"
+   ]
+  },
+  {
+   "osm_id": 17219998,
+   "ref": "Керчь => Анапа",
+   "name": "Пригородный дизельпоезд: Керчь => Анапа",
+   "passenger": "",
+   "stations": [
+    "KERCH",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17220047,
+   "ref": "Феодосия => Анапа",
+   "name": "Пригородный дизельпоезд: Феодосия => Анапа",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "AIVAZOVSKA",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17220048,
+   "ref": "Анапа => Феодосия",
+   "name": "Пригородный дизельпоезд: Анапа => Феодосия",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "CHYSTOPILLIA",
+    "PRISNOVODNA",
+    "OSTANINE",
+    "SIM_KOLODIAZIV",
+    "PETROVE",
+    "VLADYSLAVIVKA",
+    "AIVAZOVSKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17225504,
+   "ref": "184С",
+   "name": "Скорый поезд 184С: Севастополь → Мурманск",
+   "passenger": "",
+   "stations": [
+    "SEVASTOPOL",
+    "BAKHCHYSARAI",
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17361320,
+   "ref": "109",
+   "name": "Поїзд № 109: Херсон - Львів",
+   "passenger": "",
+   "stations": [
+    "MYKOLAIV",
+    "KHERSON",
+    "YAVKYNE",
+    "NOVOPOLTAVKA",
+    "NOVYI_BUH",
+    "KAZANKA",
+    "DOLYNSKA",
+    "KUTSIVKA",
+    "CHORNOLISKA",
+    "FUNDUKLIIVKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "MYRONIVKA",
+    "BILA_TSERKVA",
+    "KOZIATYN",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "DERAZHNIA",
+    "KHMELNYTSKYI",
+    "VOLOCHYSK",
+    "PIDVOLOCHYSK",
+    "TERNOPIL",
+    "ZOLOCHIV",
+    "KRASNE",
+    "PIDZAMCHE",
+    "LVIV"
+   ]
+  },
+  {
+   "osm_id": 17496725,
+   "ref": "164С",
+   "name": "Скорый поезд 164С: Феодосия → Москва-Павелецкая",
+   "passenger": "",
+   "stations": [
+    "FEODOSIIA",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17496726,
+   "ref": "163М",
+   "name": "Скорый поезд 163М: Москва-Павелецкая → Феодосия",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "FEODOSIIA"
+   ]
+  },
+  {
+   "osm_id": 17708036,
+   "ref": "025С",
+   "name": "Скорый поезд 025С: Минеральные Воды → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17708667,
+   "ref": "026С",
+   "name": "Скорый поезд 026С: Симферополь → Минеральные Воды",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17745242,
+   "ref": "193У",
+   "name": "Скорый поезд 193У: Челябинск → Севастополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL",
+    "BAKHCHYSARAI",
+    "SEVASTOPOL"
+   ]
+  },
+  {
+   "osm_id": 17745243,
+   "ref": "194Э",
+   "name": "Скорый поезд 194Э: Севастополь → Челябинск",
+   "passenger": "",
+   "stations": [
+    "SEVASTOPOL",
+    "BAKHCHYSARAI",
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17745417,
+   "ref": "075Н",
+   "name": "Скорый поезд 075Н: Омск → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17745418,
+   "ref": "076С",
+   "name": "Скорый поезд 076С: Симферополь → Омск",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17747694,
+   "ref": "017Й",
+   "name": "Скорый поезд 017Й: Симферополь → Москва-Казанская",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17747695,
+   "ref": "018М",
+   "name": "Скорый поезд 018М: Москва-Казанская → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17751759,
+   "ref": "067С",
+   "name": "Скорый поезд 067С: Симферополь → Москва-Казанская",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17751760,
+   "ref": "068Х",
+   "name": "Скорый поезд 068Х: Москва-Казанская → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17783562,
+   "ref": "585Й",
+   "name": "Пассажирский поезд 585Й: Волгоград → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 17783563,
+   "ref": "586Э",
+   "name": "Пассажирский поезд 586Э: Симферополь → Волгоград",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17801340,
+   "ref": "098С",
+   "name": "Скорый поезд 098С: Симферополь → Москва-Павелецкая",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 17801341,
+   "ref": "097Х",
+   "name": "Скорый поезд 097Х: Москва-Павелецкая → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 18664874,
+   "ref": "96",
+   "name": "Фірмовий поїзд «Гуцульщина» №96: Рахів → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "RAKHIV_2",
+    "YASINIA",
+    "VOROKHTA",
+    "YAREMCHE",
+    "IVANO_FRANKIVSK",
+    "LVIV",
+    "BERDYCHIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 18775067,
+   "ref": "6041",
+   "name": "Поїзд №6041: Київ-Пас. (Приміський) – Васильків-Центр",
+   "passenger": "",
+   "stations": [
+    "KYIV",
+    "KYIV_VOLYNSKYI",
+    "VYSHNEVE",
+    "BOIARKA",
+    "VASYLKIV_1",
+    "ZDORIVKA",
+    "VASYLKIV_TSENTR"
+   ]
+  },
+  {
+   "osm_id": 18786111,
+   "ref": "67",
+   "name": "Міжнародний поїзд «Київ-Експрес»: Варшава Західна → Київ-Пасажирський",
+   "passenger": "long_distance",
+   "stations": [
+    "KOVEL",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 18792267,
+   "ref": "60",
+   "name": "Нічний поїзд №60: Чоп → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KOZIATYN",
+    "KYIV",
+    "CHOP",
+    "UZHHOROD",
+    "PERECHYN",
+    "VELYKYI_BEREZNYI",
+    "KOSTRYNA",
+    "VOLOSIANKA_ZAKARPATSKA",
+    "SIANKY",
+    "TURKA",
+    "STRILKY",
+    "STARYI_SAMBIR",
+    "SAMBIR",
+    "LVIV",
+    "PIDZAMCHE",
+    "KRASNE",
+    "ZOLOCHIV",
+    "ZBORIV",
+    "TERNOPIL",
+    "KHMELNYTSKYI",
+    "VINNYTSIA"
+   ]
+  },
+  {
+   "osm_id": 18794488,
+   "ref": "351",
+   "name": "Міжнародний поїзд «Бессарабія» №351: Кишинів → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "MOHYLIV_PODILSKYI",
+    "BAR",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KOZIATYN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 18797987,
+   "ref": "705",
+   "name": "Інтерсіті+ №705: Київ-Пасажирський → Перемишль Головний",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "KOZIATYN",
+    "VINNYTSIA",
+    "KHMELNYTSKYI",
+    "TERNOPIL",
+    "LVIV"
+   ]
+  },
+  {
+   "osm_id": 18971286,
+   "ref": "29",
+   "name": "Поїзд №29: Ужгород — Київ",
+   "passenger": "",
+   "stations": [
+    "UZHHOROD",
+    "KOSTRYNA",
+    "TURKA",
+    "SAMBIR",
+    "LVIV",
+    "BUCHA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 19251273,
+   "ref": "527С",
+   "name": "Пассажирский поезд 527С: Владикавказ → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 19251274,
+   "ref": "528С",
+   "name": "Пассажирский поезд 528С: Симферополь → Владикавказ",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 19251312,
+   "ref": "174С",
+   "name": "Скорый поезд 174С: Евпатория → Москва-Павелецкая",
+   "passenger": "",
+   "stations": [
+    "YEVPATORIIA_KURORT",
+    "SAKY",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 19251313,
+   "ref": "173М",
+   "name": "Скорый поезд 173М: Москва-Павелецкая → Евпатория",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SAKY",
+    "YEVPATORIIA_KURORT"
+   ]
+  },
+  {
+   "osm_id": 19251326,
+   "ref": "Евпатория => Солёное Озеро",
+   "name": "Пригородный электропоезд: Евпатория-Курорт => Солёное Озеро",
+   "passenger": "",
+   "stations": [
+    "YEVPATORIIA_KURORT",
+    "PRYBEREZHNA",
+    "SAKY",
+    "29_KM",
+    "YARKA",
+    "PROLITNA",
+    "ELEVATORNA",
+    "YEFREMOVSKA",
+    "BORANHAR",
+    "UROZHAINA",
+    "VTISHNA",
+    "DZHANKOI",
+    "MAMUT",
+    "SOLONE_OZERO"
+   ]
+  },
+  {
+   "osm_id": 19251327,
+   "ref": "Солёное Озеро => Евпатория",
+   "name": "Пригородный электропоезд: Солёное Озеро => Евпатория",
+   "passenger": "",
+   "stations": [
+    "SOLONE_OZERO",
+    "MAMUT",
+    "DZHANKOI",
+    "VTISHNA",
+    "UROZHAINA",
+    "BORANHAR",
+    "YEFREMOVSKA",
+    "ELEVATORNA",
+    "PROLITNA",
+    "YARKA",
+    "SAKY",
+    "PRYBEREZHNA",
+    "YEVPATORIIA_KURORT"
+   ]
+  },
+  {
+   "osm_id": 19253308,
+   "ref": "142Е",
+   "name": "Скорый поезд 142Е: Пермь → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "BAHEROVE",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 19253309,
+   "ref": "142С",
+   "name": "Скорый поезд 142С: Симферополь → Пермь",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 19256836,
+   "ref": "484Э",
+   "name": "Пассажирский поезд 484Э: Таганрог → Симферополь",
+   "passenger": "",
+   "stations": [
+    "KERCH_PIVDENNA_NOVYI_PARK",
+    "SIM_KOLODIAZIV",
+    "VLADYSLAVIVKA",
+    "DZHANKOI",
+    "SIMFEROPOL"
+   ]
+  },
+  {
+   "osm_id": 19256837,
+   "ref": "484С",
+   "name": "Пассажирский поезд 484С: Симферополь → Таганрог",
+   "passenger": "",
+   "stations": [
+    "SIMFEROPOL",
+    "DZHANKOI",
+    "VLADYSLAVIVKA",
+    "SIM_KOLODIAZIV",
+    "BAHEROVE",
+    "KERCH_PIVDENNA_NOVYI_PARK"
+   ]
+  },
+  {
+   "osm_id": 21189441,
+   "ref": "724",
+   "name": "Інтерсіті+ №724: Київ-Пасажирський → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "DARNYTSIA",
+    "LUBNY",
+    "ROMODAN",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21191132,
+   "ref": "723",
+   "name": "Інтерсіті+ №723: Харків-Пасажирський → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "ROMODAN",
+    "LUBNY",
+    "HREBINKA",
+    "DARNYTSIA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21191553,
+   "ref": "",
+   "name": "Приміський поїзд (прискорений): Харків-Пасажирський → Зміїв",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "MEREFA",
+    "MOZH",
+    "ZMIIV"
+   ]
+  },
+  {
+   "osm_id": 21191931,
+   "ref": "",
+   "name": "Приміський поїзд: Зміїв → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "ZMIIV",
+    "MOZH",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21193487,
+   "ref": "",
+   "name": "Приміський поїзд: Огульці → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "OHULTSI_IMENI_OLEKSANDRA_PUCHKA",
+    "LIUBOTYN_ZAKHIDNYI",
+    "TRAVNEVYI",
+    "LIUBOTYN",
+    "NOVA_BAVARIIA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21200840,
+   "ref": "",
+   "name": "Приміський поїзд: Златопіль → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "ZLATOPIL",
+    "BEREKA",
+    "TRIICHATE",
+    "BEZPALIVKA",
+    "SHURYNE",
+    "BIRKY",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21209922,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Златопіль",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "BEREKA",
+    "ZLATOPIL"
+   ]
+  },
+  {
+   "osm_id": 21211935,
+   "ref": "811",
+   "name": "Регіональний поїзд: Харків-Пасажирський → Ізюм",
+   "passenger": "regional",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "ZMIIV",
+    "ZANKY",
+    "SHEBELYNKA",
+    "BALAKLIIA",
+    "SAVYNTSI_2",
+    "ZAKOMELSKA",
+    "TSYHANSKA",
+    "IZIUM"
+   ]
+  },
+  {
+   "osm_id": 21212462,
+   "ref": "812",
+   "name": "Регіональний поїзд: Ізюм → Харків-Пасажирський",
+   "passenger": "regional",
+   "stations": [
+    "IZIUM",
+    "TSYHANSKA",
+    "ZAKOMELSKA",
+    "SAVYNTSI_2",
+    "BALAKLIIA",
+    "SHEBELYNKA",
+    "ZANKY",
+    "ZMIIV",
+    "OSNOVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21224570,
+   "ref": "",
+   "name": "Приміський поїзд: Власівка → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "VLASIVKA",
+    "KARAVAN",
+    "KVARTSOVYI",
+    "VODOLAHA",
+    "ORDIVKA",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21224575,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Берестин",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "ORDIVKA",
+    "VODOLAHA",
+    "KVARTSOVYI",
+    "KARAVAN",
+    "VLASIVKA",
+    "SHYROKYI",
+    "BERESTOVENKY",
+    "NOVOVERBIVKA",
+    "BERESTYN"
+   ]
+  },
+  {
+   "osm_id": 21228855,
+   "ref": "",
+   "name": "Приміський поїзд (прискорений): Харків Пасажирський → Лозова",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "MEREFA",
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "ZLATOPIL",
+    "BILIAIVKA",
+    "KRASNOPAVLIVKA",
+    "HERSEVANIVSKYI",
+    "LOZOVA"
+   ]
+  },
+  {
+   "osm_id": 21231780,
+   "ref": "",
+   "name": "Приміський поїзд: Лозова → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "LOZOVA",
+    "LYMANIVKA",
+    "HERSEVANIVSKYI",
+    "KRASNOPAVLIVKA",
+    "BILIAIVKA",
+    "ZLATOPIL",
+    "BEREKA",
+    "TRIICHATE",
+    "BEZPALIVKA",
+    "SHURYNE",
+    "BIRKY",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21239718,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Ізюм",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "ZHYKHOR",
+    "ZMIIV",
+    "ZANKY",
+    "SHEBELYNKA",
+    "BALAKLIIA",
+    "SAVYNTSI_2",
+    "ZAKOMELSKA",
+    "TSYHANSKA",
+    "IZIUM"
+   ]
+  },
+  {
+   "osm_id": 21240608,
+   "ref": "",
+   "name": "Приміський поїзд: Ізюм → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "IZIUM",
+    "TSYHANSKA",
+    "ZAKOMELSKA",
+    "SAVYNTSI_2",
+    "BALAKLIIA",
+    "SHEBELYNKA",
+    "ZANKY",
+    "ZMIIV",
+    "ZHYKHOR",
+    "OSNOVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21241819,
+   "ref": "",
+   "name": "Приміський поїзд: Пересічна → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "PERESICHNA",
+    "SHPAKIVKA",
+    "NOVA_BAVARIIA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21241923,
+   "ref": "",
+   "name": "Приміський поїзд: Біляївка → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "BILIAIVKA",
+    "ZLATOPIL",
+    "BEREKA",
+    "TRIICHATE",
+    "BEZPALIVKA",
+    "SHURYNE",
+    "BIRKY",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21241924,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Біляївка",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "ZLATOPIL",
+    "BILIAIVKA"
+   ]
+  },
+  {
+   "osm_id": 21242043,
+   "ref": "",
+   "name": "Приміський поїзд: Савинці → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "SAVYNTSI_2",
+    "BALAKLIIA",
+    "SHEBELYNKA",
+    "ZANKY",
+    "ZMIIV",
+    "ZHYKHOR",
+    "OSNOVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21242084,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Савинці",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "ZHYKHOR",
+    "ZMIIV",
+    "ZANKY",
+    "SHEBELYNKA",
+    "BALAKLIIA",
+    "SAVYNTSI_2"
+   ]
+  },
+  {
+   "osm_id": 21242359,
+   "ref": "",
+   "name": "Приміський поїзд: Дергачі → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "DERHACHI",
+    "KHARKIV_SORTUVALNYI",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21242360,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Дергачі",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "KHARKIV_SORTUVALNYI",
+    "DERHACHI"
+   ]
+  },
+  {
+   "osm_id": 21251889,
+   "ref": "",
+   "name": "Приміський поїзд: Мерчик → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "MERCHYK",
+    "TRAVNEVYI",
+    "LIUBOTYN",
+    "NOVA_BAVARIIA"
+   ]
+  },
+  {
+   "osm_id": 21251891,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Мерчик",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "NOVA_BAVARIIA",
+    "LIUBOTYN",
+    "TRAVNEVYI",
+    "MERCHYK"
+   ]
+  },
+  {
+   "osm_id": 21251892,
+   "ref": "",
+   "name": "Приміський поїзд: Люботин → Мерчик",
+   "passenger": "suburban",
+   "stations": [
+    "LIUBOTYN",
+    "TRAVNEVYI",
+    "MERCHYK"
+   ]
+  },
+  {
+   "osm_id": 21251893,
+   "ref": "",
+   "name": "Приміський поїзд: Мерчик → Люботин",
+   "passenger": "suburban",
+   "stations": [
+    "MERCHYK",
+    "TRAVNEVYI",
+    "LIUBOTYN"
+   ]
+  },
+  {
+   "osm_id": 21259111,
+   "ref": "",
+   "name": "Приміський поїзд: Берестин → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "BERESTYN",
+    "NOVOVERBIVKA",
+    "BERESTOVENKY",
+    "SHYROKYI",
+    "VLASIVKA",
+    "KARAVAN",
+    "KVARTSOVYI",
+    "VODOLAHA",
+    "ORDIVKA",
+    "MEREFA",
+    "POKOTYLIVKA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21259365,
+   "ref": "",
+   "name": "Приміський поїзд (прискорений): Лозова → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "LOZOVA",
+    "LYMANIVKA",
+    "HERSEVANIVSKYI",
+    "KRASNOPAVLIVKA",
+    "BILIAIVKA",
+    "ZLATOPIL",
+    "TRIICHATE",
+    "BEZPALIVKA",
+    "SHURYNE",
+    "BIRKY",
+    "MEREFA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21259366,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Огульці",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "NOVA_BAVARIIA",
+    "LIUBOTYN",
+    "TRAVNEVYI",
+    "LIUBOTYN_ZAKHIDNYI",
+    "OHULTSI_IMENI_OLEKSANDRA_PUCHKA"
+   ]
+  },
+  {
+   "osm_id": 21259551,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Лиманівка",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "BEREKA",
+    "ZLATOPIL",
+    "BILIAIVKA",
+    "KRASNOPAVLIVKA",
+    "HERSEVANIVSKYI",
+    "LYMANIVKA"
+   ]
+  },
+  {
+   "osm_id": 21259787,
+   "ref": "",
+   "name": "Приміський поїзд: Лиманівка → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "LYMANIVKA",
+    "HERSEVANIVSKYI",
+    "KRASNOPAVLIVKA",
+    "BILIAIVKA",
+    "ZLATOPIL",
+    "BEREKA",
+    "TRIICHATE",
+    "BEZPALIVKA",
+    "SHURYNE",
+    "BIRKY",
+    "MEREFA",
+    "POKOTYLIVKA"
+   ]
+  },
+  {
+   "osm_id": 21262990,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Гракове",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "ZHYKHOR",
+    "ZMIIV",
+    "ZANKY",
+    "KOROBCHYNE",
+    "HRAKOVE"
+   ]
+  },
+  {
+   "osm_id": 21280951,
+   "ref": "",
+   "name": "Приміський поїзд: Гракове → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "HRAKOVE",
+    "KOROBCHYNE",
+    "ZANKY",
+    "ZMIIV",
+    "ZHYKHOR",
+    "OSNOVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21285443,
+   "ref": "",
+   "name": "Приміський поїзд: Чугуїв → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "CHUHU_YIV",
+    "ESKHAR",
+    "MOKHNACH",
+    "ZELENYI_KOLODIAZ",
+    "TERNOVE",
+    "OSNOVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21288695,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Чугуїв",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "TERNOVE",
+    "ZELENYI_KOLODIAZ",
+    "MOKHNACH",
+    "ESKHAR",
+    "CHUHU_YIV"
+   ]
+  },
+  {
+   "osm_id": 21288884,
+   "ref": "",
+   "name": "Приміський поїзд: Рогозянка → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "PERESICHNA",
+    "SHPAKIVKA",
+    "NOVA_BAVARIIA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21288992,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Рогозянка (через Основу)",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "OSNOVA",
+    "NOVA_BAVARIIA",
+    "SHPAKIVKA",
+    "PERESICHNA"
+   ]
+  },
+  {
+   "osm_id": 21289095,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Рогозянка (через Залютине)",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "ZALIUTYNE",
+    "KURIAZH",
+    "SHPAKIVKA",
+    "PERESICHNA"
+   ]
+  },
+  {
+   "osm_id": 21289819,
+   "ref": "854",
+   "name": "Регіональний поїзд: Дніпро-Головний → Харків-Пасажирський",
+   "passenger": "regional",
+   "stations": [
+    "DNIPRO",
+    "SYNELNYKOVE_II",
+    "PAVLOHRAD",
+    "VARVARIVKA",
+    "LOZOVA",
+    "KRASNOPAVLIVKA",
+    "ZLATOPIL",
+    "MEREFA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21291696,
+   "ref": "853",
+   "name": "Регіональний поїзд: Харків-Пасажирський → Дніпро-Головний",
+   "passenger": "regional",
+   "stations": [
+    "KHARKIV",
+    "MEREFA",
+    "ZLATOPIL",
+    "KRASNOPAVLIVKA",
+    "LOZOVA",
+    "VARVARIVKA",
+    "PAVLOHRAD",
+    "SYNELNYKOVE_II",
+    "DNIPRO"
+   ]
+  },
+  {
+   "osm_id": 21291854,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Лозова",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "BEREKA",
+    "ZLATOPIL",
+    "BILIAIVKA",
+    "KRASNOPAVLIVKA",
+    "HERSEVANIVSKYI",
+    "LYMANIVKA",
+    "LOZOVA"
+   ]
+  },
+  {
+   "osm_id": 21291855,
+   "ref": "",
+   "name": "Приміський поїзд (прискорений): Люботин → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "LIUBOTYN",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21291937,
+   "ref": "",
+   "name": "Приміський поїзд (прискорений): Зміїв → Харків-Пасажирський",
+   "passenger": "suburban",
+   "stations": [
+    "ZMIIV",
+    "MOZH",
+    "MEREFA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21291938,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Пасажирський → Зміїв",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV",
+    "POKOTYLIVKA",
+    "MEREFA",
+    "MOZH",
+    "ZMIIV"
+   ]
+  },
+  {
+   "osm_id": 21291969,
+   "ref": "",
+   "name": "Приміський поїзд: Чугуїв → Харків-Левада",
+   "passenger": "suburban",
+   "stations": [
+    "CHUHU_YIV",
+    "ESKHAR",
+    "MOKHNACH",
+    "ZELENYI_KOLODIAZ",
+    "TERNOVE",
+    "OSNOVA",
+    "KHARKIV_VANTAZHNYI",
+    "KHARKIV_LEVADA"
+   ]
+  },
+  {
+   "osm_id": 21292002,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Левада → Чугуїв",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV_LEVADA",
+    "KHARKIV_VANTAZHNYI",
+    "OSNOVA",
+    "TERNOVE",
+    "ZELENYI_KOLODIAZ",
+    "MOKHNACH",
+    "ESKHAR",
+    "CHUHU_YIV"
+   ]
+  },
+  {
+   "osm_id": 21302736,
+   "ref": "",
+   "name": "Приміський поїзд: Рогозянка → Харків-Левада",
+   "passenger": "suburban",
+   "stations": [
+    "NOVA_BAVARIIA",
+    "OSNOVA",
+    "KHARKIV_VANTAZHNYI",
+    "KHARKIV_LEVADA"
+   ]
+  },
+  {
+   "osm_id": 21302807,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Левада → Рогозянка",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV_LEVADA",
+    "KHARKIV_VANTAZHNYI",
+    "OSNOVA",
+    "NOVA_BAVARIIA",
+    "SHPAKIVKA",
+    "PERESICHNA"
+   ]
+  },
+  {
+   "osm_id": 21302991,
+   "ref": "",
+   "name": "Приміський поїзд: Ізюм → Харків-Левада",
+   "passenger": "suburban",
+   "stations": [
+    "IZIUM",
+    "TSYHANSKA",
+    "ZAKOMELSKA",
+    "SAVYNTSI_2",
+    "BALAKLIIA",
+    "SHEBELYNKA",
+    "ZANKY",
+    "ZMIIV",
+    "ZHYKHOR",
+    "OSNOVA",
+    "KHARKIV_VANTAZHNYI",
+    "KHARKIV_LEVADA"
+   ]
+  },
+  {
+   "osm_id": 21303125,
+   "ref": "",
+   "name": "Приміський поїзд: Харків-Левада → Савинці",
+   "passenger": "suburban",
+   "stations": [
+    "KHARKIV_LEVADA",
+    "KHARKIV_VANTAZHNYI",
+    "OSNOVA",
+    "ZHYKHOR",
+    "ZMIIV",
+    "ZANKY",
+    "SHEBELYNKA",
+    "BALAKLIIA",
+    "SAVYNTSI_2"
+   ]
+  },
+  {
+   "osm_id": 21303231,
+   "ref": "",
+   "name": "Приміський поїзд: Люботин → Нова Баварія",
+   "passenger": "suburban",
+   "stations": [
+    "LIUBOTYN",
+    "NOVA_BAVARIIA"
+   ]
+  },
+  {
+   "osm_id": 21303319,
+   "ref": "",
+   "name": "Приміський поїзд: Огульці → Люботин",
+   "passenger": "suburban",
+   "stations": [
+    "OHULTSI_IMENI_OLEKSANDRA_PUCHKA",
+    "LIUBOTYN_ZAKHIDNYI",
+    "LIUBOTYN"
+   ]
+  },
+  {
+   "osm_id": 21303511,
+   "ref": "",
+   "name": "Приміський поїзд: Мерефа → Берестин",
+   "passenger": "suburban",
+   "stations": [
+    "MEREFA",
+    "ORDIVKA",
+    "VODOLAHA",
+    "KVARTSOVYI",
+    "KARAVAN",
+    "VLASIVKA",
+    "SHYROKYI",
+    "BERESTOVENKY",
+    "NOVOVERBIVKA",
+    "BERESTYN"
+   ]
+  },
+  {
+   "osm_id": 21304702,
+   "ref": "63",
+   "name": "Міжнародний поїзд «Оберіг»: Перемишль Головний → Харків-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "LVIV",
+    "SLAVUTA_1",
+    "KYIV",
+    "DARNYTSIA",
+    "HREBINKA",
+    "ROMODAN",
+    "MYRHOROD",
+    "POLTAVA",
+    "LIUBOTYN",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21309847,
+   "ref": "",
+   "name": "Приміський поїзд: Нова Баварія → Огульці",
+   "passenger": "suburban",
+   "stations": [
+    "NOVA_BAVARIIA",
+    "LIUBOTYN",
+    "TRAVNEVYI",
+    "LIUBOTYN_ZAKHIDNYI",
+    "OHULTSI_IMENI_OLEKSANDRA_PUCHKA"
+   ]
+  },
+  {
+   "osm_id": 21318283,
+   "ref": "",
+   "name": "Приміський поїзд: Огульці → Нова Баварія",
+   "passenger": "suburban",
+   "stations": [
+    "OHULTSI_IMENI_OLEKSANDRA_PUCHKA",
+    "LIUBOTYN_ZAKHIDNYI",
+    "TRAVNEVYI",
+    "LIUBOTYN",
+    "NOVA_BAVARIIA"
+   ]
+  },
+  {
+   "osm_id": 21318978,
+   "ref": "63",
+   "name": "Міжнародний поїзд «Оберіг»: Харків-Пасажирський → Перемишль Головний",
+   "passenger": "international",
+   "stations": [
+    "KHARKIV",
+    "LIUBOTYN",
+    "POLTAVA",
+    "MYRHOROD",
+    "ROMODAN",
+    "HREBINKA",
+    "DARNYTSIA",
+    "KYIV",
+    "SLAVUTA_1",
+    "LVIV"
+   ]
+  },
+  {
+   "osm_id": 21355630,
+   "ref": "722",
+   "name": "Інтерсіті+ №722: Київ-Пасажирський → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "DARNYTSIA",
+    "HREBINKA",
+    "LUBNY",
+    "ROMODAN",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21362657,
+   "ref": "720",
+   "name": "Інтерсіті+ №720: Київ-Пасажирський → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "DARNYTSIA",
+    "HREBINKA",
+    "LUBNY",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21362965,
+   "ref": "719",
+   "name": "Інтерсіті+ №719: Харків-Пасажирський → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "LUBNY",
+    "HREBINKA",
+    "DARNYTSIA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21365039,
+   "ref": "725",
+   "name": "Інтерсіті+ №725: Харків-Пасажирський → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "ROMODAN",
+    "LUBNY",
+    "DARNYTSIA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21387444,
+   "ref": "",
+   "name": "Приміський поїзд: Бірки → Лозова",
+   "passenger": "suburban",
+   "stations": [
+    "BIRKY",
+    "SHURYNE",
+    "BEZPALIVKA",
+    "TRIICHATE",
+    "BEREKA",
+    "ZLATOPIL",
+    "BILIAIVKA",
+    "KRASNOPAVLIVKA",
+    "HERSEVANIVSKYI",
+    "LYMANIVKA",
+    "LOZOVA"
+   ]
+  },
+  {
+   "osm_id": 21387781,
+   "ref": "733",
+   "name": "Інтерсіті+ №733: Дніпро-Головний → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "DNIPRO",
+    "KAMIANSKE_PASAZHYRSKE",
+    "PIATYKHATKY",
+    "OLEKSANDRIIA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21391172,
+   "ref": "734",
+   "name": "Інтерсіті+ №734: Київ-Пасажирський → Дніпро-Головний",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "IMENI_TARASA_SHEVCHENKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "OLEKSANDRIIA",
+    "PIATYKHATKY",
+    "KAMIANSKE_PASAZHYRSKE",
+    "DNIPRO"
+   ]
+  },
+  {
+   "osm_id": 21517642,
+   "ref": "16",
+   "name": "Фірмовий поїзд «Лесь Курбас» №16: Харків-Пасажирський → Івано-Франківськ",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "LUBNY",
+    "KYIV",
+    "LVIV",
+    "IVANO_FRANKIVSK"
+   ]
+  },
+  {
+   "osm_id": 21520257,
+   "ref": "743",
+   "name": "Інтерсіті+ №743: Дарниця → Львів",
+   "passenger": "national",
+   "stations": [
+    "DARNYTSIA",
+    "KYIV",
+    "DUBNO",
+    "PIDZAMCHE",
+    "LVIV"
+   ]
+  },
+  {
+   "osm_id": 21535718,
+   "ref": "744",
+   "name": "Інтерсіті+ №744: Львів → Дарниця",
+   "passenger": "national",
+   "stations": [
+    "LVIV",
+    "PIDZAMCHE",
+    "DUBNO",
+    "KYIV",
+    "DARNYTSIA"
+   ]
+  },
+  {
+   "osm_id": 21581149,
+   "ref": "715",
+   "name": "Інтерсіті+ №715: Перемишль → Київ",
+   "passenger": "international",
+   "stations": [
+    "LVIV",
+    "TERNOPIL",
+    "KHMELNYTSKYI",
+    "VINNYTSIA",
+    "KOZIATYN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21582614,
+   "ref": "763",
+   "name": "Інтерсіті №763: Київ-Пасажирський → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "KOZIATYN",
+    "KALYNIVKA_1",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "VAPNIARKA",
+    "KODYMA",
+    "PODILSK",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 21583098,
+   "ref": "764",
+   "name": "Інтерсіті №764: Одеса-Головна → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "ODESA",
+    "PODILSK",
+    "KODYMA",
+    "VAPNIARKA",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KALYNIVKA_1",
+    "KOZIATYN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21615737,
+   "ref": "15",
+   "name": "Фірмовий поїзд «Лесь Курбас» №15: Івано-Франківськ → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "IVANO_FRANKIVSK",
+    "LVIV",
+    "KYIV",
+    "LUBNY",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21631353,
+   "ref": "755",
+   "name": "Інтерсіті №755: Київ-Пасажирський → Луцьк",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "FASTIV",
+    "BERDYCHIV",
+    "POLONNE",
+    "SHEPETIVKA",
+    "SLAVUTA_1",
+    "KRYVYN",
+    "ZDOLBUNIV",
+    "RIVNE",
+    "KIVERTSI",
+    "LUTSK"
+   ]
+  },
+  {
+   "osm_id": 21653543,
+   "ref": "756",
+   "name": "Інтерсіті №756: Луцьк → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "LUTSK",
+    "KIVERTSI",
+    "RIVNE",
+    "ZDOLBUNIV",
+    "KRYVYN",
+    "SLAVUTA_1",
+    "SHEPETIVKA",
+    "POLONNE",
+    "BERDYCHIV",
+    "FASTIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21656379,
+   "ref": "747",
+   "name": "Інтерсіті №747: Київ-Пасажирський → Тернопіль-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "KOZIATYN",
+    "KALYNIVKA_1",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "KHMELNYTSKYI",
+    "VOLOCHYSK",
+    "TERNOPIL"
+   ]
+  },
+  {
+   "osm_id": 21656744,
+   "ref": "748",
+   "name": "Інтерсіті №748: Тернопіль-Пасажирський → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "TERNOPIL",
+    "VOLOCHYSK",
+    "KHMELNYTSKYI",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KALYNIVKA_1",
+    "KOZIATYN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21658755,
+   "ref": "353",
+   "name": "Міжнародний поїзд «Бессарабія» №353: Київ-Пасажирський → Кишинів",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "KOZIATYN",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "BAR",
+    "MOHYLIV_PODILSKYI"
+   ]
+  },
+  {
+   "osm_id": 21669407,
+   "ref": "749;EC 140",
+   "name": "Міжнародний вагон №749: Київ-Пасажирський → Відень-Західний",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "LVIV",
+    "STRYI",
+    "SVALIAVA",
+    "MUKACHEVO",
+    "CHOP"
+   ]
+  },
+  {
+   "osm_id": 21702308,
+   "ref": "347;EC 149",
+   "name": "Міжнародний вагон №347: Відень-Західний → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "CHOP",
+    "MUKACHEVO",
+    "SVALIAVA",
+    "STRYI",
+    "LVIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21709230,
+   "ref": "207",
+   "name": "Нічний поїзд №207: Харків-Пасажирський → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA_PIVDENNA",
+    "KREMENCHUK",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "KROPYVNYTSKYI",
+    "POMICHNA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 21709853,
+   "ref": "208",
+   "name": "Нічний поїзд №208: Одеса-Головна → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "ODESA",
+    "POMICHNA",
+    "KROPYVNYTSKYI",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "KREMENCHUK",
+    "POLTAVA_PIVDENNA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21710086,
+   "ref": "254",
+   "name": "Нічний поїзд №254: Кривий Ріг-Головний → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "KRYVYI_RIH",
+    "ROKUVATA",
+    "PIATYKHATKY",
+    "OLEKSANDRIIA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "KROPYVNYTSKYI",
+    "PLETENYI_TASHLYK",
+    "NOVOUKRAINKA",
+    "POMICHNA",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 21711049,
+   "ref": "254",
+   "name": "Нічний поїзд №254: Одеса-Головна → Кривий Ріг-Головний",
+   "passenger": "national",
+   "stations": [
+    "ODESA",
+    "POMICHNA",
+    "NOVOUKRAINKA",
+    "PLETENYI_TASHLYK",
+    "KROPYVNYTSKYI",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "OLEKSANDRIIA",
+    "PIATYKHATKY",
+    "ROKUVATA",
+    "KRYVYI_RIH"
+   ]
+  },
+  {
+   "osm_id": 21717002,
+   "ref": "95",
+   "name": "Фірмовий поїзд «Гуцульщина» №95: Київ-Пасажирський → Рахів",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "LVIV",
+    "IVANO_FRANKIVSK",
+    "YAREMCHE",
+    "VOROKHTA",
+    "YASINIA",
+    "RAKHIV_2"
+   ]
+  },
+  {
+   "osm_id": 21717229,
+   "ref": "76",
+   "name": "Фірмовий поїзд «Криворіжжя» №76: Кривий Ріг-Головний → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "ROKUVATA",
+    "ZHOVTI_VODY_1",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21744717,
+   "ref": "75",
+   "name": "Фірмовий поїзд «Криворіжжя» №75: Київ-Пасажирський → Кривий Ріг-Головний",
+   "passenger": "regional",
+   "stations": [
+    "KYIV",
+    "IMENI_TARASA_SHEVCHENKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "ZHOVTI_VODY_1",
+    "ROKUVATA",
+    "KRYVYI_RIH"
+   ]
+  },
+  {
+   "osm_id": 21745106,
+   "ref": "99",
+   "name": "Міжнародний поїзд «Прієтенія» №99: Київ-Пасажирський →Бухарест Північний",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "BAR",
+    "VENDYCHANY",
+    "MOHYLIV_PODILSKYI"
+   ]
+  },
+  {
+   "osm_id": 21767130,
+   "ref": "100",
+   "name": "Міжнародний поїзд «Прієтенія» №100: Бухарест-Північний → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "MOHYLIV_PODILSKYI",
+    "VENDYCHANY",
+    "BAR",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21773034,
+   "ref": "1",
+   "name": "Фірмовий поїзд «Єдність» №1: Харків-Пасажирський → Рахів",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "KYIV",
+    "LVIV",
+    "IVANO_FRANKIVSK",
+    "YAREMCHE",
+    "VOROKHTA",
+    "YASINIA",
+    "RAKHIV_2"
+   ]
+  },
+  {
+   "osm_id": 21798991,
+   "ref": "2",
+   "name": "Фірмовий поїзд «Єдність» №2: Рахів → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "RAKHIV_2",
+    "YASINIA",
+    "VOROKHTA",
+    "YAREMCHE",
+    "IVANO_FRANKIVSK",
+    "LVIV",
+    "KYIV",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21844582,
+   "ref": "791",
+   "name": "Нічний поїзд №791: Кременчук → Київ-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KREMENCHUK",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "HORODYSHCHE",
+    "KORSUN",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21845367,
+   "ref": "792",
+   "name": "Поїзд №792: Київ-Пасажирський → Кременчук",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "KORSUN",
+    "HORODYSHCHE",
+    "IMENI_TARASA_SHEVCHENKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "KREMENCHUK"
+   ]
+  },
+  {
+   "osm_id": 21845516,
+   "ref": "17",
+   "name": "Фірмовий поїзд № 17 «Сковорода Експрес»: Харків-Пасажирський → Ужгород",
+   "passenger": "national",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "LUBNY",
+    "KYIV",
+    "LVIV",
+    "SLAVSKO",
+    "VOLOVETS",
+    "SVALIAVA",
+    "MUKACHEVO",
+    "UZHHOROD"
+   ]
+  },
+  {
+   "osm_id": 21855911,
+   "ref": "18",
+   "name": "Фірмовий поїзд «Сковорода Експрес» №18: Ужгород → Харків-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "UZHHOROD",
+    "MUKACHEVO",
+    "SVALIAVA",
+    "VOLOVETS",
+    "SLAVSKO",
+    "LVIV",
+    "KYIV",
+    "LUBNY",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 21863746,
+   "ref": "12",
+   "name": "Нічний поїзд №12 «Західний експрес»: Одеса-Головна → Львів-Головний",
+   "passenger": "",
+   "stations": [
+    "ODESA",
+    "ROZDILNA_1",
+    "PODILSK",
+    "KODYMA",
+    "RUDNYTSIA",
+    "VAPNIARKA",
+    "ZHMERYNKA",
+    "KHMELNYTSKYI",
+    "TERNOPIL",
+    "ZOLOCHIV",
+    "PIDZAMCHE",
+    "LVIV"
+   ]
+  },
+  {
+   "osm_id": 21894237,
+   "ref": "12",
+   "name": "Нічний поїзд № 12 «Західний експрес»: Львів-Головний → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "LVIV",
+    "PIDZAMCHE",
+    "ZOLOCHIV",
+    "TERNOPIL",
+    "KHMELNYTSKYI",
+    "ZHMERYNKA",
+    "VAPNIARKA",
+    "RUDNYTSIA",
+    "KODYMA",
+    "PODILSK",
+    "ROZDILNA_1",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 21910183,
+   "ref": "9",
+   "name": "Міжнародний поїзд № 9 «Transcarpathia»: Київ-Пасажирський → Будапешт-Келеті",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "LVIV",
+    "MUKACHEVO",
+    "CHOP"
+   ]
+  },
+  {
+   "osm_id": 21916402,
+   "ref": "10",
+   "name": "Міжнародний поїзд №10 «Transcarpathia»: Будапешт-Келеті → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "CHOP",
+    "MUKACHEVO",
+    "LVIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 21979096,
+   "ref": "43",
+   "name": "Фірмовий поїзд №43 «Стефанія Експрес»: Івано-Франківськ → Черкаси",
+   "passenger": "national",
+   "stations": [
+    "IVANO_FRANKIVSK",
+    "KALUSH",
+    "ROZHNIATIV",
+    "DOLYNA",
+    "BOLEKHIV",
+    "MORSHYN",
+    "STRYI",
+    "LVIV",
+    "KYIV",
+    "KORSUN",
+    "HORODYSHCHE",
+    "TSVITKOVE",
+    "IMENI_TARASA_SHEVCHENKA",
+    "CHERKASY"
+   ]
+  },
+  {
+   "osm_id": 22063738,
+   "ref": "43",
+   "name": "Фірмовий поїзд №43 «Стефанія Експрес»: Черкаси → Івано-Франківськ",
+   "passenger": "national",
+   "stations": [
+    "CHERKASY",
+    "IMENI_TARASA_SHEVCHENKA",
+    "TSVITKOVE",
+    "HORODYSHCHE",
+    "KORSUN",
+    "KYIV",
+    "LVIV",
+    "STRYI",
+    "MORSHYN",
+    "BOLEKHIV",
+    "DOLYNA",
+    "ROZHNIATIV",
+    "KALUSH",
+    "IVANO_FRANKIVSK"
+   ]
+  },
+  {
+   "osm_id": 22065923,
+   "ref": "119",
+   "name": "Міжнародний поїзд №119: Дніпро-Головний → Холм",
+   "passenger": "international",
+   "stations": [
+    "DNIPRO",
+    "KAMIANSKE_PASAZHYRSKE",
+    "VILNOHIRSK",
+    "PIATYKHATKY",
+    "OLEKSANDRIIA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "IMENI_TARASA_SHEVCHENKA",
+    "KYIV",
+    "RIVNE",
+    "KOVEL",
+    "YAHODYN"
+   ]
+  },
+  {
+   "osm_id": 22073687,
+   "ref": "120",
+   "name": "Міжнародний поїзд № 120: Холм → Дніпро-Головний",
+   "passenger": "international",
+   "stations": [
+    "YAHODYN",
+    "KOVEL",
+    "RIVNE",
+    "KYIV",
+    "IMENI_TARASA_SHEVCHENKA",
+    "ZNAMIANKA_PASAZHYRSKA",
+    "OLEKSANDRIIA",
+    "PIATYKHATKY",
+    "VILNOHIRSK",
+    "KAMIANSKE_PASAZHYRSKE",
+    "DNIPRO"
+   ]
+  },
+  {
+   "osm_id": 22088923,
+   "ref": "93",
+   "name": "Міжнародний поїзд №93: Харків-Пасажирський → Холм",
+   "passenger": "international",
+   "stations": [
+    "KHARKIV",
+    "POLTAVA",
+    "MYRHOROD",
+    "KYIV",
+    "RIVNE",
+    "KIVERTSI",
+    "KOVEL"
+   ]
+  },
+  {
+   "osm_id": 22091334,
+   "ref": "94",
+   "name": "Міжнародний поїзд №94: Холм → Харків-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "KOVEL",
+    "KIVERTSI",
+    "RIVNE",
+    "KYIV",
+    "MYRHOROD",
+    "POLTAVA",
+    "KHARKIV"
+   ]
+  },
+  {
+   "osm_id": 22132015,
+   "ref": "123",
+   "name": "Міжнародний поїзд № 123: Київ-Пасажирський → Холм",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "FASTIV",
+    "ZHYTOMYR",
+    "BERDYCHIV",
+    "CHUDNIV_VOLYNSKYI",
+    "SHEPETIVKA",
+    "ZDOLBUNIV",
+    "RIVNE",
+    "KLEVAN",
+    "KIVERTSI",
+    "LUTSK",
+    "KIVERTSI",
+    "ROZHYSHCHE",
+    "KOVEL"
+   ]
+  },
+  {
+   "osm_id": 22205632,
+   "ref": "124",
+   "name": "Міжнародний поїзд № 124: Хелм → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "KOVEL",
+    "ROZHYSHCHE",
+    "KIVERTSI",
+    "LUTSK",
+    "KIVERTSI",
+    "KLEVAN",
+    "RIVNE",
+    "ZDOLBUNIV",
+    "SHEPETIVKA",
+    "CHUDNIV_VOLYNSKYI",
+    "BERDYCHIV",
+    "ZHYTOMYR",
+    "FASTIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 22318796,
+   "ref": "23",
+   "name": "Міжнародний поїзд № 23 «Михайло Грушевський»: Київ-Пасажирський → Холм",
+   "passenger": "international",
+   "stations": [
+    "KYIV",
+    "BERDYCHIV",
+    "KOVEL"
+   ]
+  },
+  {
+   "osm_id": 22319077,
+   "ref": "24",
+   "name": "Міжнародний поїзд № 24 «Михайло Грушевський»: Холм → Київ-Пасажирський",
+   "passenger": "international",
+   "stations": [
+    "KOVEL",
+    "BERDYCHIV",
+    "KYIV"
+   ]
+  },
+  {
+   "osm_id": 22319611,
+   "ref": "78",
+   "name": "Нічний поїзд № 78: Ковель-Пасажирський → Одеса-Головна",
+   "passenger": "national",
+   "stations": [
+    "KOVEL",
+    "ROZHYSHCHE",
+    "KIVERTSI",
+    "LUTSK",
+    "KIVERTSI",
+    "KLEVAN",
+    "RIVNE",
+    "ZDOLBUNIV",
+    "OSTROH",
+    "KRYVYN",
+    "SLAVUTA_1",
+    "SHEPETIVKA",
+    "POLONNE",
+    "PECHANIVKA",
+    "CHUDNIV_VOLYNSKYI",
+    "BERDYCHIV",
+    "KOZIATYN",
+    "KALYNIVKA_1",
+    "VINNYTSIA",
+    "ZHMERYNKA",
+    "YAROSHENKA",
+    "VAPNIARKA",
+    "KRYZHOPIL",
+    "RUDNYTSIA",
+    "KODYMA",
+    "SLOBIDKA",
+    "PODILSK",
+    "ROZDILNA_1",
+    "ODESA"
+   ]
+  },
+  {
+   "osm_id": 22360593,
+   "ref": "78",
+   "name": "Нічний поїзд № 78: Одеса-Головна → Ковель-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "ODESA",
+    "ROZDILNA_1",
+    "PODILSK",
+    "SLOBIDKA",
+    "KODYMA",
+    "RUDNYTSIA",
+    "KRYZHOPIL",
+    "VAPNIARKA",
+    "YAROSHENKA",
+    "ZHMERYNKA",
+    "VINNYTSIA",
+    "KALYNIVKA_1",
+    "KOZIATYN",
+    "BERDYCHIV",
+    "CHUDNIV_VOLYNSKYI",
+    "PECHANIVKA",
+    "POLONNE",
+    "SHEPETIVKA",
+    "SLAVUTA_1",
+    "KRYVYN",
+    "OSTROH",
+    "ZDOLBUNIV",
+    "RIVNE",
+    "KLEVAN",
+    "KIVERTSI",
+    "LUTSK",
+    "KIVERTSI",
+    "ROZHYSHCHE",
+    "KOVEL"
+   ]
+  },
+  {
+   "osm_id": 22363034,
+   "ref": "97",
+   "name": "Нічний поїзд № 97: Київ-Пасажирський → Ковель-Пасажирський",
+   "passenger": "national",
+   "stations": [
+    "KYIV",
+    "SHEPETIVKA",
+    "SLAVUTA_1",
+    "KRYVYN",
+    "OSTROH",
+    "ZDOLBUNIV",
+    "RIVNE",
+    "KLEVAN",
+    "KIVERTSI",
+    "LUTSK",
+    "KIVERTSI",
+    "ROZHYSHCHE",
+    "HOLOBY",
+    "KOVEL"
+   ]
+  }
+ ]
+}

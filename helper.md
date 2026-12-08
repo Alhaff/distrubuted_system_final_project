@@ -114,6 +114,40 @@ Booking API шле SQL на worker свого DC (Citus 11+, «query from any no
 
 Один учасник створює мережу (tailnet) і запрошує решту.
 
+### Встановлення Tailscale
+
+Fedora (dnf5, Fedora 41 і новіші):
+
+```bash
+sudo dnf config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
+sudo dnf install -y tailscale
+sudo systemctl enable --now tailscaled
+```
+
+Ubuntu (репозиторій під свою версію, кодове ім'я береться з `/etc/os-release`):
+
+```bash
+. /etc/os-release
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/$VERSION_CODENAME.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/$VERSION_CODENAME.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt-get update && sudo apt-get install -y tailscale
+sudo systemctl enable --now tailscaled
+```
+
+На обох системах можна замість цього скористатись офіційним скриптом: `curl -fsSL https://tailscale.com/install.sh | sh`.
+
+Далі однаково:
+
+```bash
+sudo tailscale up --hostname=dc-a   # dc-b, dc-c: ім'я свого DC; відкриє посилання для входу в tailnet
+tailscale ip -4                     # адреса 100.x.y.z для host у deploy/inventory.yml
+tailscale status                    # видно інші ноутбуки
+```
+
+Firewall: на Fedora пункт 1 чекліста нижче. На Ubuntu, якщо увімкнено ufw (`sudo ufw status`): `sudo ufw allow in on tailscale0`.
+
+Клієнт на Linux консольний. Пристроями керують в адмін-консолі https://login.tailscale.com/admin. Локальний вебінтерфейс дає `tailscale web`, неофіційний GUI: Trayscale з Flathub.
+
 Що змінюється порівняно з однією кімнатою:
 
 - **Затримка між DC справжня**, ≈ 10-40 мс залежно від провайдерів. Netem не потрібен: міряємо RTT (`tailscale ping dc-b`) і записуємо у звіт.
@@ -227,6 +261,76 @@ hosts:
 | `sudo tailscale down` або `nmcli networking off` | Мережевий розділ: DC зник з мережі, але процеси живі. Найцікавіше для Mongo і Citus |
 | `podman stop` усіх контейнерів хоста | Падіння сервісів |
 | Закрити кришку ноутбука | Найефектніше на демо (сон має бути дозволений лише на цей момент) |
+
+## DC на віртуалках Azure, ноутбук як легкий клієнт
+
+**Не перевірено** на справжньому запуску. Ціни й назви розмірів з порталу Azure for Students станом на 2026-12-08.
+
+Схема: три VM (dc-a, dc-b, dc-c) несуть усі ролі з БД, ноутбук лише клієнт (`db: false`). На клієнті нічого не піднімається (`make up` не потрібен): з нього запускаються `make bootstrap-multi`, `make seed`, k6 і відкриваються Grafana та gateway у браузері. Усі хости в одному tailnet.
+
+```yaml
+# deploy/inventory.yml
+dcs:
+  - { name: dc-a,   host: <tailscale ip VM dc-a>, port_prefix: 1 }
+  - { name: dc-b,   host: <tailscale ip VM dc-b>, port_prefix: 2 }
+  - { name: dc-c,   host: <tailscale ip VM dc-c>, port_prefix: 3 }
+  - { name: client, host: <tailscale ip ноутбука>, port_prefix: 4, db: false }
+```
+
+### Створення VM (portal.azure.com)
+
+1. **Бюджет:** Cost Management, Budgets: 100 USD, сповіщення на пошту при 25 %, 50 %, 80 %.
+2. **Resource group** `uz-booking`: після захисту видаляється разом з усім вмістом.
+3. **Регіони:** дозволені для студентської підписки видно в Policy, Assignments, "Allowed locations". Беремо європейські (Poland Central, North Europe, West Europe, Germany West Central), бажано різні для кожного DC: тоді затримка між DC справжня. Регіон за замовчуванням може бути далеким (South Africa North), його треба змінити. Ліміт студентської підписки близько 6 vCPU на регіон.
+4. **Три VM** (Virtual machines, Create):
+
+   | Параметр | Значення |
+   |---|---|
+   | Image | Ubuntu Server 24.04 LTS (x64) |
+   | Size | **B2as_v2** (2 vCPU, 8 ГБ, ≈ 71 USD/міс, ≈ 0.10 USD/год). B2ms у списку "Retiring soon" і недоступний |
+   | Name | `dc-a`, `dc-b`, `dc-c` |
+   | Authentication | SSH public key, користувач `azureuser` |
+   | Inbound ports | лише SSH (22). Порти застосунку відкривати не треба: трафік іде через Tailscale |
+   | Disk | Standard SSD, 64 ГБ |
+   | Management | Auto-shutdown, наприклад о 23:00 |
+
+   B-серія burstable: під тривалим навантаженням (довгий k6) кредити CPU закінчуються і VM сповільнюється, що спотворює експерименти. Тоді Resize на D2as_v5 або D2s_v3 (2 vCPU, 8 ГБ, не burstable, ціна близька). Якщо 8 ГБ мало, B4as_v2 (16 ГБ), удвічі дорожче. Resize = перезапуск VM.
+
+### Налаштування кожної VM
+
+```bash
+ssh azureuser@<public ip>
+# Tailscale: кроки для Ubuntu з розділу "Встановлення Tailscale"
+sudo tailscale up --hostname=dc-a          # dc-b, dc-c
+sudo apt-get install -y git make python3-venv chrony
+git clone <repo> final_project && cd final_project
+```
+
+Контейнери: на Ubuntu у S13 працював Docker з обгортками гілки `ubuntu_support` (другий ПК); на VM так само. Далі той самий `deploy/inventory.yml` на всіх хостах і чекліст вище: `make check-host INVENTORY=deploy/inventory.yml` (firewalld на Ubuntu немає, той FAIL очікуваний; ufw на Azure-образі вимкнено). На dc-c резервуємо порти (пункт 7 чекліста).
+
+### Запуск
+
+```bash
+# на кожній VM
+make down-v INVENTORY=deploy/inventory.yml          # лише перед першим запуском: старі адреси в томах
+make up HOST=dc-a INVENTORY=deploy/inventory.yml    # dc-b, dc-c на своїх VM
+
+# на ноутбуці (клієнт)
+make bootstrap-multi INVENTORY=deploy/inventory.yml
+make seed INVENTORY=deploy/inventory.yml
+make smoke LOAD_DC=dc-a INVENTORY=deploy/inventory.yml
+```
+
+У браузері ноутбука:
+
+- gateway кожного DC: `http://<tailscale ip DC>:<префікс>8080` (dc-a 18080, dc-b 28080, dc-c 38080);
+- Grafana: DC з роллю obs (`python3 deploy/plan.py deploy/inventory.yml --role obs`), порт `<префікс>3000`.
+
+### Гроші
+
+- 3 × B2as_v2 ≈ 0.30 USD/год, 100 USD вистачає на ≈ 330 год роботи.
+- **Коли VM не потрібні, Stop у порталі** (стан "Stopped (deallocated)"): обчислення не тарифікуються, лише диски. `shutdown` зсередини VM не звільняє ресурси, оплата йде далі.
+- Після захисту видалити resource group.
 
 ## Запасний вузол, якщо когось не буде
 
