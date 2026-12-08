@@ -362,7 +362,8 @@ def render(dc: dict, dcs: list[dict], shared: dict) -> str:
         "# Власні опубліковані порти",
     ]
     lines += [f"{k}={port(dc['port_prefix'], s)}" for k, s in PORTS.items()]
-    lines += ["", "# Адреси всіх DC (HOST:PORT)", f"DCS={','.join(d['name'] for d in dcs)}"]
+    # DCS: лише DC з edge (клієнт db: false сюди не входить: k6 regions.js, admission per-dc, router, UI)
+    lines += ["", "# Адреси всіх DC (HOST:PORT)", f"DCS={','.join(d['name'] for d in dcs if 'edge' in d['roles'])}"]
     for d in dcs:
         key = env_key(d["name"])
         lines.append(f"{key}_HOST={d['host']}")

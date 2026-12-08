@@ -9,7 +9,7 @@ application/x-protobuf. Токен допуску перевіряє nginx (auth
     DC_NAME        мітка dc у метриках і подіях
     PG_ADDR        HOST:PORT PostgreSQL (у S7 coordinator Citus), за замовчуванням localhost:15432
     PG_USER, PG_PASSWORD, PG_DB
-    POOL_MIN, POOL_MAX
+    POOL_MIN, POOL_MAX, POOL_MAX_LIFETIME_S (600; без prepared statements, див. lifespan)
     HOLD_TTL_S     TTL hold, 600
     PAYMENT_STUB   1 = оплата завжди успішна без Payment Mock
     PAYMENT_ADDR   HOST:PORT Payment Mock (коли PAYMENT_STUB=0)
@@ -183,7 +183,11 @@ def ticket_json(t: dict) -> dict:
 async def lifespan(app: FastAPI):
     pool = AsyncConnectionPool(
         conninfo(), min_size=int(env("POOL_MIN", "2")), max_size=int(env("POOL_MAX", "20")),
-        kwargs={"autocommit": True, "row_factory": dict_row}, open=False)
+        # prepare_threshold None: без серверних prepared statements. На worker Citus (MX) кожен підготовлений
+        # запит кешує плани по кожному локальному шарду, і довгоживуче з'єднання росло до 350 МБ: 20 з'єднань
+        # пулу вичерпали 8 ГБ VM dc-b (E6, 2026-12-08). max_lifetime: з'єднання не живуть вічно в будь-якому разі.
+        kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": None},
+        max_lifetime=float(env("POOL_MAX_LIFETIME_S", "600")), open=False)
     await pool.open()
     app.state.pool = pool
     app.state.http = httpx.AsyncClient(timeout=PAYMENT_TIMEOUT_S)
