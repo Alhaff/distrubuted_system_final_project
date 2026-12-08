@@ -1,0 +1,365 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+mkdir -p results/regions && rm -f results/regions/k6.log && RATE=5 DURATION=6m FORMAT=json ADMISSION=on podman-compose -p client --env-file deploy/hosts/client.env -f deploy/roles/load.yml run --rm k6 run --quiet --summary-export=/results/regions/summary.json --console-output=/results/regions/k6.log --out csv=fileName=/results/E7/dc-b/run1/k6.csv,timeFormat=unix_milli /load/regions.js
+time="2026-12-09T00:43:04+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0105] Insufficient VUs, reached 50 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_b[0K
+[33mWARN[0m[0119] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0119] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0135] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4705/orders/7df279e1-5eea-4164-b7d7-9afe919fc0be/pay\": request timeout"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Get \"http://100.119.205.67:28080/api/queue/status?sale_id=regions-1796769789618-dc-b&user_id=78467\": request timeout"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.119.205.67:28080/api/queue/status?sale_id=regions-1796769789618-dc-b&user_id=86386\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.119.205.67:28080/api/queue/status?sale_id=regions-1796769789618-dc-b&user_id=94305\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.119.205.67:28080/api/queue/status?sale_id=regions-1796769789618-dc-b&user_id=2224\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.119.205.67:28080/api/queue/status?sale_id=regions-1796769789618-dc-b&user_id=10143\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0178] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4705/orders/7df279e1-5eea-4164-b7d7-9afe919fc0be/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0178] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0182] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0182] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0184] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0184] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0186] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0186] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0188] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0188] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0190] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0190] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0192] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0192] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0194] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0194] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0194] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0195] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0195] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0208] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4705/orders/7df279e1-5eea-4164-b7d7-9afe919fc0be/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0213] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0213] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0215] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0215] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0217] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0217] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0219] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0219] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0221] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0221] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0223] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0223] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0225] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0225] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0225] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0238] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0243] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0243] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0244] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0244] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0246] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0246] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0248] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0248] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0249] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0251] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0252] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": dial: i/o timeout"[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [31m✗[0m [37m'rate>0.99'[0m [37mrate[0m=[36m89.09%[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m30.04s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m11.82s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m415.63ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.24s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m30.05s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.37s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.28s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.19s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.46s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [31m✗[0m [37m'count==0'[0m [37mcount[0m=[36m2726[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m22952[0m  [2;36m62.578424/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m89.09%[0m [2;36m20450 out of 22952[0m[0K
+    checks_failed[2;37m......:[0m [36m10.90%[0m [2;36m2502 out of 22952[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [31m✗ hold 201 or 409[0m[0K
+      [31m↳  80% — ✓ 3671 / ✗ 888[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [31m✗ pay 200, 402 or 410[0m[0K
+      [31m↳  55% — ✓ 2053 / ✗ 1614[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    admission_rejected[2;37m.......................:[0m [36m224[0m    [2;36m0.610734/s[0m[0K
+    holds_conflict[2;37m...........................:[0m [36m142[0m    [2;36m0.387162/s[0m[0K
+    holds_created[2;37m............................:[0m [36m3667[0m   [2;36m9.998043/s[0m[0K
+    holds_gave_up[2;37m............................:[0m [36m4[0m      [2;36m0.010906/s[0m[0K
+    no_free_seats[2;37m............................:[0m [36m47[0m     [2;36m0.128145/s[0m[0K
+    pays_failed[2;37m..............................:[0m [36m206[0m    [2;36m0.561657/s[0m[0K
+    pays_ticketed[2;37m............................:[0m [36m1847[0m   [2;36m5.035829/s[0m[0K
+    pays_unknown[2;37m.............................:[0m [36m1614[0m   [2;36m4.400557/s[0m[0K
+    queue_wait[2;37m...............................:[0m avg=[36m1.19s[0m    p(50)=[36m1.11s[0m    p(95)=[36m1.19s[0m    p(99)=[36m1.28s[0m    max=[36m20.88s[0m  [0K
+    rate_limited[2;37m.............................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    server_errors[2;37m............................:[0m [36m2726[0m   [2;36m7.432415/s[0m[0K
+    tickets_issued[2;37m...........................:[0m [36m2753[0m   [2;36m7.50603/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m........................:[0m avg=[36m224.01ms[0m p(50)=[36m57.85ms[0m  p(95)=[36m890.19ms[0m p(99)=[36m2.05s[0m    max=[36m1m0s[0m    [0K
+      { expected_response:true }[2;37m.............:[0m avg=[36m123.09ms[0m p(50)=[36m56.4ms[0m   p(95)=[36m538.23ms[0m p(99)=[36m889.39ms[0m max=[36m11.82s[0m  [0K
+      { name:hold,dc:dc-a,region:foreign }[2;37m...:[0m avg=[36m717.36ms[0m p(50)=[36m88.71ms[0m  p(95)=[36m2.05s[0m    p(99)=[36m2.05s[0m    max=[36m30.04s[0m  [0K
+      { name:hold,dc:dc-a,region:local }[2;37m.....:[0m avg=[36m200.3ms[0m  p(50)=[36m58.87ms[0m  p(95)=[36m121.88ms[0m p(99)=[36m6.6s[0m     max=[36m11.82s[0m  [0K
+      { name:hold,dc:dc-b,region:foreign }[2;37m...:[0m avg=[36m76.31ms[0m  p(50)=[36m70.25ms[0m  p(95)=[36m106.83ms[0m p(99)=[36m188.03ms[0m max=[36m415.63ms[0m[0K
+      { name:hold,dc:dc-b,region:local }[2;37m.....:[0m avg=[36m80.04ms[0m  p(50)=[36m62.12ms[0m  p(95)=[36m169.16ms[0m p(99)=[36m424.63ms[0m max=[36m2.24s[0m   [0K
+      { name:hold,dc:dc-c,region:foreign }[2;37m...:[0m avg=[36m925.38ms[0m p(50)=[36m116.83ms[0m p(95)=[36m2.05s[0m    p(99)=[36m3.08s[0m    max=[36m30.05s[0m  [0K
+      { name:hold,dc:dc-c,region:local }[2;37m.....:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+      { name:pay,dc:dc-a,region:foreign }[2;37m....:[0m avg=[36m484.31ms[0m p(50)=[36m450.68ms[0m p(95)=[36m918.64ms[0m p(99)=[36m2.17s[0m    max=[36m2.37s[0m   [0K
+      { name:pay,dc:dc-a,region:local }[2;37m......:[0m avg=[36m455.62ms[0m p(50)=[36m412.04ms[0m p(95)=[36m895ms[0m    p(99)=[36m2.18s[0m    max=[36m2.28s[0m   [0K
+      { name:pay,dc:dc-b,region:foreign }[2;37m....:[0m avg=[36m448.06ms[0m p(50)=[36m374.09ms[0m p(95)=[36m916.41ms[0m p(99)=[36m2.17s[0m    max=[36m2.19s[0m   [0K
+      { name:pay,dc:dc-b,region:local }[2;37m......:[0m avg=[36m279.56ms[0m p(50)=[36m47.85ms[0m  p(95)=[36m769.32ms[0m p(99)=[36m988.98ms[0m max=[36m1m0s[0m    [0K
+      { name:pay,dc:dc-c,region:foreign }[2;37m....:[0m avg=[36m395.38ms[0m p(50)=[36m300.84ms[0m p(95)=[36m898.91ms[0m p(99)=[36m2.18s[0m    max=[36m2.46s[0m   [0K
+      { name:pay,dc:dc-c,region:local }[2;37m......:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+    http_req_failed[2;37m..........................:[0m [36m14.01%[0m [2;36m3973 out of 28347[0m[0K
+    http_reqs[2;37m................................:[0m [36m28347[0m  [2;36m77.287843/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.......................:[0m [36m572[0m    [2;36m1.559553/s[0m[0K
+    iteration_duration[2;37m.......................:[0m avg=[36m3.67s[0m    p(50)=[36m1.67s[0m    p(95)=[36m17.94s[0m   p(99)=[36m30s[0m      max=[36m2m1s[0m    [0K
+    iterations[2;37m...............................:[0m [36m4830[0m   [2;36m13.168952/s[0m[0K
+    vus[2;37m......................................:[0m [36m13[0m     [2;36mmin=0[0m             [2;36mmax=104[0m[0K
+    vus_max[2;37m..................................:[0m [36m121[0m    [2;36mmin=30[0m            [2;36mmax=121[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m............................:[0m [36m27 MB[0m  [2;36m73 kB/s[0m[0K
+    data_sent[2;37m................................:[0m [36m7.9 MB[0m [2;36m22 kB/s[0m[0K
+[0K
+[0K
+[0K
+[31mERRO[0m[0367] thresholds on metrics 'checks, server_errors' have been crossed [0K
+make: [Makefile:149: regions] Error 99 (ignored)
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: HELD 2427, SOLD 85562
+  holds: CONFIRMED 57085, CANCELLED 6357, EXPIRED 80, ACTIVE 1614
+  orders: EXPIRED 83, CREATED 1614, TICKETED 57085, PAYMENT_FAILED 6354
+  payments: PENDING 56, FAILED 6354, SUCCEEDED 57085
+  tickets: ACTIVE 85562
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 2753 квитків у лозі, рейсів 40, вікно 22:43:07..22:49:18 UTC, у tickets за вікном і id 2753
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 1614 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

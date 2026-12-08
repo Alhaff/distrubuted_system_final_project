@@ -1,0 +1,2 @@
+Недійсні пілоти: таймер systemd-run з AccuracySec за замовчуванням (1 хв) відрізав мережу із запізненням до 9 с і більше; pilot1 ще й без PGCONNECT_TIMEOUT у podman psql (set_sync off 83 с).
+dc-a-invalid-both-primaries: на старті обидва primary шардів були на dc-a (наслідок failover у серії dc-b), E7.sh переносив лише шард 1; виправлено підготовку в E7.sh.

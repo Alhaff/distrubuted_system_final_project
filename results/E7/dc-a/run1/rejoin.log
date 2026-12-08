@@ -1,0 +1,7 @@
+failover: лише rejoin 100.98.93.120:15434 як standby 100.119.205.67:25433
+failover: rejoin dc-a_shard-standby_1 як standby 100.119.205.67:25433 (том dc-a_shardstandbydata, мережа dc-a_dc)
+standby: чекаю primary 100.119.205.67:25433
+standby: pg_basebackup з 100.119.205.67:25433, слот standby_1_shard
+standby: pg_basebackup за 13 с
+failover: rejoin за 32758 мс: dc-a_shard_standby streaming async
+failover: 100.98.93.120:15434 у recovery: t

@@ -36,3 +36,24 @@
 | 2026-12-08 | Р4 | **Пам'ять PG, остаточний діагноз**: вимкнення prepared statements psycopg ріст не прибрало. Причина: PL/pgSQL (`book_hold`, `book_pay`, `book_release`) у довгоживучих з'єднаннях (пул Booking API і `citus_internal`, через які Citus делегує виклик функції на worker шарда) кешує загальні плани, Citus тримає їх по кожному локальному шарду. Виправлено: `plan_cache_mode=force_custom_plan` (ALTER SYSTEM на всіх 6 вузлах о 23:45 і `-c` у `deploy/roles/{coord,coord-standby,shard-primary,shard-standby}.yml`) | так | regions.js 3 хв на 3 VM після перезапуску booking-api і закриття простоюючих `citus_internal`: найбільше з'єднання 10 МБ RssAnon замість 82-117 МБ, сума на dc-b 346 МБ замість 1579 МБ; p50 / p95 / p99 59 / 749 / 930 мс (run15 59 / 729 / 919); 0 з 16130 failed, порушень 0, projection_check 7 рейсів збігаються | Role-файли змінено: наступний `make up` на VM перестворить контейнери PG (рестарт БД). 37 платежів PENDING від перерваного повтору 5 E6 |
 | 2026-12-08 | Р4 | **Збій після оновлення VM**: `make up HOST=dc-X` без `INVENTORY=deploy/inventory.yml` (моя хибна підказка) перегенерував `.env` з `inventory.local.yml` (`host.containers.internal`). Router 0 маршрутів, UI 503 до dc-b і dc-c, healthcheck Mongo (`infra/mongo/rs_health.js`) додав у rs0 три члени `host.containers.internal`, конфігурація недійсна (вузол бачить себе двічі), primary немає. Виправлено: `make up ... INVENTORY=deploy/inventory.yml` на всіх VM, `replSetReconfig force` на dc-a з трьома справжніми членами (стара конфігурація збережена в scratchpad сесії) | так | router 3000 маршрутів, усі контейнери healthy, rs0 dc-c PRIMARY, dc-a і dc-b SECONDARY, pg_dist_node без змін, пошук 200 | Небезпечно: `make up` без INVENTORY на VM ламає rs0 за кілька хвилин. Варто, щоб Makefile відмовлявся від inventory.local.yml на хості, якого немає в цьому інвентарі (окрема задача). Primary обох шардів зараз на dc-b |
 | 2026-12-09 | Р4 (S13) | **E6 завершено** (PG 5 повторів, Mongo 5 повторів) на 3 VM Azure. `experiments/E6.sh`: `START` для дозапуску повторів (config і stats у `-from<N>` файли), у config записується `plan_cache_mode` | так | `results/E6/summary.md`. PG: продаж рейсів шарда стоїть 6.0 с (медіана), promote 2.4 с, citus_update_node 1.0 с, failover.sh 13.2 с, rejoin 21 с, помилки у вікні 0..10 с 34 % hold і pay, search 0, втрат 0, порушень 0. Mongo: 0 помилок за 5 повторів (108 тис. запитів), новий primary 2.7-4.5 с (election handoff при SIGTERM) або 14.5 с (повний electionTimeout 10 с, журнал dc-c), Projector p95 до 26 с, ручних дій немає | Повтор 5 PG в іншому середовищі (force_custom_plan, новий пул), на час failover не вплинуло. Kill через `docker stop -t 0` дає Mongo шанс на handoff; для чесного збою потрібен `docker kill` (SIGKILL), можна дописати як варіант. Асиметрія PG (30 с таймаути при kill на dc-a) не пояснена |
+
+## E7 на Azure: втрата цілого DC (2026-12-09)
+Зроблено: `results/E7/prediction.md` (до прогонів), `experiments/E7.sh dc-a|dc-b`, `tools/e7_windows.py`,
+`failover.sh --rejoin-only`, `set_sync.sh` пропускає недоступні вузли, `citus_lib.sh` з PGCONNECT_TIMEOUT 5 с
+(і в контейнері psql) та тайм-аутами ssh. Розділ = iptables raw DROP на tailscale0, вмикання і зняття
+плануються на VM через systemd-run (AccuracySec=100ms обов'язково, за замовчуванням таймер спрацьовує із
+запізненням до хвилини). Прогони: 3 повтори dc-b, 1 повтор dc-a, підсумок `results/E7/summary.md`.
+Як перевірено: checker 0 FAIL і 0 втрачених квитків у кожному повторі; розділ перевірено вручну (edge і PG
+dc-b недосяжні з клієнта весь час розділу).
+Результати: шард втраченого DC знову в базі за 40-43 с (24 с з них `set_sync off` через psql у контейнері);
+шард із синхронним standby у втраченому DC дає затримку COMMIT 11-12 с без помилок; rejoin 35-38 с.
+Сюрпризи:
+- router замерзає: запит через coordinator висить на з'єднанні зі старим primary за розділом (немає
+  statement_timeout і keepalive), тож частина edge шле рейси втраченого шарда на мертвий DC до кінця розділу.
+- після rejoin Booking API старого DC близько 40 с віддає 500 ReadOnlySqlTransaction (пул тримає з'єднання
+  з вузлом, що став standby).
+- втрата dc-a зупиняє продаж у всіх DC: Redis глобальної черги лише там (queue_join 90 % помилок).
+- після серії dc-b обидва primary опинились на dc-a, перший прогін dc-a недійсний; E7.sh тепер переносить
+  зайві primary з цільового DC перед повтором.
+Лишилось: виправлення router (statement_timeout), Booking API (ReadOnly як 503), черга без SPOF; можливо
+повтор E7 після них. Поточний розклад: шард 1 primary dc-b 25434, шард 2 primary dc-a 15434, sync on.

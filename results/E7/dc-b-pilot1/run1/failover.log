@@ -1,0 +1,3 @@
+failover: шард 2 (groupid 2, nodeid 3): primary 100.119.205.67:25433, standby 100.98.93.120:15434
+failover: lag standby 0 B, останній replay 2026-12-08 22:33:26.848724+00
+failover: primary 100.119.205.67:25433 відповідає, failover скасовано (split brain); зупиніть його або дайте без --no-kill

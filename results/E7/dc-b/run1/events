@@ -1,0 +1,8 @@
+lost_shard 1
+partition start_ms=1796769873319 heal_planned_ms=1796770023319
+sync_off start_ms=1796769873332 dur_ms=24027 rc=1
+failover start_ms=1796769897366 dur_ms=23669 rc=0
+heal at_ms=1796770023490
+rejoin start_ms=1796770023518 dur_ms=35329 rc=0
+sync_on start_ms=1796770058861 dur_ms=15712 rc=1
+full_state at_ms=1796770074576

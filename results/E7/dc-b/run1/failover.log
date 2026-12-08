@@ -1,0 +1,7 @@
+failover: шард 1 (groupid 1, nodeid 2): primary 100.119.205.67:25434, standby 100.98.93.120:15433
+failover: lag standby 0 B, останній replay 2026-12-08 22:44:33.244509+00
+failover: promote 100.98.93.120:15433 за 2205 мс
+failover: citus_update_node за 945 мс
+failover: усі 32 шардів seat_inventory відповідають (перевірка 7889 мс)
+failover: ПРОСТІЙ шарда 1 17050 мс (від старту скрипта до першого успішного запиту через coordinator)
+failover: pg_dist_node 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434

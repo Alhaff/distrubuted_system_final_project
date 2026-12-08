@@ -12,12 +12,13 @@ COORD=${COORD:-$(local_addr "$(plan_get COORD_ADDR)")}
 PG_USER=${PG_USER:-uz}
 PG_DB=${PG_DB:-uz}
 export PGPASSWORD=${PG_PASSWORD:-uz}
+export PGCONNECT_TIMEOUT=${PGCONNECT_TIMEOUT:-5}  # недоступний вузол (E7, розділ мережі): не чекати TCP-таймауту
 CITUS_IMAGE=${CITUS_IMAGE:-docker.io/citusdata/citus:14.2.0}
 
 if command -v psql >/dev/null 2>&1; then
   PSQL="psql"
 else
-  PSQL="podman run --rm -i --network host -e PGPASSWORD $CITUS_IMAGE psql"
+  PSQL="podman run --rm -i --network host -e PGPASSWORD -e PGCONNECT_TIMEOUT $CITUS_IMAGE psql"
 fi
 
 sql() { $PSQL -v ON_ERROR_STOP=1 -h "${COORD%:*}" -p "${COORD##*:}" -U "$PG_USER" -d "$PG_DB" -qAtX -c "$1"; }
@@ -49,5 +50,5 @@ ctr() {
   if is_local_host "$h"; then podman "$@"; return; fi
   [ -n "${REMOTE_SSH:-}" ] || { echo "ctr: $h не локальний, задай REMOTE_SSH (користувач ssh, напр. azureuser)" >&2; return 1; }
   q=""; for a in "$@"; do q="$q '$(printf '%s' "$a" | sed "s/'/'\\\\''/g")'"; done
-  ssh -o BatchMode=yes "$REMOTE_SSH@$h" "$REMOTE_CTR$q"
+  ssh -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=5 -o ServerAliveCountMax=2 "$REMOTE_SSH@$h" "$REMOTE_CTR$q"
 }

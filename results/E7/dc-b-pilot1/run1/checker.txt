@@ -1,0 +1,13 @@
+  orders: PAYMENT_PENDING 2, EXPIRED 73, TICKETED 53374, PAYMENT_FAILED 5938
+  payments: PENDING 49, FAILED 5938, SUCCEEDED 53374
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 4 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 3 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

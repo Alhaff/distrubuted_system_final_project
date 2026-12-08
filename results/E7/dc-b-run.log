@@ -1,0 +1,31 @@
+[2026-12-09 00:41:47] повтор 1/3: розділ dc-b
+[2026-12-09 00:41:50] підготовка: плановий failover шарда 1 на dc-b
+failover: promote 100.98.93.120:15433 за 2205 мс
+failover: citus_update_node за 945 мс
+failover: ПРОСТІЙ шарда 1 17050 мс (від старту скрипта до першого успішного запиту через coordinator)
+[2026-12-09 00:47:03] мережа dc-b повернулась через 150 с
+failover: rejoin за 30491 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+lost_shard=1, requests=28347, errors=3973, sync_off_start_s=0.0, sync_off_dur_s=24.0, sync_off_rc=1, failover_start_s=24.0, failover_dur_s=23.7, failover_rc=0, rejoin_start_s=150.2, rejoin_dur_s=35.3, rejoin_rc=0, sync_on_start_s=185.5, sync_on_dur_s=15.7, sync_on_rc=1, heal_s=150.2, full_state_s=201.3, shard1_hold_gap_s=43.4, shard1_gap_from_s=-0.1, shard1_gap_to_s=43.3, shard2_hold_gap_s=1.0, shard2_gap_from_s=117.9, shard2_gap_to_s=118.9, dc-a_err_pct_partition=5.5, dc-a_ok_vs_before_pct=202.6, dc-b_err_pct_partition=100.0, dc-b_ok_vs_before_pct=0.0, dc-c_err_pct_partition=23.7, dc-c_ok_vs_before_pct=174.9, queue_join_err_pct_partition=11.2, search_err_pct_partition=0.0, checker_fail=0, lost_tickets=0
+
+[2026-12-09 00:49:53] повтор 2/3: розділ dc-b
+[2026-12-09 00:49:57] підготовка: плановий failover шарда 1 на dc-b
+failover: promote 100.98.93.120:15433 за 2820 мс
+failover: citus_update_node за 1209 мс
+failover: ПРОСТІЙ шарда 1 17329 мс (від старту скрипта до першого успішного запиту через coordinator)
+[2026-12-09 00:55:07] мережа dc-b повернулась через 150 с
+failover: rejoin за 31445 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+lost_shard=1, requests=28579, errors=3919, sync_off_start_s=0.0, sync_off_dur_s=23.2, sync_off_rc=1, failover_start_s=23.2, failover_dur_s=23.2, failover_rc=0, rejoin_start_s=151.0, rejoin_dur_s=36.2, rejoin_rc=0, sync_on_start_s=187.2, sync_on_dur_s=20.2, sync_on_rc=0, heal_s=150.9, full_state_s=207.4, shard1_hold_gap_s=156.6, shard1_gap_from_s=0.0, shard1_gap_to_s=156.6, shard2_hold_gap_s=0.8, shard2_gap_from_s=8.9, shard2_gap_to_s=9.7, dc-a_err_pct_partition=11.6, dc-a_ok_vs_before_pct=194.5, dc-b_err_pct_partition=97.0, dc-b_ok_vs_before_pct=0.3, dc-c_err_pct_partition=24.0, dc-c_ok_vs_before_pct=174.5, queue_join_err_pct_partition=11.2, search_err_pct_partition=0.0, checker_fail=0, lost_tickets=0
+
+[2026-12-09 00:57:58] повтор 3/3: розділ dc-b
+[2026-12-09 00:58:02] підготовка: плановий failover шарда 1 на dc-b
+failover: promote 100.98.93.120:15433 за 2764 мс
+failover: citus_update_node за 1297 мс
+failover: ПРОСТІЙ шарда 1 17845 мс (від старту скрипта до першого успішного запиту через coordinator)
+[2026-12-09 01:03:16] мережа dc-b повернулась через 151 с
+failover: rejoin за 31116 мс: dc-b_shard_standby streaming async
+checker FAIL: 0
+lost_shard=1, requests=28246, errors=2746, sync_off_start_s=0.0, sync_off_dur_s=24.0, sync_off_rc=1, failover_start_s=24.0, failover_dur_s=23.8, failover_rc=0, rejoin_start_s=151.1, rejoin_dur_s=35.5, rejoin_rc=0, sync_on_start_s=186.7, sync_on_dur_s=16.6, sync_on_rc=1, heal_s=151.1, full_state_s=203.2, shard1_hold_gap_s=41.8, shard1_gap_from_s=-0.1, shard1_gap_to_s=41.7, shard2_hold_gap_s=1.6, shard2_gap_from_s=11.7, shard2_gap_to_s=13.3, dc-a_err_pct_partition=5.0, dc-a_ok_vs_before_pct=211.3, dc-b_err_pct_partition=97.9, dc-b_ok_vs_before_pct=0.2, dc-c_err_pct_partition=8.1, dc-c_ok_vs_before_pct=209.9, queue_join_err_pct_partition=10.6, search_err_pct_partition=0.0, checker_fail=0, lost_tickets=0
+
+[2026-12-09 01:05:36] готово: results/E7/dc-b/summary_runs.md

@@ -1,0 +1,10 @@
+[2026-12-09 01:15:12] повтор 1/1: розділ dc-a
+failover: promote 100.119.205.67:25433 за 2831 мс
+failover: citus_update_node за 1355 мс
+failover: ПРОСТІЙ шарда 2 18003 мс (від старту скрипта до першого успішного запиту через coordinator)
+[2026-12-09 01:19:45] мережа dc-a повернулась через 151 с
+failover: rejoin за 32758 мс: dc-a_shard_standby streaming async
+checker FAIL: 0
+lost_shard=2, requests=20765, errors=3113, sync_off_start_s=0.0, sync_off_dur_s=24.4, sync_off_rc=1, failover_start_s=24.4, failover_dur_s=25.0, failover_rc=0, rejoin_start_s=151.1, rejoin_dur_s=38.2, rejoin_rc=0, sync_on_start_s=189.3, sync_on_dur_s=21.3, sync_on_rc=0, heal_s=151.1, full_state_s=210.6, shard1_hold_gap_s=151.2, shard1_gap_from_s=0.2, shard1_gap_to_s=151.3, shard2_hold_gap_s=151.4, shard2_gap_from_s=-0.0, shard2_gap_to_s=151.4, dc-a_err_pct_partition=97.0, dc-a_ok_vs_before_pct=0.3, dc-b_err_pct_partition=89.5, dc-b_ok_vs_before_pct=2.5, dc-c_err_pct_partition=89.9, dc-c_ok_vs_before_pct=2.4, queue_join_err_pct_partition=91.1, search_err_pct_partition=50.0, checker_fail=0, lost_tickets=0
+
+[2026-12-09 01:22:05] готово: results/E7/dc-a/summary_runs.md

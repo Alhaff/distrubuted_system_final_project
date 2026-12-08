@@ -1,6 +1,6 @@
 #!/bin/sh
 # Failover шарда N (E6, ARCHITECTURE.md 6.3).
-#   tools/failover.sh <N> [--no-kill] [--no-rejoin]
+#   tools/failover.sh <N> [--no-kill] [--no-rejoin] | <N> --rejoin-only
 # Поточний primary шарда N беремо з pg_dist_node coordinator-а (N-та група workers за groupid), standby -
 # друга адреса пари SHARD_<N>_PRIMARY_ADDR / SHARD_<N>_STANDBY_ADDR з plan.py. Так скрипт працює і для
 # повторного failover назад.
@@ -23,7 +23,7 @@ case "$N" in ''|*[!0-9]*) echo "використання: $0 <N шарда> [--n
 shift
 KILL=1; REJOIN=1
 for a in "$@"; do
-  case "$a" in --no-kill) KILL=0 ;; --no-rejoin) REJOIN=0 ;; *) echo "невідомий аргумент $a" >&2; exit 2 ;; esac
+  case "$a" in --no-kill) KILL=0 ;; --no-rejoin) REJOIN=0 ;; --rejoin-only) REJOIN=only ;; *) echo "невідомий аргумент $a" >&2; exit 2 ;; esac
 done
 ms() { date +%s%3N; }
 # wait_until <секунд> <опис> <команда...>: повторює команду раз на 0.2 с
@@ -48,12 +48,19 @@ row=$(sql "SELECT nodeid || ' ' || groupid || ' ' || nodename || ':' || nodeport
 set -- $row; NODEID=$1; GROUP=$2; PRIMARY=$3
 A=$(plan_get "SHARD_${N}_PRIMARY_ADDR"); B=$(plan_get "SHARD_${N}_STANDBY_ADDR")
 case "$PRIMARY" in "$A") STANDBY=$B ;; "$B") STANDBY=$A ;; *) echo "failover: $PRIMARY не з пари $A / $B" >&2; exit 1 ;; esac
+OLD_CTR=""
+if [ "$REJOIN" = only ]; then
+  # --rejoin-only (E7): failover уже зроблено з --no-rejoin, поки хост старого primary був недоступний. Новий primary
+  # з метаданих, старий = друга адреса пари; він міг весь цей час працювати як primary (split brain), тому
+  # rejoin через pg_basebackup з нуля, а його зміни після failover відкидаються.
+  STANDBY=$PRIMARY; PRIMARY=$( [ "$STANDBY" = "$A" ] && echo "$B" || echo "$A" )
+  echo "failover: лише rejoin $PRIMARY як standby $STANDBY"
+else
 echo "failover: шард $N (groupid $GROUP, nodeid $NODEID): primary $PRIMARY, standby $STANDBY"
 [ "$(sql_at "$STANDBY" "SELECT pg_is_in_recovery()")" = t ] || { echo "failover: $STANDBY не standby" >&2; exit 1; }
 echo "failover: lag standby $(sql_at "$STANDBY" "SELECT coalesce(pg_wal_lsn_diff(pg_last_wal_receive_lsn(), pg_last_wal_replay_lsn()), 0)") B, останній replay $(sql_at "$STANDBY" "SELECT pg_last_xact_replay_timestamp()")"
 
 T0=$(ms)
-OLD_CTR=""
 if [ "$KILL" = 1 ]; then
   OLD_CTR=$(container_of "$PRIMARY")
   [ -n "$OLD_CTR" ] || { echo "failover: не знайшов контейнер з портом ${PRIMARY##*:}" >&2; exit 1; }
@@ -80,8 +87,8 @@ wait_until 60 "шарди seat_inventory через coordinator" all_shards
 echo "failover: усі $total шардів seat_inventory відповідають (перевірка $(since "$T3"))"
 echo "failover: ПРОСТІЙ шарда $N $(since "$T0") (від $( [ "$KILL" = 1 ] && echo kill || echo старту скрипта) до першого успішного запиту через coordinator)"
 sql "SELECT 'failover: pg_dist_node ' || string_agg(groupid || '=' || nodename || ':' || nodeport, ' ' ORDER BY groupid) FROM pg_dist_node WHERE noderole = 'primary'"
-
 [ "$REJOIN" = 1 ] || exit 0
+fi
 OLD_CTR=${OLD_CTR:-$(container_of "$PRIMARY")}
 [ -n "$OLD_CTR" ] || { echo "failover: rejoin: контейнер $PRIMARY не знайдено"; exit 0; }
 T4=$(ms)

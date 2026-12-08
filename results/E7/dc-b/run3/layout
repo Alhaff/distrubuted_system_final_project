@@ -1,0 +1,4 @@
+розклад: шард 1 primary 100.119.205.67:25434; шард 2 primary 100.98.93.120:15434; 
+100.104.24.26:35432  synchronous_standby_names='*'  dc-a_coord_standby=sync
+100.119.205.67:25434  synchronous_standby_names='*'  dc-a_shard_primary=sync
+100.98.93.120:15434  synchronous_standby_names='*'  dc-b_shard_primary=sync
