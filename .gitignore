@@ -1,0 +1,10 @@
+deploy/hosts/*.env
+__pycache__/
+CLAUDE.md
+GENERATION_PLAN.md
+PIC_Project.zip
+Сервіс бронювання квитків Укрзалізниці під піковим навантаженням*
+diagrams
+.venv/
+deploy/hosts/prometheus/
+data/osm/raw/

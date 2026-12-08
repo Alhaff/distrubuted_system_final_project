@@ -20,10 +20,13 @@ PostgreSQL: users, seat_inventory, seat_inventory_tw через COPY.
     MONGO_DIRECT (1 = directConnection, потрібно з хоста: члени rs0 записані як host.containers.internal)
 """
 import argparse
+import json
+import math
 import os
 import random
 import sys
 import time
+from pathlib import Path
 from datetime import date, datetime, time as dtime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
@@ -33,41 +36,43 @@ TRAINS = 100
 USERS = 100_000
 HOT_TRIPS = [129, 229, 329, 429, 529]
 
-# _id, назва, широта, довгота
-STATIONS = [
-    ("KYIV", "Київ-Пасажирський", 50.44, 30.49), ("LVIV", "Львів", 49.84, 23.99),
-    ("ODESA", "Одеса-Головна", 46.47, 30.74), ("KHARKIV", "Харків-Пасажирський", 49.99, 36.21),
-    ("DNIPRO", "Дніпро-Головний", 48.48, 35.01), ("ZAPORIZHZHIA", "Запоріжжя-1", 47.83, 35.17),
-    ("VINNYTSIA", "Вінниця", 49.23, 28.47), ("KHMELNYTSKYI", "Хмельницький", 49.42, 26.98),
-    ("TERNOPIL", "Тернопіль", 49.55, 25.59), ("IVANO_FRANKIVSK", "Івано-Франківськ", 48.92, 24.71),
-    ("UZHHOROD", "Ужгород", 48.62, 22.29), ("CHERNIVTSI", "Чернівці", 48.27, 25.94),
-    ("RIVNE", "Рівне", 50.62, 26.25), ("LUTSK", "Луцьк", 50.75, 25.34),
-    ("ZHYTOMYR", "Житомир", 50.25, 28.66), ("CHERNIHIV", "Чернігів", 51.49, 31.29),
-    ("SUMY", "Суми", 50.91, 34.80), ("POLTAVA", "Полтава-Київська", 49.59, 34.55),
-    ("KREMENCHUK", "Кременчук", 49.07, 33.42), ("CHERKASY", "Черкаси", 49.44, 32.06),
-    ("KROPYVNYTSKYI", "Кропивницький", 48.51, 32.26), ("MYKOLAIV", "Миколаїв", 46.97, 32.00),
-    ("KHERSON", "Херсон", 46.64, 32.61), ("KRYVYI_RIH", "Кривий Ріг-Головний", 47.91, 33.39),
-    ("KAMIANSKE", "Кам'янське", 48.51, 34.61), ("NIKOPOL", "Нікополь", 47.57, 34.40),
-    ("MUKACHEVO", "Мукачево", 48.44, 22.72), ("KOLOMYIA", "Коломия", 48.53, 25.04),
-    ("DROHOBYCH", "Дрогобич", 49.35, 23.50), ("STRYI", "Стрий", 49.26, 23.85),
-    ("KOVEL", "Ковель", 51.21, 24.71), ("SARNY", "Сарни", 51.34, 26.60),
-    ("KOROSTEN", "Коростень", 50.95, 28.64), ("BERDYCHIV", "Бердичів", 49.89, 28.60),
-    ("KOZIATYN", "Козятин-1", 49.71, 28.83), ("FASTIV", "Фастів-1", 50.08, 29.92),
-    ("BILA_TSERKVA", "Біла Церква", 49.80, 30.11), ("UMAN", "Умань", 48.75, 30.22),
-    ("ZHMERYNKA", "Жмеринка", 49.04, 28.11), ("PODILSK", "Подільськ", 47.75, 29.53),
-    ("KONOTOP", "Конотоп", 51.24, 33.20), ("NIZHYN", "Ніжин", 51.05, 31.89),
-    ("PRYLUKY", "Прилуки", 50.59, 32.39), ("LUBNY", "Лубни", 50.02, 33.00),
-    ("MYRHOROD", "Миргород", 49.97, 33.61), ("LOZOVA", "Лозова", 48.89, 36.32),
-    ("PAVLOHRAD", "Павлоград", 48.53, 35.87), ("IZIUM", "Ізюм", 49.21, 37.26),
-    ("KUPIANSK", "Куп'янськ", 49.71, 37.62), ("SHEPETIVKA", "Шепетівка", 50.18, 27.06),
-]
-assert len(STATIONS) == 50
+# Станції й маршрути з OpenStreetMap (© OpenStreetMap contributors, ODbL): знімок у data/osm/, його робить
+# tools/osm_export.py. 50 головних станцій зберегли старі коди (KYIV, LVIV, ...), решта коди з транслітерації.
+OSM_DIR = Path(__file__).resolve().parent / "osm"
+STATIONS = [(s["code"], s["name"], s["lat"], s["lon"])
+            for s in json.loads((OSM_DIR / "stations.json").read_text())["stations"]]
+COORDS = {c: (la, lo) for c, _, la, lo in STATIONS}
+SPEED_KMH = 70          # середня швидкість між зупинками
+WINDING = 1.2           # колія довша за пряму між станціями
+STOP_MIN = 3            # стоянка на проміжній станції
+MIN_ROUTE_KM = 100      # коротші маршрути (приміські за суттю) не беремо
 
-# Перші потяги мають фіксовані популярні маршрути (гарячі рейси 1..5), решта випадкові
+
+def km(a: str, b: str) -> float:
+    (la1, lo1), (la2, lo2) = COORDS[a], COORDS[b]
+    p = math.pi / 180
+    h = math.sin((la2 - la1) * p / 2) ** 2 + math.cos(la1 * p) * math.cos(la2 * p) * math.sin((lo2 - lo1) * p / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def in_crimea(code: str) -> bool:
+    """Станції Криму лишаються в каталозі, але маршрутів через Крим УЗ зараз не має."""
+    la, lo = COORDS[code]
+    return la < 46.2 and 32.4 < lo < 36.7
+
+
+# Маршрути далекого сполучення: без приміських, без Криму, від MIN_ROUTE_KM; однакові послідовності один раз
+OSM_ROUTES = []
+for _r in json.loads((OSM_DIR / "routes.json").read_text())["routes"]:
+    _st = _r["stations"]
+    if _r["passenger"] != "suburban" and (_r["passenger"] or len(_st) >= 3) and _st not in OSM_ROUTES \
+            and not any(in_crimea(c) for c in _st) and sum(km(a, b) for a, b in zip(_st, _st[1:])) >= MIN_ROUTE_KM:
+        OSM_ROUTES.append(_st)
+
+# Перші потяги мають фіксовані популярні маршрути (гарячі рейси 1..5), решта з OSM_ROUTES
 FIXED_ROUTES = [("KYIV", "LVIV"), ("KYIV", "ODESA"), ("KYIV", "KHARKIV"), ("LVIV", "KYIV"),
                 ("KYIV", "DNIPRO"), ("ODESA", "KYIV"), ("KHARKIV", "KYIV"), ("LVIV", "ODESA"),
                 ("KYIV", "UZHHOROD"), ("DNIPRO", "LVIV")]
-
 # Склад потяга: (вагони, клас, layout_id, місць, ціна)
 CONSIST = [(range(1, 2), "СВ", "sv_18", 18, 1800),
            (range(2, 7), "К", "kupe_36", 36, 900),
@@ -98,44 +103,55 @@ def wagon_layouts() -> list[dict]:
 
 
 def gen_trains(seed: int) -> list[dict]:
-    """Розклад потягів. Один rng на весь генератор, порядок викликів фіксований."""
+    """Розклад потягів. Один rng на весь генератор, порядок викликів фіксований.
+    Потяги 1..10: FIXED_ROUTES, зупинки з найкоротшого маршруту OSM з тими самими кінцями (якщо є).
+    Далі маршрути OSM у випадковому порядку; якщо їх забракне, випадкові пари кінцевих станцій OSM без зупинок.
+    Тривалість з відстані: сума відрізків x WINDING / SPEED_KMH + STOP_MIN на кожну проміжну станцію."""
     rng = random.Random(seed)
-    ids = [s[0] for s in STATIONS]
+    route_km = lambda r: sum(km(a, b) for a, b in zip(r, r[1:]))
+    by_ends = {}
+    for r in sorted(OSM_ROUTES, key=route_km):   # найкоротший маршрут з такими кінцями
+        by_ends.setdefault((r[0], r[-1]), r)
+    fixed = [by_ends.get(fr, list(fr)) for fr in FIXED_ROUTES]
+    rest = [r for r in OSM_ROUTES if r not in fixed]
+    rng.shuffle(rest)
+    ends = sorted({c for r in OSM_ROUTES for c in (r[0], r[-1])})
     trains = []
     for train_id in range(1, TRAINS + 1):
         letter = rng.choice("КП")
-        if train_id <= len(FIXED_ROUTES):
-            frm, to = FIXED_ROUTES[train_id - 1]
+        if train_id <= len(fixed):
+            route = fixed[train_id - 1]
+        elif rest:
+            route = rest.pop()
         else:
-            frm, to = rng.sample(ids, 2)
-        middle = [s for s in ids if s not in (frm, to)]
-        stops = rng.sample(middle, rng.randint(0, 4))
+            route = rng.sample(ends, 2)
+        legs = [km(a, b) * WINDING / SPEED_KMH * 60 for a, b in zip(route, route[1:])]
         dep_min = rng.randint(0, 23 * 60 + 59)       # відправлення в межах доби, за Києвом
-        dur_min = rng.randint(4 * 60, 14 * 60)
-        trains.append({"train_id": train_id, "train_no": f"{train_id:03d}{letter}", "from": frm,
-                       "to": to, "stops": stops, "dep_min": dep_min, "dur_min": dur_min})
+        trains.append({"train_id": train_id, "train_no": f"{train_id:03d}{letter}", "route": route,
+                       "legs_min": [round(x) + (STOP_MIN if i else 0) for i, x in enumerate(legs)],
+                       "dep_min": dep_min})
     return trains
 
 
 def trip_doc(train: dict, day: int, start: date) -> dict:
     local_day = start + timedelta(days=day)
     dep = datetime.combine(local_day, dtime(), KYIV_TZ) + timedelta(minutes=train["dep_min"])
-    arr = dep + timedelta(minutes=train["dur_min"])
-    route = [train["from"], *train["stops"], train["to"]]
-    leg = timedelta(minutes=train["dur_min"]) / (len(route) - 1)
-    stops = []
+    route = train["route"]
+    stops, t = [], dep
     for i, st in enumerate(route):
-        t = dep + leg * i
+        if i:
+            t += timedelta(minutes=max(train["legs_min"][i - 1], 5))
         stops.append({
             "station": st,
-            "arr": None if i == 0 else t.astimezone(timezone.utc),
-            "dep": None if i == len(route) - 1 else (t + timedelta(minutes=0 if i == 0 else 2)).astimezone(timezone.utc),
+            "arr": None if i == 0 else (t - timedelta(minutes=0 if i == len(route) - 1 else STOP_MIN)).astimezone(timezone.utc),
+            "dep": None if i == len(route) - 1 else t.astimezone(timezone.utc),
         })
+    arr = t
     sale_opens = datetime.combine(start, dtime(8, 0), KYIV_TZ)
     return {
         "_id": train["train_id"] * 100 + day,
         "train_id": train["train_id"], "train_no": train["train_no"],
-        "from": train["from"], "to": train["to"], "stops": stops,
+        "from": route[0], "to": route[-1], "stops": stops,
         "departure": dep.astimezone(timezone.utc), "arrival": arr.astimezone(timezone.utc),
         "date": local_day.isoformat(),
         "sale_opens_at": sale_opens.astimezone(timezone.utc),

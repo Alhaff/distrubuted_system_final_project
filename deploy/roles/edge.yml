@@ -17,11 +17,14 @@ services:
     environment:
       DC_NAME: ${DC_NAME}
       ADMISSION: ${ADMISSION:-on}
+      DCS: ${DCS}                                              # S14a: /ui/config.json
+      PROMETHEUS_ADDR: ${PROMETHEUS_ADDR:-127.0.0.1:9}         # S14a: /prom/ (без ролі obs: 503)
     volumes:
       - ../../infra/nginx/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro,z
       - ../../infra/nginx/admission.envsh:/docker-entrypoint.d/05-admission.envsh:ro,z
       - ../../infra/nginx/routes-watch.sh:/docker-entrypoint.d/40-routes-watch.sh:ro,z
       - routes:/etc/nginx/routes:ro
+      - ../../ui:/usr/share/nginx/ui:ro,z                      # S14a: демо-UI на /ui/
     ports:
       - "${EDGE_PORT}:8080"
     networks: [dc]

@@ -9,6 +9,11 @@
 # без таблиці або рейс свого DC обслуговує локальний Booking API (без циклу). Пошук і черга локальні.
 # real_ip: клієнтська адреса з X-Forwarded-For від довірених приватних мереж (балансувальник, k6, сусідній
 # DC), щоб limit_req рахував клієнта, а не nginx іншого DC чи генератор навантаження.
+# S14a: демо-UI. /ui/ віддає статичні файли (ui/ у репозиторії), /ui/config.json дає DC_NAME і DCS.
+# Інші DC сторінка читає через /dc/<name>/ свого nginx (лише GET /healthz і /api/trips/*, upstream edge_<dc>
+# від router), Prometheus через /prom/api/v1/query (PROMETHEUS_ADDR). Одне джерело (origin), без CORS,
+# тож сторінку можна відкрити й через один публічний вхід. X-Served-DC у кожній відповіді: DC, що її
+# обробив (для hold, переадресованого в DC шарда, це DC шарда).
 
 set_real_ip_from 10.0.0.0/8;
 set_real_ip_from 172.16.0.0/12;
@@ -65,6 +70,18 @@ map "$http_x_routed_from|$trip_dc" $routed_to_dc {
     "~^\|(?<rdc2>.+)$"   $rdc2;
 }
 
+# S14a: X-Served-DC з upstream (інший DC через edge_<dc> або /dc/), інакше свій
+map $upstream_http_x_served_dc $served_dc {
+    ""       ${DC_NAME};
+    default  $upstream_http_x_served_dc;
+}
+
+# S14a: /dc/<name>/... на свій nginx для свого DC, інакше на edge_<name> (upstreams.conf від router)
+map $proxy_dc $proxy_dc_upstream {
+    "${DC_NAME}"  127.0.0.1:8080;
+    default       edge_$proxy_dc;
+}
+
 map $booking_upstream $routed_from_hdr {
     booking  "";
     default  ${DC_NAME};
@@ -87,6 +104,11 @@ upstream admission {
     keepalive 32;
 }
 
+# S14a: Prometheus ролі obs (адреса хоста з .env, ім'я резолвиться при старті nginx)
+upstream prometheus {
+    server ${PROMETHEUS_ADDR} max_fails=0;
+}
+
 upstream search {
     server search-api-1:8000;
     server search-api-2:8000;
@@ -107,6 +129,9 @@ server {
     proxy_set_header X-Routed-From $routed_from_hdr;   # порожнє значення не надсилається
     proxy_connect_timeout 2s;
     proxy_read_timeout 30s;   # оплата: до PAYMENT_ATTEMPTS x PAYMENT_TIMEOUT_S
+
+    proxy_hide_header X-Served-DC;
+    add_header X-Served-DC $served_dc always;   # S14a; локації з власним add_header повторюють його
 
     # Відповіді, які генерує сам nginx, у форматі ErrorResponse (openapi.yaml)
     error_page 401 = @admission_required;
@@ -149,6 +174,47 @@ server {
         proxy_pass http://search;
     }
 
+    # ---------------------------------------------------------------- S14a: демо-UI
+    # Відносний Location: інакше nginx підставить свій порт 8080, а не опублікований x8080 чи публічний вхід
+    absolute_redirect off;
+
+    location = / {
+        return 302 /ui/;
+    }
+
+    location = /ui {
+        return 302 /ui/;
+    }
+
+    location = /ui/config.json {
+        expires -1;
+        return 200 '{"dc":"${DC_NAME}","dcs":"${DCS}"}\n';
+    }
+
+    location /ui/ {
+        alias /usr/share/nginx/ui/;
+        index index.html;
+        default_type text/html;
+        expires -1;
+    }
+
+    location ~ ^/dc/(?<proxy_dc>[a-z0-9-]+)(?<proxy_path>/healthz|/api/trips/[0-9]+(/wagons/[0-9]+/seats)?)$ {
+        limit_except GET { deny all; }
+        limit_req zone=perip burst=100 nodelay;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 3s;
+        proxy_pass http://$proxy_dc_upstream$proxy_path;
+    }
+
+    location = /prom/api/v1/query {
+        limit_except GET { deny all; }
+        limit_req zone=perip burst=100 nodelay;
+        proxy_connect_timeout 1s;
+        proxy_read_timeout 3s;
+        rewrite ^/prom(/.*)$ $1 break;
+        proxy_pass http://prometheus;
+    }
+
     location / {
         return 404 '{"code":"NOT_FOUND","message":"no route"}\n';
     }
@@ -159,11 +225,13 @@ server {
 
     location @rate_limited {
         add_header Retry-After 1 always;
+        add_header X-Served-DC $served_dc always;
         return 429 '{"code":"RATE_LIMITED","message":"too many requests","retry_after_s":1}\n';
     }
 
     location @unavailable {
         add_header Retry-After 1 always;
+        add_header X-Served-DC $served_dc always;
         return 503 '{"code":"SHARD_UNAVAILABLE","message":"upstream unavailable","retry_after_s":1}\n';
     }
 }

@@ -243,6 +243,9 @@ def shared_env(inv: dict, dcs: list[dict]) -> dict:
         env["EDGE_REDIS_ADDRS"] = ",".join(edge_redis)
     if s := first(dcs, "services"):
         env["PAYMENT_ADDR"] = addr(s, "PAYMENT_PORT")
+    # S14a: демо-UI читає Prometheus через /prom/ свого nginx (смужка стану)
+    if o := first(dcs, "obs"):
+        env["PROMETHEUS_ADDR"] = addr(o, "PROMETHEUS_PORT")
     return env
 
 

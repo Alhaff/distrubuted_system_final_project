@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UZ Booking: квитки</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="book">
+<header class="topbar">
+  <a class="brand" href="#/">UZ Booking</a>
+  <nav>
+    <a href="#/" id="nav-buy">Купити квиток</a>
+    <a href="#/mine" id="nav-mine">Мої квитки</a>
+  </nav>
+  <button id="tech-toggle" class="tech-toggle" title="Що відбувається в DC під час покупки">Під капотом</button>
+  <div class="who">користувач <b id="who"></b> <button class="link" id="who-change">змінити</button></div>
+</header>
+
+<div class="layout">
+<div class="main-col">
+<section id="view-buy">
+  <form id="search" class="search card">
+    <div class="field ac">
+      <label for="from">Звідки</label>
+      <input id="from" autocomplete="off" placeholder="Київ-Пасажирський" required>
+      <ul class="ac-list" hidden></ul>
+    </div>
+    <button type="button" id="swap" class="swap" title="Поміняти місцями">&#8646;</button>
+    <div class="field ac">
+      <label for="to">Куди</label>
+      <input id="to" autocomplete="off" placeholder="Львів-Головний" required>
+      <ul class="ac-list" hidden></ul>
+    </div>
+    <div class="field">
+      <label for="date">Дата</label>
+      <input id="date" type="date" required>
+    </div>
+    <button class="primary big">Знайти</button>
+  </form>
+  <div class="popular muted" id="popular"></div>
+
+  <ol class="steps" id="steps">
+    <li data-step="train">Потяг</li><li data-step="seats">Місця</li><li data-step="pass">Пасажири</li><li data-step="pay">Оплата</li>
+  </ol>
+
+  <div id="days" class="days" hidden></div>
+  <div id="trains"></div>
+
+  <section id="seats-view" hidden>
+    <div id="trip-head" class="card trip-head"></div>
+    <div id="class-tabs" class="tabs"></div>
+    <div id="wagons"></div>
+  </section>
+
+  <section id="checkout" class="card" hidden></section>
+</section>
+
+<section id="view-mine" hidden>
+  <h2>Мої квитки і бронювання</h2>
+  <p class="muted">Замовлення, зроблені з цього браузера для поточного користувача. Стан читається з primary шарда рейсу.</p>
+  <div id="mine"></div>
+</section>
+
+<div id="selbar" class="selbar" hidden></div>
+</div>
+
+<aside id="tech" class="tech" hidden>
+  <h3>Дата-центри</h3>
+  <div id="t-dcs"></div>
+  <h3>Сховища</h3>
+  <div id="t-prom" class="muted">очікування</div>
+  <h3>Узгодженість між DC</h3>
+  <div id="t-cons"></div>
+  <h3>Запити <small class="muted">код, шлях, DC, що обробив, час</small></h3>
+  <ol id="t-log" class="tlog"></ol>
+</aside>
+</div>
+<div id="served" class="served muted" title="останній запит: код, DC, що обробив, час"></div>
+<footer class="muted">Станції й маршрути: © OpenStreetMap contributors, ODbL. Навчальний прототип, квитки не справжні.</footer>
+
+<script src="common.js"></script>
+<script src="tech.js"></script>
+<script src="book.js"></script>
+</body>
+</html>
