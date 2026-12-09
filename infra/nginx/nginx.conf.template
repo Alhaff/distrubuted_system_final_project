@@ -146,7 +146,26 @@ server {
     location /api/booking/ {
         limit_req zone=perip burst=100 nodelay;
         auth_request ${ADMISSION_AUTH};
+        proxy_connect_timeout 1s;
         proxy_pass http://$booking_upstream;   # booking або edge_<dc> (S10)
+        # E7: edge DC шарда недосяжний (502 connect refused, 504 тайм-аут), або таблиця маршрутів застаріла.
+        # Booking API будь-якого DC виконує hold будь-якого рейсу через Citus, тож запасний шлях
+        # локальний. Повтор безпечний: hold і оплата з Idempotency-Key. error_page у location замінює
+        # успадковані, тому 401, 429 і 500, 503 повторено.
+        recursive_error_pages on;
+        error_page 401 = @admission_required;
+        error_page 429 = @rate_limited;
+        error_page 500 503 = @unavailable;
+        error_page 502 504 = @booking_local;
+    }
+
+    # proxy_set_header тут не задаємо: інакше пропадуть успадковані з server (Host, X-DC, Connection).
+    # Помилка і локального Booking API: server-рівневий error_page дає 503 SHARD_UNAVAILABLE.
+    location @booking_local {
+        recursive_error_pages on;
+        add_header X-Booking-Fallback 1 always;
+        add_header X-Served-DC $served_dc always;
+        proxy_pass http://booking;
     }
 
     location /api/queue/ {

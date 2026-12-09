@@ -22,11 +22,21 @@
     ADMIT_RATE                 користувачів/с на всю систему, 100
     ADMISSION_SECRET           ключ HMAC, однаковий у всіх DC (обов'язковий)
     ADMISSION_TOKEN_TTL_S      900
+    QUEUE_FALLBACK             on (лише global): Redis черги недоступний, тимчасово локальна черга
+    QUEUE_FALLBACK_FAILS, QUEUE_RECOVER_OKS   2 і 5 тактів по 1 с: коли перемикатись і коли повертатись
+
+Аварійний режим (E7: Redis глобальної черги жив на dc-a, і втрата dc-a зупиняла вхід у всій системі).
+Якщо глобальний Redis не відповідає (2 такти поспіль або помилка запиту), екземпляр переходить на
+локальний REDIS_ADDR з часткою ADMIT_RATE / кількість DC, як у per-dc. Справедливість між DC тимчасово
+втрачається, продаж триває. Щотакту PING глобального; після 5 успішних повертаємось. Користувач, якого
+нова черга не знає, при /status потрапляє в неї заново (5 хв після перемикання), а не отримує 404.
+Видно з admission_admit_rate (падає до частки DC) і з логу.
 """
 import asyncio
 import base64
 import hashlib
 import hmac
+import logging
 import math
 import os
 import time
@@ -61,10 +71,18 @@ SECRET = env("ADMISSION_SECRET", "").encode()
 if not SECRET:
     raise SystemExit("ADMISSION_SECRET не задано (спільний ключ HMAC з .env)")
 REDIS_ADDR = env("REDIS_QUEUE_ADDR" if QUEUE_MODE == "global" else "REDIS_ADDR", "127.0.0.1:16379")
+LOCAL_ADDR = env("REDIS_ADDR", "")
+FALLBACK = (QUEUE_MODE == "global" and env("QUEUE_FALLBACK", "on") == "on"
+            and bool(LOCAL_ADDR) and LOCAL_ADDR != REDIS_ADDR)
+FAIL_AFTER = int(env("QUEUE_FALLBACK_FAILS", "2"))
+RECOVER_AFTER = int(env("QUEUE_RECOVER_OKS", "5"))
+REJOIN_GRACE_MS = 300_000
 LEADER_KEY = "admission:leader"
 LEADER_TTL_MS = 3000
 TICK_S = 1.0
 INSTANCE = f"{DC}-{uuid.uuid4().hex[:8]}"
+
+log = logging.getLogger("admission")
 
 SALE_PATTERN = r"^[A-Za-z0-9_-]{1,64}$"
 
@@ -145,10 +163,63 @@ return 0
 """
 
 
-def connect() -> aioredis.Redis:
-    host, _, port = REDIS_ADDR.rpartition(":")
+def connect(addr: str = None) -> aioredis.Redis:
+    host, _, port = (addr or REDIS_ADDR).rpartition(":")
     return aioredis.Redis(host=host, port=int(port), socket_timeout=1, socket_connect_timeout=1,
                           decode_responses=True)
+
+
+class Queue:
+    """Який Redis зараз обслуговує чергу: глобальний або (аварійно) локальний."""
+
+    def __init__(self, main: aioredis.Redis, local: aioredis.Redis | None):
+        self.main, self.local = main, local
+        self.degraded = False
+        self.fails = 0
+        self.oks = 0
+        self.switched_ms = 0
+
+    def active(self) -> aioredis.Redis:
+        return self.local if self.degraded else self.main
+
+    def rate(self) -> float:
+        return ADMIT_RATE / N_DCS if self.degraded else ADMIT_RATE
+
+    def switch(self, degraded: bool) -> None:
+        if degraded == self.degraded or (degraded and self.local is None):
+            return
+        self.degraded, self.fails, self.oks = degraded, 0, 0
+        self.switched_ms = clock_ms()
+        m.admit_rate.labels(DC).set(self.rate())
+        log.warning("черга: %s (rate %.2f/с)", "глобальний Redis недоступний, локальна черга " + LOCAL_ADDR
+                    if degraded else "глобальний Redis знову доступний, повертаємось", self.rate())
+
+    def failed(self) -> None:
+        self.oks = 0
+        self.fails += 1
+        if not self.degraded and self.fails >= FAIL_AFTER:
+            self.switch(True)
+
+    def ok(self) -> None:
+        self.fails = 0
+        if self.degraded:
+            self.oks += 1
+            if self.oks >= RECOVER_AFTER:
+                self.switch(False)
+
+    def recently_switched(self) -> bool:
+        return self.degraded or bool(self.switched_ms and clock_ms() - self.switched_ms < REJOIN_GRACE_MS)
+
+    async def run(self, fn):
+        """Запит до активного Redis; помилка глобального одразу перемикає на локальний і повторює."""
+        r = self.active()
+        try:
+            return await fn(r)
+        except (RedisError, OSError):
+            if r is not self.main or self.local is None:
+                raise
+            self.switch(True)
+            return await fn(self.local)
 
 
 async def tick(r: aioredis.Redis, rate: float = None) -> bool:
@@ -166,13 +237,25 @@ async def tick(r: aioredis.Redis, rate: float = None) -> bool:
     return leader
 
 
-async def ticker(r: aioredis.Redis) -> None:
+async def ticker(q: Queue) -> None:
     nxt = time.monotonic()
     while True:
-        try:
-            await tick(r)
-        except (RedisError, OSError):
-            pass   # Redis черги недоступний: черга стоїть, /check працює далі
+        if q.degraded:
+            try:
+                await tick(q.local, q.rate() * TICK_S)
+            except (RedisError, OSError):
+                pass   # і локальний недоступний: черга стоїть, /check працює далі
+            try:
+                await q.main.ping()
+                q.ok()
+            except (RedisError, OSError):
+                q.failed()
+        else:
+            try:
+                await tick(q.main)
+                q.ok()
+            except (RedisError, OSError):
+                q.failed()   # без FALLBACK local=None: черга стоїть, /check працює далі
         nxt += TICK_S
         await asyncio.sleep(max(0.0, nxt - time.monotonic()))
 
@@ -181,14 +264,18 @@ async def ticker(r: aioredis.Redis) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.redis = connect()
+    app.state.local = connect(LOCAL_ADDR) if FALLBACK else None
+    app.state.q = Queue(app.state.redis, app.state.local)
     m.admit_rate.labels(DC).set(ADMIT_RATE)
-    task = asyncio.create_task(ticker(app.state.redis)) if app.state.run_ticker else None
+    task = asyncio.create_task(ticker(app.state.q)) if app.state.run_ticker else None
     try:
         yield
     finally:
         if task:
             task.cancel()
         await app.state.redis.aclose()
+        if app.state.local is not None:
+            await app.state.local.aclose()
 
 
 app = FastAPI(title="UZ Admission", lifespan=lifespan)
@@ -227,7 +314,9 @@ async def on_redis_down(_: Request, exc: RedisError):
 
 @app.get("/healthz")
 async def healthz():
-    return {"status": "ok", "dc": DC, "queue_mode": QUEUE_MODE, "admit_rate": ADMIT_RATE}
+    q = app.state.q
+    return {"status": "ok", "dc": DC, "queue_mode": QUEUE_MODE, "admit_rate": q.rate(),
+            "queue_degraded": q.degraded}
 
 
 @app.get("/metrics")
@@ -240,7 +329,8 @@ class JoinRequest(BaseModel):
     user_id: int = Field(ge=1)
 
 
-def status_body(sale_id: str, user_id: int, rank: int, admitted: float) -> dict:
+def status_body(sale_id: str, user_id: int, rank: int, admitted: float, rate: float = None) -> dict:
+    rate = ADMIT_RATE if rate is None else rate
     a = math.floor(admitted)
     body = {"sale_id": sale_id, "user_id": user_id, "admitted": rank < a,
             "position": 0 if rank < a else rank - a + 1}
@@ -248,25 +338,38 @@ def status_body(sale_id: str, user_id: int, rank: int, admitted: float) -> dict:
         body["token"], body["token_expires_at_ms"] = make_token(sale_id, user_id, clock_ms())
         body["poll_after_s"] = 0
     else:
-        body["poll_after_s"] = min(5, max(1, math.ceil(body["position"] / max(ADMIT_RATE, 0.001))))
+        body["poll_after_s"] = min(5, max(1, math.ceil(body["position"] / max(rate, 0.001))))
     return body
 
 
 @app.post("/api/queue/join")
 async def join(body: JoinRequest):
-    s = body.sale_id
-    rank, admitted = await app.state.redis.eval(
-        JOIN_LUA, 4, k_queue(s), k_seq(s), K_SALES, k_admitted(s), str(body.user_id), s)
-    return status_body(s, body.user_id, int(rank), float(admitted))
+    s, q = body.sale_id, app.state.q
+    rank, admitted = await q.run(lambda r: _join(r, s, body.user_id))
+    return status_body(s, body.user_id, int(rank), float(admitted), q.rate())
+
+
+async def _join(r: aioredis.Redis, sale_id: str, user_id: int):
+    return await r.eval(JOIN_LUA, 4, k_queue(sale_id), k_seq(sale_id), K_SALES, k_admitted(sale_id),
+                        str(user_id), sale_id)
+
+
+async def _status(r: aioredis.Redis, sale_id: str, user_id: int):
+    async with r.pipeline(transaction=False) as p:
+        rank, admitted = await p.zrank(k_queue(sale_id), str(user_id)).get(k_admitted(sale_id)).execute()
+    if rank is None and app.state.q.recently_switched():
+        # Черга щойно змінилась (аварія або повернення): ця не знає користувача, ставимо його в кінець
+        rank, admitted = await _join(r, sale_id, user_id)
+    return rank, admitted
 
 
 @app.get("/api/queue/status")
 async def status(sale_id: str = Query(pattern=SALE_PATTERN), user_id: int = Query(ge=1)):
-    async with app.state.redis.pipeline(transaction=False) as p:
-        rank, admitted = await p.zrank(k_queue(sale_id), str(user_id)).get(k_admitted(sale_id)).execute()
+    q = app.state.q
+    rank, admitted = await q.run(lambda r: _status(r, sale_id, user_id))
     if rank is None:
         return err(404, "NOT_FOUND", "not in queue, call /api/queue/join first")
-    return status_body(sale_id, user_id, int(rank), float(admitted or 0))
+    return status_body(sale_id, user_id, int(rank), float(admitted or 0), q.rate())
 
 
 @app.get("/check")
