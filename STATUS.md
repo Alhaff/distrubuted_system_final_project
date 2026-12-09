@@ -148,3 +148,16 @@ VM лишились у робочому стані: ADMISSION on global, HOLD_TT
 доповідача в кожному слайді: https://claude.ai/artifact/V9PaA5napT8SRWkmPje5f6 (приватна, ділиться власником).
 Як перевірено: числа взято з results/E*/summary.md; без довгого тире, стрілок і символу трикрапки.
 Лишилось: вичитати командою, додати діаграми з diagrams/ у звіт за потреби, сценарій демо (S15).
+
+## E7 фікси: запасний шлях nginx, локальна черга, keepalive Citus (2026-12-09)
+Зроблено: nginx віддає hold локальному Booking API, якщо DC шарда мовчить 1 с (ce3e3d2); Admission при недосяжному
+глобальному Redis веде локальну чергу з ADMIT_RATE/3 і повертається після 5 успішних ping (ce3e3d2, тести
+test_fallback.py); `citus.node_conninfo` з keepalive і tcp_user_timeout=10000 (bdbcd09); проба `tools/e7_probe.sh`.
+Як перевірено: E7 dc-b і dc-a по 1 прогону (results/E7/dc-{a,b}-fix{2,3}, summary.md). fix3: рейси втраченого
+шарда стоять 25-30 с (було 150-180 с), інші регіони 0,1-1,6 % помилок (при втраті dc-a раніше стояло все),
+failover 24 с, checker 0, втрат 0. Звіт 6.8 і 7.1 (вимога "втрата DC" тепер частково) і слайди e7, goals, lessons, end оновлено.
+Сюрпризи: worker dc-a не отримував метаданих Citus до повернення мережі; COMMIT на мертвому з'єднанні тримав
+блокування, citus_update_node чекав 571 с (розблоковано вручну `ss -K`), pg_terminate_backend не допомагав.
+На VM conninfo застосовано через ALTER SYSTEM (postgresql.auto.conf), nginx.conf.template і admission main.py
+скопійовано scp: перед `git pull` на VM потрібно `git checkout -- infra services`.
+Лишилось: автоматичний sync off (23 с з 25-30 с паузи), GeoDNS для користувачів втраченого DC.

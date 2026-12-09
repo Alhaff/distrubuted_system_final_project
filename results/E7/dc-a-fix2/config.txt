@@ -1,0 +1,19 @@
+date: 2026-12-09T16:42:23+02:00
+git: ce3e3d292ffa3925e69076e6b74caf348baea5f4 14 змінених файлів
+target: dc-a (100.98.93.120)  REPS=1 START=1 RATE=5/DC DURATION=6m PART_AT=90s PART_S=150s FOREIGN_SHARE=0.2
+розділ: iptables -t raw DROP на tailscale0 (in і out) на VM dc-a; реакція оператора одразу
+load: k6 на client (fedora), reset і seed не виконувались
+plan_cache_mode (coordinator): force_custom_plan
+--- inventory
+dcs:
+  - { name: dc-a,   host: 100.98.93.120, port_prefix: 1 }
+  - { name: dc-b,   host: 100.119.205.67, port_prefix: 2 }
+  - { name: dc-c,   host: 100.104.24.26, port_prefix: 3 }
+  - { name: client, host: 100.125.25.28, port_prefix: 4, db: false }
+--- tailscale ping з клієнта
+100.98.93.120 pong from dc-a-1 (100.98.93.120) via 74.152.49.197:41641 in 50ms
+100.119.205.67 pong from dc-b (100.119.205.67) via 74.148.50.17:41641 in 46ms
+100.104.24.26 pong from dc-c (100.104.24.26) via 51.12.48.228:41641 in 58ms
+--- розклад на старті: шард 1 primary 100.98.93.120:15433; шард 2 primary 100.98.93.120:15434; 
+--- REDIS_QUEUE_ADDR=100.98.93.120:16379 COORD_ADDR=100.104.24.26:35432 COORD_STANDBY_ADDR=100.98.93.120:15432 KAFKA_ADDR=100.104.24.26:39092
+--- rs0: 100.98.93.120:17017,100.119.205.67:27017,100.104.24.26:37017 primary 100.98.93.120:17017

@@ -1,0 +1,724 @@
+1796827341911 router dc-a last_ok_age=1 dc-a=3000
+1796827341911 router dc-c last_ok_age=4 dc-a=3000
+1796827341911 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827341911 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827347491 router dc-a last_ok_age=1 dc-a=3000
+1796827347491 router dc-c last_ok_age=5 dc-a=3000
+1796827347491 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827347491 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827352993 router dc-a last_ok_age=2 dc-a=3000
+1796827352993 router dc-c last_ok_age=0 dc-a=3000
+1796827352993 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827352993 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827358556 router dc-a last_ok_age=2 dc-a=3000
+1796827358556 router dc-c last_ok_age=1 dc-a=3000
+1796827358556 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827358556 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827364095 router dc-a last_ok_age=3 dc-a=3000
+1796827364095 router dc-c last_ok_age=1 dc-a=3000
+1796827364095 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.98.93.120:15434 
+1796827364095 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827369634 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827369634 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827369634 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827369634 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827375190 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827375190 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827375190 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827375190 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827380746 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827380746 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827380746 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827380746 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827386292 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827386292 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827386292 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827386292 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827392021 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827392021 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827392021 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827392021 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827397566 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827397566 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827397566 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827397566 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827403231 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827403231 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827403231 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827403231 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827408780 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827408780 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827408780 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827408780 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827414345 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827414345 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827414345 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827414345 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827419917 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827419917 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827419917 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827419917 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827425490 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827425490 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827425490 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827425490 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827431054 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827431054 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827431054 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827431054 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827436578 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827436578 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827436578 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827436578 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827442141 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827442141 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827442141 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827442141 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827447705 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827447705 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827447705 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827447705 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827453274 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827453274 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827453274 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827453274 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827458839 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827458839 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827458839 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827458839 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827464419 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827464419 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827464419 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827464419 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827469959 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827469959 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827469959 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827469959 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827475459 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827475459 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827475459 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827475459 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827481070 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827481070 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827481070 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827481070 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827486657 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827486657 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827486657 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827486657 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827492234 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827492234 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827492234 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827492234 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827497803 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827497803 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827497803 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827497803 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827503368 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827503368 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827503368 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827503368 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827508914 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827508914 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827508914 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827508914 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827514458 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827514458 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827514458 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827514458 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827520002 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827520002 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827520002 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827520002 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827525562 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827525562 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827525562 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827525562 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827533976 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827533976 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827533976 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827533976 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827542328 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827542328 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827542328 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827542328 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827550800 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827550800 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827550800 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827550800 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827559242 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827559242 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827559242 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827559242 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827567670 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827567670 router dc-c last_ok_age=8 dc-a=1465 dc-b=1535
+1796827567670 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827567670 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827576105 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827576105 router dc-c last_ok_age=16 dc-a=1465 dc-b=1535
+1796827576105 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827576105 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827584534 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827584534 router dc-c last_ok_age=25 dc-a=1465 dc-b=1535
+1796827584534 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827584534 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827592958 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827592958 router dc-c last_ok_age=33 dc-a=1465 dc-b=1535
+1796827592958 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827592958 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827601392 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827601392 router dc-c last_ok_age=42 dc-a=1465 dc-b=1535
+1796827601392 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827601392 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827609846 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827609846 router dc-c last_ok_age=50 dc-a=1465 dc-b=1535
+1796827609846 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827609846 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827618284 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827618284 router dc-c last_ok_age=59 dc-a=1465 dc-b=1535
+1796827618284 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827618284 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827626730 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827626730 router dc-c last_ok_age=67 dc-a=1465 dc-b=1535
+1796827626730 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827626730 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827635265 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827635265 router dc-c last_ok_age=76 dc-a=1465 dc-b=1535
+1796827635265 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827635265 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827643768 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827643768 router dc-c last_ok_age=84 dc-a=1465 dc-b=1535
+1796827643768 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827643768 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827652204 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827652204 router dc-c last_ok_age=92 dc-a=1465 dc-b=1535
+1796827652204 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827652204 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827660643 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827660643 router dc-c last_ok_age=101 dc-a=1465 dc-b=1535
+1796827660643 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827660643 pg worker-dc-a psql: error: connection to server at "100.98.93.120", port 15433 failed: timeout expired 
+1796827669104 router dc-a Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    d = json.load(sys.stdin); c = {}
+  File "/usr/lib64/python3.14/json/__init__.py", line 298, in load
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+  File "/usr/lib64/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+1796827669104 router dc-c last_ok_age=109 dc-a=1465 dc-b=1535
+1796827669104 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827669104 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827677553 router dc-a last_ok_age=156 dc-a=1465 dc-b=1535
+1796827677553 router dc-c last_ok_age=115 dc-a=1465 dc-b=1535
+1796827677553 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827677553 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827683119 router dc-a last_ok_age=162 dc-a=1465 dc-b=1535
+1796827683119 router dc-c last_ok_age=121 dc-a=1465 dc-b=1535
+1796827683119 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827683119 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827688675 router dc-a last_ok_age=167 dc-a=1465 dc-b=1535
+1796827688675 router dc-c last_ok_age=126 dc-a=1465 dc-b=1535
+1796827688675 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827688675 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827694242 router dc-a last_ok_age=173 dc-a=1465 dc-b=1535
+1796827694242 router dc-c last_ok_age=132 dc-a=1465 dc-b=1535
+1796827694242 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827694242 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827699789 router dc-a last_ok_age=179 dc-a=1465 dc-b=1535
+1796827699789 router dc-c last_ok_age=137 dc-a=1465 dc-b=1535
+1796827699789 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827699789 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827705341 router dc-a last_ok_age=184 dc-a=1465 dc-b=1535
+1796827705341 router dc-c last_ok_age=143 dc-a=1465 dc-b=1535
+1796827705341 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827705341 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827710891 router dc-a last_ok_age=190 dc-a=1465 dc-b=1535
+1796827710891 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827710891 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827710891 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827716437 router dc-a last_ok_age=195 dc-a=1465 dc-b=1535
+1796827716437 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827716437 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827716437 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827722021 router dc-a last_ok_age=201 dc-a=1465 dc-b=1535
+1796827722021 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827722021 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827722021 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827727577 router dc-a last_ok_age=206 dc-a=1465 dc-b=1535
+1796827727577 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827727577 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827727577 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827733128 router dc-a last_ok_age=212 dc-a=1465 dc-b=1535
+1796827733128 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827733128 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827733128 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827738686 router dc-a last_ok_age=217 dc-a=1465 dc-b=1535
+1796827738686 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827738686 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827738686 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827744231 router dc-a last_ok_age=223 dc-a=1465 dc-b=1535
+1796827744231 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827744231 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827744231 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827749785 router dc-a last_ok_age=229 dc-a=1465 dc-b=1535
+1796827749785 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827749785 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827749785 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827755341 router dc-a last_ok_age=234 dc-a=1465 dc-b=1535
+1796827755341 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827755341 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827755341 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827760918 router dc-a last_ok_age=240 dc-a=1465 dc-b=1535
+1796827760918 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827760918 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827760918 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827766479 router dc-a last_ok_age=245 dc-a=1465 dc-b=1535
+1796827766479 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827766479 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827766479 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827772035 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827772035 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827772035 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827772035 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827777525 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827777525 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827777525 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827777525 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827783057 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827783057 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827783057 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827783057 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827789075 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827789075 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827789075 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827789075 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827794878 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827794878 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827794878 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827794878 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827800448 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827800448 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827800448 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827800448 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827806849 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827806849 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827806849 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827806849 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827812406 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827812406 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827812406 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827812406 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827817952 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827817952 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827817952 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827817952 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827823633 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827823633 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827823633 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827823633 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827829120 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827829120 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827829120 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827829120 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827834688 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827834688 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827834688 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827834688 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827840236 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827840236 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827840236 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827840236 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827845803 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827845803 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827845803 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827845803 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827851323 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827851323 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827851323 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827851323 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827856910 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827856910 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827856910 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827856910 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827862501 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827862501 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827862501 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827862501 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827868077 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827868077 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827868077 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827868077 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827873650 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827873650 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827873650 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827873650 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827879201 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827879201 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827879201 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827879201 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827884738 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827884738 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827884738 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827884738 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827890291 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827890291 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827890291 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827890291 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827895827 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827895827 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827895827 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827895827 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827901681 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827901681 router dc-c last_ok_age=0 dc-a=1465 dc-b=1535
+1796827901681 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827901681 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827907280 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827907280 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827907280 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827907280 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827912827 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827912827 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827912827 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827912827 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827918374 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827918374 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827918374 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827918374 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827923890 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827923890 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827923890 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827923890 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827929449 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827929449 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827929449 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827929449 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827934989 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827934989 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827934989 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827934989 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827940518 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827940518 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827940518 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827940518 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827946047 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827946047 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827946047 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827946047 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827951585 router dc-a last_ok_age=5 dc-a=1465 dc-b=1535
+1796827951585 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827951585 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827951585 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827957163 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827957163 router dc-c last_ok_age=1 dc-a=1465 dc-b=1535
+1796827957163 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827957163 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827962701 router dc-a last_ok_age=0 dc-a=1465 dc-b=1535
+1796827962701 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827962701 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827962701 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827968244 router dc-a last_ok_age=1 dc-a=1465 dc-b=1535
+1796827968244 router dc-c last_ok_age=2 dc-a=1465 dc-b=1535
+1796827968244 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827968244 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827973779 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827973779 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827973779 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827973779 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827979321 router dc-a last_ok_age=2 dc-a=1465 dc-b=1535
+1796827979321 router dc-c last_ok_age=3 dc-a=1465 dc-b=1535
+1796827979321 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827979321 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827984878 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827984878 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827984878 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827984878 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827990430 router dc-a last_ok_age=3 dc-a=1465 dc-b=1535
+1796827990430 router dc-c last_ok_age=4 dc-a=1465 dc-b=1535
+1796827990430 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827990430 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827995978 router dc-a last_ok_age=4 dc-a=1465 dc-b=1535
+1796827995978 router dc-c last_ok_age=5 dc-a=1465 dc-b=1535
+1796827995978 pg coord 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 
+1796827995978 pg worker-dc-a 0=100.104.24.26:35432 1=100.98.93.120:15433 2=100.119.205.67:25433 

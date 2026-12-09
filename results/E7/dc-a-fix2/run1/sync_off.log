@@ -1,0 +1,4 @@
+set_sync: 100.98.93.120:15433 недоступний, пропускаю
+100.104.24.26:35432  synchronous_standby_names=''  dc-a_coord_standby=async
+100.98.93.120:15433  недоступний
+100.119.205.67:25433  synchronous_standby_names=''  dc-a_shard_standby=async

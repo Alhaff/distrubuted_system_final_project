@@ -1,0 +1,684 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+mkdir -p results/regions && rm -f results/regions/k6.log && RATE=5 DURATION=6m FORMAT=json ADMISSION=on podman-compose -p client --env-file deploy/hosts/client.env -f deploy/roles/load.yml run --rm k6 run --quiet --summary-export=/results/regions/summary.json --console-output=/results/regions/k6.log --out csv=fileName=/results/E7/dc-a-fix2/run1/k6.csv,timeFormat=unix_milli /load/regions.js
+time="2026-12-09T16:43:51+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0104] Insufficient VUs, reached 50 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_c[0K
+[33mWARN[0m[0104] Insufficient VUs, reached 50 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_a[0K
+[33mWARN[0m[0105] Insufficient VUs, reached 50 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_b[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0122] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0123] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0124] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0125] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0127] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0128] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0130] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0131] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0132] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0133] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0134] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0148] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3723/orders/688c2d3c-bcae-4c6c-89ed-8d590d98cf18/pay\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2724/orders/ec05c0d6-d132-452d-895a-d8aca051123c/pay\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6900/orders/362eb2e4-3df4-4dae-8498-d85caf139e43/pay\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.98.93.120:18080/api/queue/status?sale_id=regions-1796827437149-dc-a&user_id=78467\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.98.93.120:18080/api/queue/status?sale_id=regions-1796827437149-dc-a&user_id=86386\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0149] Request Failed                                [33merror[0m="Get \"http://100.98.93.120:18080/api/queue/status?sale_id=regions-1796827437149-dc-a&user_id=94305\": request timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Get \"http://100.98.93.120:18080/api/queue/status?sale_id=regions-1796827437149-dc-a&user_id=2224\": request timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": request timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Get \"http://100.98.93.120:18080/api/queue/status?sale_id=regions-1796827437149-dc-a&user_id=10143\": request timeout"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0151] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0152] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0153] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0154] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5812/orders/8b318ec7-7584-4349-b941-479e161fc0d1/pay\": request timeout"[0K
+[33mWARN[0m[0155] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6310/orders/05c3df4a-77cf-4702-8ecf-8a62c62115d0/pay\": request timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0156] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0157] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0158] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0159] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0160] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0161] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0162] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0163] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0164] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0165] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0166] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0166] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0178] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3723/orders/688c2d3c-bcae-4c6c-89ed-8d590d98cf18/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2724/orders/ec05c0d6-d132-452d-895a-d8aca051123c/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8504/holds\": request timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2829/holds\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6900/holds\": request timeout"[0K
+[33mWARN[0m[0179] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0180] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0181] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0182] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0182] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0182] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0183] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0184] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0184] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5812/orders/8b318ec7-7584-4349-b941-479e161fc0d1/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0185] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0186] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0186] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0187] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0188] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0188] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0189] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0190] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0190] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0191] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0192] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0192] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0193] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0194] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0194] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0195] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0208] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3723/orders/688c2d3c-bcae-4c6c-89ed-8d590d98cf18/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2724/orders/ec05c0d6-d132-452d-895a-d8aca051123c/pay\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2829/holds\": dial: i/o timeout"[0K
+[33mWARN[0m[0209] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0210] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0211] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0212] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0213] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0213] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0214] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0215] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0215] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0215] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0216] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0217] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0217] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0218] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0219] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0219] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0220] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0221] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0221] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0222] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0223] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0223] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0224] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0225] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0238] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0239] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0240] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0241] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/2b36a017-6262-4dac-8e15-501457c924c6/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/b168ec2b-48b7-4dc8-a273-8bb8fa1b7b5b/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6113/orders/b4c510ae-02d6-4819-8589-bc528423fe43/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4728/orders/bcedaf6a-721c-4a86-8be5-d89a916e7525/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/f1376a9c-9a0c-45b3-93bb-309036f6cee0/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/orders/d99abacb-69ed-484f-aa03-d9eee03ad12e/pay\": request timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0242] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0243] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0243] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0243] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0244] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0244] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0245] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0246] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0246] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0246] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0247] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0248] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0248] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0249] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0249] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": dial: i/o timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/05503073-1ba2-40be-8889-9f1a807c6cf3/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/753aa677-fac5-4968-9b0a-e1b5a759fc23/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/orders/43e0f431-49e2-45b5-bde3-6d211f48880b/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/c50ad72e-bcba-4e41-825d-cd3ccf51733d/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/orders/5d0dad1e-5a73-4f60-ab97-a3aef5ad35b1/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/47ee3a68-2f84-4997-a5b7-cc6194228e79/pay\": request timeout"[0K
+[33mWARN[0m[0257] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/16a36801-424d-400f-add6-9a8ca4b68487/pay\": request timeout"[0K
+[33mWARN[0m[0258] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/9901/orders/85bb7740-67c6-4abe-b8f5-81613b80583e/pay\": request timeout"[0K
+[33mWARN[0m[0258] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2724/orders/6b015365-6a75-439c-a2b8-248baffdefae/pay\": request timeout"[0K
+[33mWARN[0m[0258] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8517/orders/5fd529ce-2791-4e8a-89cc-ae8e584d334e/pay\": request timeout"[0K
+[33mWARN[0m[0258] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/orders/e11849de-c5d0-4b36-b82c-041778776ef7/pay\": request timeout"[0K
+[33mWARN[0m[0258] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/orders/15edb3c4-5ab3-4800-9f48-01b3ece97bd9/pay\": request timeout"[0K
+[33mWARN[0m[0287] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/orders/08645102-3193-49cf-99f4-39f8063ddd49/pay\": request timeout"[0K
+[33mWARN[0m[0298] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0299] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0299] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0299] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0300] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3405/holds\": request timeout"[0K
+[33mWARN[0m[0300] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8504/holds\": request timeout"[0K
+[33mWARN[0m[0300] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/114/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5812/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7720/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1608/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/316/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1213/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5812/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0301] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/316/orders/7ba4b485-2098-4cfb-b1f3-6fcf5d4d640c/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3929/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/333df08d-82af-4e47-87e0-0c67fdeccfe8/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/orders/e44163a8-fe04-4e74-9db7-e2ded5821267/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/orders/4ec824b0-6f94-43af-a36f-2588fb010421/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/2b36a017-6262-4dac-8e15-501457c924c6/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/b168ec2b-48b7-4dc8-a273-8bb8fa1b7b5b/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1822/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6113/orders/b4c510ae-02d6-4819-8589-bc528423fe43/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3723/orders/01499026-a945-42a5-9aeb-fbb4a9edff04/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/36dcfa94-b536-4fbc-9203-e411b1e0eead/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4728/orders/bcedaf6a-721c-4a86-8be5-d89a916e7525/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5404/orders/db98e8de-3ccc-4ab7-bcf7-490df287359e/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/f1376a9c-9a0c-45b3-93bb-309036f6cee0/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/orders/d99abacb-69ed-484f-aa03-d9eee03ad12e/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8517/orders/12c8a038-7a99-42bf-bc58-996f228f4b56/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8517/orders/bb5b9570-e903-4b63-8724-c530965be354/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/orders/a0d6bda2-ac07-46e3-9f36-7c65deddf904/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/orders/28b91ee2-66b9-42cd-9446-a894be1041dc/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/orders/067112e2-6767-4917-b4ea-3521cb50e8e6/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5824/orders/588ac83b-cc87-4399-b46c-56393a92b6da/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1822/orders/89bf1367-094a-4d49-8f80-11e2b14d1171/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/518/orders/3f613ad1-787a-40c7-9229-3d8566ffe523/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/orders/852aa12c-e60c-4312-9d99-16b3329d984f/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/518/orders/32c70b8b-e7c7-4afc-ba61-ed8d62f367b2/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1822/orders/f94aee7a-3f40-465b-8536-ae629570de18/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/orders/ec75b5e0-966d-4008-ab43-0c873ef29b82/pay\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0302] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/9901/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4728/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0303] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3929/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6900/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0304] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8504/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/114/holds\": request timeout"[0K
+[33mWARN[0m[0306] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0306] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0306] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0306] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3721/holds\": request timeout"[0K
+[33mWARN[0m[0307] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5914/holds\": request timeout"[0K
+[33mWARN[0m[0307] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0307] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0308] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0308] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0308] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4728/holds\": request timeout"[0K
+[33mWARN[0m[0309] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0310] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6900/holds\": request timeout"[0K
+[33mWARN[0m[0310] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0310] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/7004/holds\": request timeout"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5914/holds\": request timeout"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0316] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5812/holds\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/05503073-1ba2-40be-8889-9f1a807c6cf3/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/753aa677-fac5-4968-9b0a-e1b5a759fc23/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/orders/43e0f431-49e2-45b5-bde3-6d211f48880b/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2710/holds\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/orders/5d0dad1e-5a73-4f60-ab97-a3aef5ad35b1/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/c50ad72e-bcba-4e41-825d-cd3ccf51733d/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/47ee3a68-2f84-4997-a5b7-cc6194228e79/pay\": request timeout"[0K
+[33mWARN[0m[0317] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/16a36801-424d-400f-add6-9a8ca4b68487/pay\": request timeout"[0K
+[33mWARN[0m[0318] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/9901/orders/85bb7740-67c6-4abe-b8f5-81613b80583e/pay\": request timeout"[0K
+[33mWARN[0m[0318] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2724/orders/6b015365-6a75-439c-a2b8-248baffdefae/pay\": request timeout"[0K
+[33mWARN[0m[0318] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8517/orders/5fd529ce-2791-4e8a-89cc-ae8e584d334e/pay\": request timeout"[0K
+[33mWARN[0m[0318] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/orders/e11849de-c5d0-4b36-b82c-041778776ef7/pay\": request timeout"[0K
+[33mWARN[0m[0318] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/orders/15edb3c4-5ab3-4800-9f48-01b3ece97bd9/pay\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1213/holds\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/holds\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/holds\": request timeout"[0K
+[33mWARN[0m[0319] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0320] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0330] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0339] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0347] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/orders/08645102-3193-49cf-99f4-39f8063ddd49/pay\": request timeout"[0K
+[33mWARN[0m[0358] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0359] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3721/holds\": request timeout"[0K
+[33mWARN[0m[0359] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0359] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0359] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0360] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3405/holds\": request timeout"[0K
+[33mWARN[0m[0360] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8504/holds\": request timeout"[0K
+[33mWARN[0m[0360] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/114/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7720/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1608/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/316/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1213/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0361] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6310/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/316/orders/7ba4b485-2098-4cfb-b1f3-6fcf5d4d640c/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3929/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/333df08d-82af-4e47-87e0-0c67fdeccfe8/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/orders/4ec824b0-6f94-43af-a36f-2588fb010421/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/orders/e44163a8-fe04-4e74-9db7-e2ded5821267/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/2b36a017-6262-4dac-8e15-501457c924c6/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/b168ec2b-48b7-4dc8-a273-8bb8fa1b7b5b/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1822/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/orders/36dcfa94-b536-4fbc-9203-e411b1e0eead/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3723/orders/01499026-a945-42a5-9aeb-fbb4a9edff04/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/6113/orders/b4c510ae-02d6-4819-8589-bc528423fe43/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4728/orders/bcedaf6a-721c-4a86-8be5-d89a916e7525/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5404/orders/db98e8de-3ccc-4ab7-bcf7-490df287359e/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/f1376a9c-9a0c-45b3-93bb-309036f6cee0/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/orders/d99abacb-69ed-484f-aa03-d9eee03ad12e/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8517/orders/12c8a038-7a99-42bf-bc58-996f228f4b56/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8517/orders/bb5b9570-e903-4b63-8724-c530965be354/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/orders/a0d6bda2-ac07-46e3-9f36-7c65deddf904/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/orders/28b91ee2-66b9-42cd-9446-a894be1041dc/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/orders/067112e2-6767-4917-b4ea-3521cb50e8e6/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5824/orders/588ac83b-cc87-4399-b46c-56393a92b6da/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1822/orders/89bf1367-094a-4d49-8f80-11e2b14d1171/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/518/orders/3f613ad1-787a-40c7-9229-3d8566ffe523/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/orders/852aa12c-e60c-4312-9d99-16b3329d984f/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/518/orders/32c70b8b-e7c7-4afc-ba61-ed8d62f367b2/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1822/orders/f94aee7a-3f40-465b-8536-ae629570de18/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3721/orders/ec75b5e0-966d-4008-ab43-0c873ef29b82/pay\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0362] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/9901/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/4728/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0363] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3929/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/311/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6900/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0364] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/8517/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/6113/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/8504/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/9500/holds\": request timeout"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/114/holds\": request timeout"[0K
+[33mWARN[0m[0366] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0366] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9101/holds\": request timeout"[0K
+[33mWARN[0m[0366] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3723/holds\": request timeout"[0K
+[33mWARN[0m[0366] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/3721/holds\": request timeout"[0K
+[33mWARN[0m[0367] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5914/holds\": request timeout"[0K
+[33mWARN[0m[0367] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/9507/holds\": request timeout"[0K
+[33mWARN[0m[0367] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0368] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1816/holds\": request timeout"[0K
+[33mWARN[0m[0368] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0368] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/4728/holds\": request timeout"[0K
+[33mWARN[0m[0370] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/6900/holds\": request timeout"[0K
+[33mWARN[0m[0370] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0370] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/7004/holds\": request timeout"[0K
+[33mWARN[0m[0375] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5914/holds\": request timeout"[0K
+[33mWARN[0m[0375] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0375] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0376] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0376] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0376] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/1428/holds\": request timeout"[0K
+[33mWARN[0m[0376] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/05503073-1ba2-40be-8889-9f1a807c6cf3/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/753aa677-fac5-4968-9b0a-e1b5a759fc23/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/orders/43e0f431-49e2-45b5-bde3-6d211f48880b/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/orders/5d0dad1e-5a73-4f60-ab97-a3aef5ad35b1/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/orders/c50ad72e-bcba-4e41-825d-cd3ccf51733d/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/holds\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/orders/16a36801-424d-400f-add6-9a8ca4b68487/pay\": request timeout"[0K
+[33mWARN[0m[0377] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/518/orders/47ee3a68-2f84-4997-a5b7-cc6194228e79/pay\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2724/orders/6b015365-6a75-439c-a2b8-248baffdefae/pay\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/8517/orders/5fd529ce-2791-4e8a-89cc-ae8e584d334e/pay\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/holds\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/7508/orders/e11849de-c5d0-4b36-b82c-041778776ef7/pay\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2829/orders/15edb3c4-5ab3-4800-9f48-01b3ece97bd9/pay\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/125/holds\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/7508/holds\": request timeout"[0K
+[33mWARN[0m[0378] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3405/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/518/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1213/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/2710/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/920/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/3405/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/5824/holds\": request timeout"[0K
+[33mWARN[0m[0379] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1608/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/4922/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/booking/trips/5525/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2724/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/3209/holds\": request timeout"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/2829/holds\": request timeout"[0K
+[33mWARN[0m[0389] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/1822/holds\": request timeout"[0K
+[33mWARN[0m[0390] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/booking/trips/712/holds\": request timeout"[0K
+[33mWARN[0m[0392] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/booking/trips/5812/holds\": request timeout"[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [31m✗[0m [37m'rate>0.99'[0m [37mrate[0m=[36m98.67%[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.27s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [31m✗[0m [37m'count==0'[0m [37mcount[0m=[36m327[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m8838[0m   [2;36m22.388315/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m98.67%[0m [2;36m8721 out of 8838[0m[0K
+    checks_failed[2;37m......:[0m [36m1.32%[0m  [2;36m117 out of 8838[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [31m✗ hold 201 or 409[0m[0K
+      [31m↳  93% — ✓ 1424 / ✗ 92[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [31m✗ pay 200, 402 or 410[0m[0K
+      [31m↳  98% — ✓ 1381 / ✗ 25[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    admission_rejected[2;37m.......................:[0m [36m210[0m    [2;36m0.531969/s[0m[0K
+    holds_conflict[2;37m...........................:[0m [36m10[0m     [2;36m0.025332/s[0m[0K
+    holds_created[2;37m............................:[0m [36m1424[0m   [2;36m3.60726/s[0m[0K
+    pays_failed[2;37m..............................:[0m [36m141[0m    [2;36m0.357179/s[0m[0K
+    pays_ticketed[2;37m............................:[0m [36m1240[0m   [2;36m3.141153/s[0m[0K
+    pays_unknown[2;37m.............................:[0m [36m25[0m     [2;36m0.06333/s[0m[0K
+    queue_wait[2;37m...............................:[0m avg=[36m4.16s[0m    p(50)=[36m1.15s[0m    p(95)=[36m22.15s[0m p(99)=[36m32.27s[0m max=[36m35.37s[0m[0K
+    rate_limited[2;37m.............................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    server_errors[2;37m............................:[0m [36m327[0m    [2;36m0.828352/s[0m[0K
+    tickets_issued[2;37m...........................:[0m [36m1849[0m   [2;36m4.683864/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m........................:[0m avg=[36m2.46s[0m    p(50)=[36m59.41ms[0m  p(95)=[36m14.91s[0m p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { expected_response:true }[2;37m.............:[0m avg=[36m374.73ms[0m p(50)=[36m59.3ms[0m   p(95)=[36m1.27s[0m  p(99)=[36m14.13s[0m max=[36m59.26s[0m[0K
+      { name:hold,dc:dc-a,region:foreign }[2;37m...:[0m avg=[36m10.22s[0m   p(50)=[36m172.95ms[0m p(95)=[36m1m0s[0m   p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:hold,dc:dc-a,region:local }[2;37m.....:[0m avg=[36m12.21s[0m   p(50)=[36m79.51ms[0m  p(95)=[36m1m0s[0m   p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:hold,dc:dc-b,region:foreign }[2;37m...:[0m avg=[36m21.28s[0m   p(50)=[36m31.04s[0m   p(95)=[36m1m0s[0m   p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:hold,dc:dc-b,region:local }[2;37m.....:[0m avg=[36m4.96s[0m    p(50)=[36m143.32ms[0m p(95)=[36m59.96s[0m p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:hold,dc:dc-c,region:foreign }[2;37m...:[0m avg=[36m13.4s[0m    p(50)=[36m192.81ms[0m p(95)=[36m1m0s[0m   p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:hold,dc:dc-c,region:local }[2;37m.....:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m     p(99)=[36m0s[0m     max=[36m0s[0m    [0K
+      { name:pay,dc:dc-a,region:foreign }[2;37m....:[0m avg=[36m2.36s[0m    p(50)=[36m1.24s[0m    p(95)=[36m1.63s[0m  p(99)=[36m57.71s[0m max=[36m1m0s[0m  [0K
+      { name:pay,dc:dc-a,region:local }[2;37m......:[0m avg=[36m922.06ms[0m p(50)=[36m656.7ms[0m  p(95)=[36m2.21s[0m  p(99)=[36m2.28s[0m  max=[36m1m0s[0m  [0K
+      { name:pay,dc:dc-b,region:foreign }[2;37m....:[0m avg=[36m726.99ms[0m p(50)=[36m672.02ms[0m p(95)=[36m1s[0m     p(99)=[36m2.24s[0m  max=[36m2.27s[0m [0K
+      { name:pay,dc:dc-b,region:local }[2;37m......:[0m avg=[36m9.4s[0m     p(50)=[36m1.41s[0m    p(95)=[36m59.96s[0m p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:pay,dc:dc-c,region:foreign }[2;37m....:[0m avg=[36m5.61s[0m    p(50)=[36m1.11s[0m    p(95)=[36m59.94s[0m p(99)=[36m1m0s[0m   max=[36m1m0s[0m  [0K
+      { name:pay,dc:dc-c,region:local }[2;37m......:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m     p(99)=[36m0s[0m     max=[36m0s[0m    [0K
+    http_req_failed[2;37m..........................:[0m [36m5.98%[0m  [2;36m788 out of 13164[0m[0K
+    http_reqs[2;37m................................:[0m [36m13164[0m  [2;36m33.346886/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.......................:[0m [36m3567[0m   [2;36m9.035881/s[0m[0K
+    iteration_duration[2;37m.......................:[0m avg=[36m16.98s[0m   p(50)=[36m2.69s[0m    p(95)=[36m1m46s[0m  p(99)=[36m2m59s[0m  max=[36m3m18s[0m [0K
+    iterations[2;37m...............................:[0m [36m1708[0m   [2;36m4.326685/s[0m[0K
+    vus[2;37m......................................:[0m [36m128[0m    [2;36mmin=0[0m            [2;36mmax=150[0m[0K
+    vus_max[2;37m..................................:[0m [36m150[0m    [2;36mmin=30[0m           [2;36mmax=150[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m............................:[0m [36m11 MB[0m  [2;36m27 kB/s[0m[0K
+    data_sent[2;37m................................:[0m [36m3.4 MB[0m [2;36m8.6 kB/s[0m[0K
+[0K
+[0K
+[0K
+[31mERRO[0m[0394] thresholds on metrics 'checks, server_errors' have been crossed [0K
+make: [Makefile:149: regions] Error 99 (ignored)
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: HELD 60, SOLD 63009
+  holds: CONFIRMED 42621, CANCELLED 4688, EXPIRED 5, ACTIVE 41
+  orders: PAYMENT_PENDING 20, EXPIRED 5, CREATED 21, TICKETED 42621, PAYMENT_FAILED 4688
+  payments: PENDING 21, FAILED 4688, SUCCEEDED 42621
+  tickets: ACTIVE 63009
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 1849 квитків у лозі, рейсів 40, вікно 14:43:55..14:50:33 UTC, у tickets за вікном і id 1853
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 28 PAY_UNKNOWN, 15 перервано кінцем тесту; квитків з них у tickets: 4 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0
