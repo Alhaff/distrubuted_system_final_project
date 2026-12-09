@@ -8,3 +8,5 @@ diagrams
 .venv/
 deploy/hosts/prometheus/
 data/osm/raw/
+report/REPORT.html
+report/REPORT.pdf
