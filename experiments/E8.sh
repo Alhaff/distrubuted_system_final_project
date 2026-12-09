@@ -8,7 +8,7 @@
 # Позначки часу (ms) у events.txt, обробка tools/e8_windows.py: p99 hold і помилки до, під час join,
 # між, під час drain, після; RPS рейсів за DC з router до і після.
 # Env: INVENTORY, REMOTE_SSH, REPS (3), RATE (15), NEW_DC (dc-c), WARM_S (60), HOLD_S (60), PAUSE_S (30),
-#      REPO (final_project).
+#      REPO (final_project), START (1: дозапуск повторів START..REPS, config-from<START>.txt).
 set -u
 cd "$(dirname "$0")/.."
 export INVENTORY=${INVENTORY:-deploy/inventory.yml}
@@ -48,9 +48,9 @@ worker_rm() {
   echo "розміщення:"; placements
   echo "routes: $(routes)"
   echo "--- tailscale ping"; for dc in $(get DCS | tr , ' '); do h=$(get "$(key "$dc")_HOST"); echo "$dc $(tailscale ping -c 3 "$h" 2>&1 | tail -1)"; done
-} > "$OUT/config.txt" 2>&1
+} > "$OUT/config${START:+-from$START}.txt" 2>&1
 
-for i in $(seq "$REPS"); do
+for i in $(seq "${START:-1}" "$REPS"); do
   d=$OUT/run$i; rm -rf "$d"; mkdir -p "$d"
   say "повтор $i: worker $NODE"
   worker_rm "$d"; worker_up "$d" || exit 1

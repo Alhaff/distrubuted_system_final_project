@@ -2,6 +2,8 @@
 # E1: пік і масштабування (PLAN.md розділ 6, GENERATION_PLAN.md E1). Прогноз results/E1/prediction.md.
 #   experiments/E1.sh all        усе по черзі (seed, scale, sat, sale у трьох режимах черги)
 #   experiments/E1.sh scale|sat|sale <ADMISSION> <QUEUE_MODE>   одна частина в поточному режимі edge
+#   experiments/E1.sh edge <ADMISSION> <QUEUE_MODE>              лише перемкнути режим edge
+# REP=N: додаткові повтори в каталогах <частина>-<режим>-repN (tools/e1_report.py бере всі).
 # scale: regions.js на 1, 2, 3 DC входу (k6 -e DCS) по SCALE_RATES ітерацій/с на DC, черга on.
 # sat:   regions.js на всіх DC по SAT_RATES ітерацій/с на DC (вище ADMIT_RATE 100/с), черга on і off.
 # sale:  open_sale.js, 3 k6 одночасно (BASE кожного DC, спільний SALE_ID), SALE_RATES на DC, перед кожним
@@ -121,7 +123,8 @@ run_sale() {  # run_sale <каталог> <admission>
   done
   wait "${pids[@]}"
   t1=$(date +%s); stats_stop; sleep 3; kill "$free_pid" 2>/dev/null; wait "$free_pid" 2>/dev/null
-  cat "$d"/k6-dc-*.log > "$d/k6-all.log"
+  # checker скидає квитки на кожному RUN_START: один RUN_START (найраніший) на склеєний лог трьох k6
+  { grep -ho 'RUN_START [0-9]* trips=[0-9,]*' "$d"/k6-dc-*.log | sort -k2,2n | head -1; grep -hv 'RUN_START' "$d"/k6-dc-*.log; } > "$d/k6-all.log"
   PG_ADDR=$PG_ADDR .venv/bin/python tools/invariant_checker.py --k6-log "$d/k6-all.log" > "$d/checker.txt" 2>&1
   prom_range "$d/prom.jsonl" "$t0" "$t1"
   gzip -f "$d"/k6-dc-*.csv
@@ -141,7 +144,7 @@ config() {
 }
 
 part() {  # part <scale|sat|sale> <admission> <queue_mode>
-  local out=results/E1/$1-$2-$3 n rate dcs
+  local out=results/E1/$1-$2-$3${REP:+-rep$REP} n rate dcs
   mkdir -p "$out"
   case $1 in
     scale) for rate in $SCALE_RATES; do for n in 1 2 3; do
@@ -164,5 +167,6 @@ case "${1:-}" in
     .venv/bin/python tools/e1_report.py results/E1 > results/E1/summary_runs.md 2>&1
     say "готово: results/E1/summary_runs.md" ;;
   scale|sat|sale) mkdir -p results/E1; part "$1" "${2:-on}" "${3:-global}" ;;
+  edge) edge_mode "${2:-on}" "${3:-global}" ;;
   *) echo "використання: $0 all | scale|sat|sale [on|off] [global|per-dc]" >&2; exit 2 ;;
 esac

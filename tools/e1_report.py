@@ -195,6 +195,7 @@ def main(root):
           "queue_wait p95, с | черга max | CPU VM | CPU k6 max | checker FAIL |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     details = []
+    groups = defaultdict(list)
     for part in sorted(root.glob("scale-*")) + sorted(root.glob("sat-*")):
         for d in sorted(part.iterdir(), key=lambda p: (int(re.search(r"r(\d+)", p.name).group(1)), p.name)):
             if not (d / "k6.csv.gz").exists():
@@ -205,18 +206,38 @@ def main(root):
                   f"{fmt(r['qwait95'] / 1000 if r['qwait95'] else None, 1)} | {fmt(r['qlen'])} | {r['cpu']} | "
                   f"{fmt(r['k6cpu'])} | {r['checker']} |")
             details.append(f"- {part.name}/{d.name}: {r['per_dc']}")
+            groups[(re.sub(r"-rep\d+$", "", part.name), d.name)].append(r)
+    md = lambda rs, k: statistics.median([x[k] for x in rs if x[k] is not None]) if any(x[k] is not None for x in rs) else None
+    print("\n### Медіани повторів\n")
+    print("| частина | точка | прогонів | RPS | hold 201/с | квитків/с | 5xx, % | hold p95 / p99, мс | dropped |")
+    print("|---|---|---|---|---|---|---|---|---|")
+    for (pn, dn), rs in sorted(groups.items(), key=lambda x: (x[0][0], int(re.search(r"r(\d+)", x[0][1]).group(1)), x[0][1])):
+        print(f"| {pn} | {dn} | {len(rs)} | {fmt(md(rs, 'rps'))} | {fmt(md(rs, 'holds_s'), 1)} | {fmt(md(rs, 'tickets_s'), 1)} | "
+              f"{fmt(md(rs, 'err_pct'), 2)} | {fmt(md(rs, 'hold95'))} / {fmt(md(rs, 'hold99'))} | {fmt(md(rs, 'dropped'))} |")
     print("\nЗа DC входу:\n")
     print("\n".join(details))
     print("\n## Відкриття продажу (open_sale.js, 3 k6)\n")
     print("| режим | прогін | до 1 % FREE, с | FREE в кінці | запитів | помилки 5xx, % | 409 | hold p95 / p99, мс | "
           "queue_wait p95 за DC, с | відмов черги | черга max за DC | CPU VM | CPU k6 max | checker FAIL |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    sgroups = defaultdict(list)
     for part in sorted(root.glob("sale-*")):
         for d in sorted(part.glob("run*")):
             r = sale_run(d)
+            sgroups[re.sub(r"-rep\d+$", "", part.name)].append(r)
             print(f"| {part.name} | {d.name} | {fmt(r['sold_out'], 1)} | {r['free_end']} | {r['requests']} | "
                   f"{r['err_pct']:.2f} | {r['c409']} | {fmt(r['hold95'])} / {fmt(r['hold99'])} | {r['qwait']} | "
                   f"{r['rejected']} | {r['qlen']} | {r['cpu']} | {fmt(r['k6cpu'])} | {r['checker']} |")
+    sale_medians(sgroups)
+
+
+def sale_medians(sgroups):
+    md = lambda rs, k: statistics.median([x[k] for x in rs if x[k] is not None]) if any(x[k] is not None for x in rs) else None
+    print("\n### Медіани відкриття продажу\n")
+    print("| режим | прогонів | до 1 % FREE, с | 409 | hold p95 / p99, мс | 5xx, % |")
+    print("|---|---|---|---|---|---|")
+    for k, rs in sorted(sgroups.items()):
+        print(f"| {k} | {len(rs)} | {fmt(md(rs, 'sold_out'), 1)} | {fmt(md(rs, 'c409'))} | {fmt(md(rs, 'hold95'))} / {fmt(md(rs, 'hold99'))} | {fmt(md(rs, 'err_pct'), 2)} |")
 
 
 if __name__ == "__main__":

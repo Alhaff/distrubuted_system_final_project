@@ -5,7 +5,7 @@ deploy/hosts/dc-c.env: edge, coord, mongo, events, services, obs, hostmon, load
 deploy/hosts/client.env: hostmon, load
 deploy/hosts/prometheus/*.json: targets Prometheus (file_sd)
 podman-compose -p dc-c --env-file deploy/hosts/dc-c.env $(/home/azureuser/final_project/deploy/docker/bin/python3 deploy/plan.py deploy/inventory.yml --files dc-c) up -d --build --no-deps booking-api nginx
-time="2026-12-09T11:38:28Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+time="2026-12-09T11:58:28Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [booking-api internal] load build definition from Dockerfile
@@ -13,7 +13,7 @@ time="2026-12-09T11:38:28Z" level=warning msg="Docker Compose is configured to b
 #1 DONE 0.0s
 
 #2 [booking-api internal] load metadata for docker.io/library/python:3.14-slim
-#2 DONE 0.5s
+#2 DONE 0.6s
 
 #3 [booking-api internal] load .dockerignore
 #3 transferring context: 509B done
@@ -21,10 +21,9 @@ time="2026-12-09T11:38:28Z" level=warning msg="Docker Compose is configured to b
 
 #4 [booking-api internal] load build context
 #4 transferring context: 494B done
-#4 DONE 0.1s
+#4 DONE 0.0s
 
 #5 [booking-api 1/6] FROM docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
-#5 resolve docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
 #5 resolve docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 0.1s done
 #5 DONE 0.1s
 
@@ -47,22 +46,18 @@ time="2026-12-09T11:38:28Z" level=warning msg="Docker Compose is configured to b
 #11 exporting layers done
 #11 exporting manifest sha256:fa2cf00653852f1385ba6e09adddd43393749799239da65488d1ae38f2dadcd9 done
 #11 exporting config sha256:e83b048bc3278b84235bdad134a8f63ae84fdd0c00f17abdca87e723b0936d4d done
-#11 exporting attestation manifest sha256:f32af9bfc55995e5e268d93a95a5ad6616671654980da098680fabdd00f9596e
-#11 exporting attestation manifest sha256:f32af9bfc55995e5e268d93a95a5ad6616671654980da098680fabdd00f9596e 0.1s done
-#11 exporting manifest list sha256:021275eb36229b0fc8ffd4213061d0001d564a2b768874d8b0ea64a31e2cba14 0.1s done
-#11 naming to localhost/uz-booking-api:dev
+#11 exporting attestation manifest sha256:a97026d87ff06afd4da33e9b3606d6aa22b8e413b4aeaf0070479252d9ac518f 0.1s done
+#11 exporting manifest list sha256:b1e035effa30fa802c794fb3df8cf1d66cbb8a9f5a5bccdddcb0f621e103e7cc
+#11 exporting manifest list sha256:b1e035effa30fa802c794fb3df8cf1d66cbb8a9f5a5bccdddcb0f621e103e7cc 0.0s done
 #11 naming to localhost/uz-booking-api:dev done
 #11 unpacking to localhost/uz-booking-api:dev 0.0s done
-#11 DONE 0.3s
+#11 DONE 0.2s
 
 #12 [booking-api] resolving provenance for metadata file
 #12 DONE 0.0s
  booking-api  Built
  Container dc-c_booking-api_1  Recreate
  Container dc-c_booking-api_1  Recreated
- Container dc-c_nginx_1  Recreate
- Container dc-c_nginx_1  Recreated
+ Container dc-c_nginx_1  Running
  Container dc-c_booking-api_1  Starting
  Container dc-c_booking-api_1  Started
- Container dc-c_nginx_1  Starting
- Container dc-c_nginx_1  Started

@@ -1,0 +1,55 @@
+join_node: до
+100.98.93.120:15433  shards=161  255 MB
+100.119.205.67:25433  shards=161  264 MB
+100.104.24.26:35432  shards=1  9848 kB
+join_node: citus_add_node 100.104.24.26:35433 nodeid=9
+join_node: rebalance job 5
+  2 с: scheduled 
+  5 с: running 
+  8 с: running running=1
+  12 с: running running=1
+  15 с: running running=1
+  19 с: running running=1
+  22 с: running running=1
+  26 с: running running=1
+  29 с: running running=1
+  33 с: running running=1
+  37 с: running running=1
+  40 с: running running=1
+  44 с: running running=1
+  48 с: running running=1
+  51 с: running 
+  55 с: running running=1
+  59 с: running running=1
+  62 с: running running=1
+  66 с: running running=1
+  70 с: running running=1
+  74 с: running running=1
+  77 с: running running=1
+  81 с: running running=1
+  85 с: running running=1
+  89 с: running running=1
+  92 с: running running=1
+  96 с: running running=1
+  100 с: running running=1
+  103 с: running running=1
+  107 с: running running=1
+  110 с: running running=1
+  114 с: running running=1
+  117 с: running running=1
+  121 с: running running=1
+  124 с: running running=1
+  128 с: running running=1
+  131 с: running 
+  135 с: running running=1
+  137 с: running 
+  140 с: running running=1
+  144 с: running running=1
+  147 с: running running=1
+  150 с: running running=1
+  154 с: finished 
+join_node: після (154 с)
+100.98.93.120:15433  shards=111  176 MB
+100.119.205.67:25433  shards=111  181 MB
+100.104.24.26:35432  shards=1  9848 kB
+100.104.24.26:35433  shards=101  184 MB

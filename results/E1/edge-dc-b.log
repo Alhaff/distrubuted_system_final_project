@@ -5,7 +5,7 @@ deploy/hosts/dc-c.env: edge, coord, mongo, events, services, obs, hostmon, load
 deploy/hosts/client.env: hostmon, load
 deploy/hosts/prometheus/*.json: targets Prometheus (file_sd)
 podman-compose -p dc-b --env-file deploy/hosts/dc-b.env $(/home/azureuser/final_project/deploy/docker/bin/python3 deploy/plan.py deploy/inventory.yml --files dc-b) up -d --build --no-deps nginx admission
-time="2026-12-09T09:58:07Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+time="2026-12-09T13:03:01Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [admission internal] load build definition from Dockerfile
@@ -13,7 +13,7 @@ time="2026-12-09T09:58:07Z" level=warning msg="Docker Compose is configured to b
 #1 DONE 0.0s
 
 #2 [admission internal] load metadata for docker.io/library/python:3.14-slim
-#2 DONE 0.7s
+#2 DONE 0.8s
 
 #3 [admission internal] load .dockerignore
 #3 transferring context: 2B done
@@ -21,22 +21,19 @@ time="2026-12-09T09:58:07Z" level=warning msg="Docker Compose is configured to b
 
 #4 [admission internal] load build context
 #4 transferring context: 157B done
-#4 DONE 0.1s
+#4 DONE 0.0s
 
 #5 [admission 1/5] FROM docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
 #5 resolve docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58 0.1s done
 #5 DONE 0.1s
 
-#5 [admission 1/5] FROM docker.io/library/python:3.14-slim@sha256:38252129834048ebaf378a26f982717f92dc6328708291e8638eb3d9c5940e58
-#5 DONE 0.1s
-
-#6 [admission 2/5] WORKDIR /srv
+#6 [admission 3/5] COPY requirements.txt .
 #6 CACHED
 
-#7 [admission 3/5] COPY requirements.txt .
+#7 [admission 4/5] RUN pip install --no-cache-dir -r requirements.txt
 #7 CACHED
 
-#8 [admission 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#8 [admission 2/5] WORKDIR /srv
 #8 CACHED
 
 #9 [admission 5/5] COPY app ./app
@@ -46,12 +43,12 @@ time="2026-12-09T09:58:07Z" level=warning msg="Docker Compose is configured to b
 #10 exporting layers done
 #10 exporting manifest sha256:6e7382bfd5e75c814fc8bbe59a2de35b2b38d6e51168dbecfa166dd424179c91 done
 #10 exporting config sha256:1eca3d54e9b49b7cc3b5c53f0fe171404c5458e6ca7d5d879b8a2aa972d2c41d done
-#10 exporting attestation manifest sha256:ac5b548b973923ca4baeaf92f45bc2f7a854ecf22d7dd4f5e1bb56226736f8ca 0.1s done
-#10 exporting manifest list sha256:396ea8ce0a6c10132634e79e112251b139cf90449e895710f969c081a802a25d
-#10 exporting manifest list sha256:396ea8ce0a6c10132634e79e112251b139cf90449e895710f969c081a802a25d 0.0s done
-#10 naming to localhost/uz-admission:dev 0.0s done
+#10 exporting attestation manifest sha256:27de7232a3f2feb96011889be8ca69b34a2983b7a225ddfaf4e6bc2d67c59c14 0.1s done
+#10 exporting manifest list sha256:c1c5d29a37c3298ea07f10291e003d76da53032ababeb382c0ffef51f4278ed2
+#10 exporting manifest list sha256:c1c5d29a37c3298ea07f10291e003d76da53032ababeb382c0ffef51f4278ed2 0.0s done
+#10 naming to localhost/uz-admission:dev done
 #10 unpacking to localhost/uz-admission:dev 0.0s done
-#10 DONE 0.3s
+#10 DONE 0.2s
 
 #11 [admission] resolving provenance for metadata file
 #11 DONE 0.0s

@@ -5,7 +5,7 @@ deploy/hosts/dc-c.env: edge, coord, mongo, events, services, obs, hostmon, load
 deploy/hosts/client.env: hostmon, load
 deploy/hosts/prometheus/*.json: targets Prometheus (file_sd)
 podman-compose -p dc-c --env-file deploy/hosts/dc-c.env $(/home/azureuser/final_project/deploy/docker/bin/python3 deploy/plan.py deploy/inventory.yml --files dc-c) up -d --build --no-deps booking-api nginx
-time="2026-12-09T11:03:54Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
+time="2026-12-09T12:24:15Z" level=warning msg="Docker Compose is configured to build using Bake, but buildx isn't installed"
 #0 building with "default" instance using docker driver
 
 #1 [booking-api internal] load build definition from Dockerfile
@@ -49,9 +49,9 @@ time="2026-12-09T11:03:54Z" level=warning msg="Docker Compose is configured to b
 #11 exporting layers done
 #11 exporting manifest sha256:fa2cf00653852f1385ba6e09adddd43393749799239da65488d1ae38f2dadcd9 done
 #11 exporting config sha256:e83b048bc3278b84235bdad134a8f63ae84fdd0c00f17abdca87e723b0936d4d done
-#11 exporting attestation manifest sha256:80bc58dc62363627638273af137a47c5e4e60057de0a41a5d5b9f3141bd078d5 0.1s done
-#11 exporting manifest list sha256:9d72a4e986c2744895680dab4cf1de904feb6e9c4eb2f125fd6ce9d300072c25
-#11 exporting manifest list sha256:9d72a4e986c2744895680dab4cf1de904feb6e9c4eb2f125fd6ce9d300072c25 0.0s done
+#11 exporting attestation manifest sha256:7ad6e656d93e03096298cb8361982edbd39d952eb63de73565f533a18aa5d3c2 0.1s done
+#11 exporting manifest list sha256:dd3b618c79d859350b600c5aacca8abc7ad391a83563f828a0678808e01840d4
+#11 exporting manifest list sha256:dd3b618c79d859350b600c5aacca8abc7ad391a83563f828a0678808e01840d4 0.0s done
 #11 naming to localhost/uz-booking-api:dev done
 #11 unpacking to localhost/uz-booking-api:dev 0.0s done
 #11 DONE 0.3s

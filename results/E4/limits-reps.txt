@@ -1,0 +1,2 @@
+dc-a_shard-primary_1 cpus=1
+dc-b_shard-primary_1 cpus=1

@@ -1,0 +1,21 @@
+[2026-12-09 13:47:01] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_BACKEND=pg
+[2026-12-09 13:47:14] hold.js results/E3/pg-all/run2 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 13:49:38] hold.js results/E3/pg-ramp/run2 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 13:52:06] hold.js results/E3/pg-all/run3 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 13:54:31] hold.js results/E3/pg-ramp/run3 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+psql: error: connection to server at "100.104.24.26", port 35432 failed: timeout expired
+[2026-12-09 13:57:28] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_BACKEND=mongo
+[2026-12-09 13:58:50] hold.js results/E3/mongo-all/run2 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 14:01:16] hold.js results/E3/mongo-ramp/run2 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:03:43] hold.js results/E3/mongo-all/run3 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 14:06:08] hold.js results/E3/mongo-ramp/run3 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:09:03] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_KEY=trip_id
+[2026-12-09 14:09:17] hold.js results/E4/trip_id-const/run3 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 14:11:41] hold.js results/E4/trip_id-ramp/run2 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:14:09] hold.js results/E4/trip_id-ramp/run3 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:16:36] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_KEY=trip_wagon
+[2026-12-09 14:16:50] hold.js results/E4/trip_wagon-const/run3 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 14:19:15] hold.js results/E4/trip_wagon-ramp/run2 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:21:42] hold.js results/E4/trip_wagon-ramp/run3 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 14:24:13] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_KEY=trip_id HOLD_TTL_S=600 ADMISSION=on
+[2026-12-09 14:24:47] готово E3, E4 повтори

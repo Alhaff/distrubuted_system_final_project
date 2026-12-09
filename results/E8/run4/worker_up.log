@@ -1,0 +1,7 @@
+ Volume dc-c_shardprimarydata  Creating
+ Volume dc-c_shardprimarydata  Created
+time="2026-12-09T13:04:36Z" level=warning msg="Found orphan containers ([dc-c_nginx_1 dc-c_admission_1 dc-c_booking-api_1 dc-c_router_1 dc-c_search-api-2_1 dc-c_redpanda-init_1 dc-c_availability-projector_1 dc-c_outbox-relay_1 dc-c_coord-init_1 dc-c_mongo_1 dc-c_prometheus_1 dc-c_redpanda_1 dc-c_hold-expirer_1 dc-c_search-api-1_1 dc-c_payment-mock_1 dc-c_mongodb-exporter_1 dc-c_redis_1 dc-c_grafana_1 dc-c_postgres-exporter_1 dc-c_coord_1]) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container dc-c_shard-primary_1  Creating
+ Container dc-c_shard-primary_1  Created
+ Container dc-c_shard-primary_1  Starting
+ Container dc-c_shard-primary_1  Started

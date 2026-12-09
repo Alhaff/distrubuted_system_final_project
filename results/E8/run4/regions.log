@@ -1,0 +1,181 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+mkdir -p results/regions && rm -f results/regions/k6.log && RATE=15 DURATION=20m FORMAT=json ADMISSION=on podman-compose -p client --env-file deploy/hosts/client.env -f deploy/roles/load.yml run --rm k6 run --quiet --summary-export=/results/regions/summary.json --console-output=/results/regions/k6.log --out csv=fileName=/results/E8/run4/k6.csv,timeFormat=unix_milli /load/regions.js
+time="2026-12-09T15:04:46+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0081] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0081] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": read tcp 10.89.4.166:37202->100.98.93.120:18080: read: connection reset by peer"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0090] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0094] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": read tcp 10.89.4.166:42230->100.119.205.67:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0095] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0097] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0105] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": read tcp 10.89.4.166:53902->100.119.205.67:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0105] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0110] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0111] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0114] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0120] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0121] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0126] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0129] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0136] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": read tcp 10.89.4.166:38396->100.104.24.26:38080: read: connection reset by peer"[0K
+[33mWARN[0m[0136] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0140] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0145] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0146] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0150] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0305] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": read tcp 10.89.4.166:51852->100.119.205.67:28080: read: connection reset by peer"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0315] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0329] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0339] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0340] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0341] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0356] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0356] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0365] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0366] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0380] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0381] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0390] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0391] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0400] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0400] Request Failed                                [33merror[0m="Post \"http://100.104.24.26:38080/api/queue/join\": read tcp 10.89.4.166:39000->100.104.24.26:38080: read: connection reset by peer"[0K
+[33mWARN[0m[0415] Request Failed                                [33merror[0m="Post \"http://100.119.205.67:28080/api/queue/join\": EOF"[0K
+[33mWARN[0m[0415] Request Failed                                [33merror[0m="Post \"http://100.98.93.120:18080/api/queue/join\": EOF"[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [32m✓[0m [37m'rate>0.99'[0m [37mrate[0m=[36m100.00%[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m897.29ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.26s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m878.67ms[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m2.14s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1.64s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m3.52s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.46s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m3.77s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m3.54s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m3.74s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [31m✗[0m [37m'count==0'[0m [37mcount[0m=[36m44[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m127993[0m  [2;36m223.775396/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m100.00%[0m [2;36m127993 out of 127993[0m[0K
+    checks_failed[2;37m......:[0m [36m0.00%[0m   [2;36m0 out of 127993[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [32m✓ hold 201 or 409[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [32m✓ pay 200, 402 or 410[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    admission_rejected[2;37m.......................:[0m [36m44[0m     [2;36m0.076927/s[0m[0K
+    holds_conflict[2;37m...........................:[0m [36m1209[0m   [2;36m2.113744/s[0m[0K
+    holds_created[2;37m............................:[0m [36m19793[0m  [2;36m34.604911/s[0m[0K
+    holds_gave_up[2;37m............................:[0m [36m39[0m     [2;36m0.068185/s[0m[0K
+    no_free_seats[2;37m............................:[0m [36m5516[0m   [2;36m9.643848/s[0m[0K
+    pays_failed[2;37m..............................:[0m [36m1906[0m   [2;36m3.332338/s[0m[0K
+    pays_ticketed[2;37m............................:[0m [36m17880[0m  [2;36m31.260335/s[0m[0K
+    queue_wait[2;37m...............................:[0m avg=[36m1.15s[0m    p(50)=[36m1.13s[0m    p(95)=[36m1.21s[0m    p(99)=[36m1.25s[0m    max=[36m2.28s[0m   [0K
+    rate_limited[2;37m.............................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    server_errors[2;37m............................:[0m [36m44[0m     [2;36m0.076927/s[0m[0K
+    tickets_issued[2;37m...........................:[0m [36m26450[0m  [2;36m46.243617/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m........................:[0m avg=[36m169.38ms[0m p(50)=[36m68.24ms[0m  p(95)=[36m806.5ms[0m  p(99)=[36m1.36s[0m    max=[36m4.46s[0m   [0K
+      { expected_response:true }[2;37m.............:[0m avg=[36m169.45ms[0m p(50)=[36m68.25ms[0m  p(95)=[36m806.55ms[0m p(99)=[36m1.36s[0m    max=[36m4.46s[0m   [0K
+      { name:hold,dc:dc-a,region:foreign }[2;37m...:[0m avg=[36m116.49ms[0m p(50)=[36m105.22ms[0m p(95)=[36m166.45ms[0m p(99)=[36m322.33ms[0m max=[36m897.29ms[0m[0K
+      { name:hold,dc:dc-a,region:local }[2;37m.....:[0m avg=[36m100.32ms[0m p(50)=[36m87.82ms[0m  p(95)=[36m148.18ms[0m p(99)=[36m298.96ms[0m max=[36m2.26s[0m   [0K
+      { name:hold,dc:dc-b,region:foreign }[2;37m...:[0m avg=[36m104.49ms[0m p(50)=[36m97.98ms[0m  p(95)=[36m147.64ms[0m p(99)=[36m259.77ms[0m max=[36m878.67ms[0m[0K
+      { name:hold,dc:dc-b,region:local }[2;37m.....:[0m avg=[36m93.73ms[0m  p(50)=[36m78.93ms[0m  p(95)=[36m149.59ms[0m p(99)=[36m338.94ms[0m max=[36m2.14s[0m   [0K
+      { name:hold,dc:dc-c,region:foreign }[2;37m...:[0m avg=[36m126.94ms[0m p(50)=[36m119.07ms[0m p(95)=[36m178.34ms[0m p(99)=[36m318.91ms[0m max=[36m1.64s[0m   [0K
+      { name:hold,dc:dc-c,region:local }[2;37m.....:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+      { name:pay,dc:dc-a,region:foreign }[2;37m....:[0m avg=[36m789.81ms[0m p(50)=[36m698.6ms[0m  p(95)=[36m2.22s[0m    p(99)=[36m2.34s[0m    max=[36m3.52s[0m   [0K
+      { name:pay,dc:dc-a,region:local }[2;37m......:[0m avg=[36m762.45ms[0m p(50)=[36m686.25ms[0m p(95)=[36m2.17s[0m    p(99)=[36m2.3s[0m     max=[36m4.46s[0m   [0K
+      { name:pay,dc:dc-b,region:foreign }[2;37m....:[0m avg=[36m751.81ms[0m p(50)=[36m678.75ms[0m p(95)=[36m1.67s[0m    p(99)=[36m2.35s[0m    max=[36m3.77s[0m   [0K
+      { name:pay,dc:dc-b,region:local }[2;37m......:[0m avg=[36m763.64ms[0m p(50)=[36m687.91ms[0m p(95)=[36m2.18s[0m    p(99)=[36m2.29s[0m    max=[36m3.54s[0m   [0K
+      { name:pay,dc:dc-c,region:foreign }[2;37m....:[0m avg=[36m793.12ms[0m p(50)=[36m709.16ms[0m p(95)=[36m2.18s[0m    p(99)=[36m2.36s[0m    max=[36m3.74s[0m   [0K
+      { name:pay,dc:dc-c,region:local }[2;37m......:[0m avg=[36m0s[0m       p(50)=[36m0s[0m       p(95)=[36m0s[0m       p(99)=[36m0s[0m       max=[36m0s[0m      [0K
+    http_req_failed[2;37m..........................:[0m [36m0.04%[0m  [2;36m70 out of 142541[0m[0K
+    http_reqs[2;37m................................:[0m [36m142541[0m [2;36m249.210259/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.......................:[0m [36m64[0m     [2;36m0.111894/s[0m[0K
+    iteration_duration[2;37m.......................:[0m avg=[36m1.96s[0m    p(50)=[36m1.96s[0m    p(95)=[36m3.13s[0m    p(99)=[36m3.76s[0m    max=[36m6.2s[0m    [0K
+    iterations[2;37m...............................:[0m [36m25385[0m  [2;36m44.381634/s[0m[0K
+    vus[2;37m......................................:[0m [36m65[0m     [2;36mmin=0[0m            [2;36mmax=137[0m[0K
+    vus_max[2;37m..................................:[0m [36m154[0m    [2;36mmin=90[0m           [2;36mmax=154[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m............................:[0m [36m145 MB[0m [2;36m254 kB/s[0m[0K
+    data_sent[2;37m................................:[0m [36m39 MB[0m  [2;36m67 kB/s[0m[0K
+[0K
+[0K
+[0K
+[31mERRO[0m[0572] test run was aborted because k6 received a 'terminated' signal [0K
+make: [Makefile:149: regions] Error 105 (ignored)
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: HELD 2, SOLD 29879
+  holds: CONFIRMED 20351, CANCELLED 2177, ACTIVE 1
+  orders: CREATED 1, TICKETED 20351, PAYMENT_FAILED 2177
+  payments: FAILED 2177, SUCCEEDED 20351
+  tickets: ACTIVE 29879
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 26450 квитків у лозі, рейсів 40, вікно 13:04:50..13:14:25 UTC, у tickets за вікном і id 26459
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 7 перервано кінцем тесту; квитків з них у tickets: 9 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

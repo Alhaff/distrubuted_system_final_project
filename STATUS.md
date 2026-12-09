@@ -130,3 +130,13 @@ E3: Mongo p99 189 проти PG 782 мс при 150/с, ramp 325 проти 224/
 Поточний стан VM: edge з ADMISSION=on, HOLD_TTL 600, INVENTORY_KEY trip_id, backend pg; workers --cpus 2; шард 1
 primary dc-a, шард 2 dc-b.
 Лишилось: звіт S14 і демо S15; VM можна вимикати.
+
+## Додаткові повтори E1, E3, E4, E8 (2026-12-09, 13:47-15:27)
+Зроблено: `experiments/E34_reps.sh` (E3 усі вагони і ramp по 3 прогони, E4 const і ramp по 3), `experiments/E1_reps.sh`
+(regions scale і sat 2-й прогін, продаж 3-й у кожному режимі; E1.sh отримав REP і команду `edge`, склеювання логів
+з одним RUN_START), E8 повтори 4 і 5 (`START=4 REPS=5`). `tools/hold_report.py` і `tools/e1_report.py` рахують медіани.
+Як перевірено: дублів 0 у 27 прогонах E3/E4, checker 0 FAIL у нових прогонах E1 і E8; підсумки з медіанами в
+`results/E{1,3,4,8}/summary.md`. Висновки не змінились: E1 точки відрізняються на 1-3 %, E4 trip_wagon p99 386 проти
+1199 мс і +32 %, E3 Mongo p99 206 проти PG 1477 мс, E8 join 167 с і drain 226 с.
+Сюрпризи: E3 pg ramp run3 недійсний: обрив зв'язку клієнта з VM на 1-2 хв о 13:55 (1078 таймаутів).
+VM лишились у робочому стані: ADMISSION on global, HOLD_TTL 600, trip_id, pg, workers --cpus 2, worker dc-c прибрано.

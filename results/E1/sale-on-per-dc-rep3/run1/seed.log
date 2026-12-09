@@ -1,0 +1,26 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+wait_ready: PG і Mongo PRIMARY готові за 0.9 с
+PG_ADDR=100.104.24.26:35432 MONGO_RS_MEMBERS=100.98.93.120:17017 MONGO_DIRECT=1 .venv/bin/python data/seed.py --truncate
+seed: SEED=42 START_DATE=2026-12-10 рейсів 3000 місць 2052000
+  генерація розкладу              0.00 с
+  mongo: drop                     0.56 с
+  mongo: stations                 0.34 с
+  mongo: wagon_layouts            0.11 с
+  mongo: trips (3000)             0.96 с
+  mongo: availability             0.24 с
+  mongo: wagon_inventory (45000)   13.50 с
+  mongo: indexes                  0.25 с
+  pg: truncate                    4.55 с
+  pg: users                       1.52 с
+  pg: seat_inventory (2052000)   18.67 с
+  pg: seat_inventory_tw          14.32 с
+  pg: commit                      0.32 с
+  pg: analyze                     3.32 с
+seed: готово за 60.0 с

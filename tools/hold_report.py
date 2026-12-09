@@ -105,14 +105,22 @@ def main(root):
     print("| варіант | прогін | 201/с | усі/с | 409, % | p50 / p95 / p99, мс | 5xx | dropped | дублі | max за 10 с, /с (p99, мс) | workers | CPU |")
     print("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for v in sorted(p for p in root.iterdir() if p.is_dir()):
+        rs = []
         for d in sorted(v.glob("run*")):
             if not (d / "k6.csv.gz").exists():
                 continue
             r = point(d)
+            rs.append(r)
             c = " ".join(f"{g} {fmt(a)}/{fmt(m)}" for g, (a, m) in sorted(r["cpu"].items()))
             print(f"| {v.name} | {d.name} | {r['ok_s']:.0f} | {r['all_s']:.0f} | {r['c409']:.1f} | "
                   f"{fmt(r['p50'])} / {fmt(r['p95'])} / {fmt(r['p99'])} | {r['err']} | {r['dropped']} | {r['dups']} | "
                   f"{r['best'][0]:.0f} ({fmt(r['best'][1])}) | {r['workers']} | {c} |")
+        if len(rs) > 1:
+            md = lambda k: statistics.median([x[k] for x in rs if x[k] is not None])
+            print(f"| {v.name} | **медіана {len(rs)}** | {md('ok_s'):.0f} | {md('all_s'):.0f} | {md('c409'):.1f} | "
+                  f"{fmt(md('p50'))} / {fmt(md('p95'))} / {fmt(md('p99'))} | {md('err'):.0f} | {md('dropped'):.0f} | "
+                  f"{sum(int(x['dups']) for x in rs if x['dups'] != '-')} | "
+                  f"{statistics.median([x['best'][0] for x in rs]):.0f} ({fmt(statistics.median([x['best'][1] for x in rs if x['best'][1] is not None]))}) | | |")
 
 
 if __name__ == "__main__":

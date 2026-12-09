@@ -1,0 +1,6 @@
+ Container dc-c_shard-primary_1  Stopping
+ Container dc-c_shard-primary_1  Stopped
+Going to remove dc-c_shard-primary_1
+ Container dc-c_shard-primary_1  Removing
+ Container dc-c_shard-primary_1  Removed
+dc-c_shardprimarydata
