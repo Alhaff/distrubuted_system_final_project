@@ -1,0 +1,5 @@
+[2026-12-09 09:11:42] loss sync=on: 10 повторів, SIGKILL primary шарда 1
+[2026-12-09 09:43:38] loss sync=on: 14 рядків зведення
+[2026-12-09 09:43:55] loss sync=off: 10 повторів, SIGKILL primary шарда 1
+[2026-12-09 10:15:52] loss sync=off: 14 рядків зведення
+loss rc=0

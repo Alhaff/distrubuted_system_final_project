@@ -1,0 +1,11 @@
+  orders: PAYMENT_PENDING 17, EXPIRED 6875, CREATED 10, TICKETED 144680, PAYMENT_FAILED 16119
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 9 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)

@@ -65,7 +65,7 @@ if [ "$KILL" = 1 ]; then
   OLD_CTR=$(container_of "$PRIMARY")
   [ -n "$OLD_CTR" ] || { echo "failover: не знайшов контейнер з портом ${PRIMARY##*:}" >&2; exit 1; }
   T0=$(ms)  # простій рахуємо від stop, а не від пошуку контейнера (через ssh це до 2 с)
-  ctr "$PRIMARY" stop -t 0 "$OLD_CTR" >/dev/null
+  ctr "$PRIMARY" ${KILL_CMD:-stop -t 0} "$OLD_CTR" >/dev/null  # E5: KILL_CMD=kill (SIGKILL)
   echo "failover: kill $OLD_CTR ($PRIMARY) kill_ms=$T0"
 elif pg_up "$PRIMARY"; then
   echo "failover: primary $PRIMARY відповідає, failover скасовано (split brain); зупиніть його або дайте без --no-kill" >&2
@@ -105,5 +105,16 @@ ctr "$PRIMARY" run --rm --network "$NET" -v "$VOL:/var/lib/postgresql" -v "$ENTR
   --entrypoint /bin/sh "$CITUS_IMAGE" /usr/local/bin/uz-entrypoint.sh 2>&1 | grep '^standby:' || true
 ctr "$PRIMARY" start "$OLD_CTR" >/dev/null
 wait_until 300 "standby $OLD_CTR streaming" streaming
+# режим sync кластера (set_sync.sh, видно на coordinator) переносимо на новий primary: ALTER SYSTEM старого
+# primary лишився в його томі. Між promote і rejoin шард async (як Patroni synchronous_mode без strict).
+# Повтори: одиничний таймаут psql (PGCONNECT_TIMEOUT 5 с) не має лишити шард async (E5 loss-on run2).
+SYNC_WANT=${SYNC_NAMES-$(sql "SHOW synchronous_standby_names")}
+sync_set() {
+  [ "$(sql_at "$STANDBY" "SHOW synchronous_standby_names")" = "$SYNC_WANT" ] && return 0
+  sql_at "$STANDBY" "ALTER SYSTEM SET synchronous_standby_names = '$SYNC_WANT'" >/dev/null &&
+    sql_at "$STANDBY" "SELECT pg_reload_conf()" >/dev/null && sleep 1 &&
+    echo "failover: synchronous_standby_names='$SYNC_WANT' на $STANDBY"
+}
+for i in 1 2 3 4 5; do sync_set 2>/dev/null && break; [ "$i" = 5 ] && { echo "failover: УВАГА synchronous_standby_names на $STANDBY не встановлено" >&2; exit 3; }; sleep 2; done
 echo "failover: rejoin за $(since "$T4"): $(sql_at "$STANDBY" "SELECT string_agg(application_name || ' ' || state || ' ' || sync_state, ', ') FROM pg_stat_replication")"
 echo "failover: $PRIMARY у recovery: $(sql_at "$PRIMARY" "SELECT pg_is_in_recovery()")"

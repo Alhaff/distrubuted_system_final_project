@@ -1,0 +1,15 @@
+[2026-12-09 08:37:50] вирівнювання: шард 2 на 100.119.205.67:25433
+[2026-12-09 08:38:53] latency sync=on FOREIGN_SHARE=0 повтор 1
+[2026-12-09 08:41:32] latency sync=on FOREIGN_SHARE=0 повтор 2
+[2026-12-09 08:44:10] latency sync=on FOREIGN_SHARE=0 повтор 3
+[2026-12-09 08:46:50] latency sync=on FOREIGN_SHARE=1 повтор 1
+[2026-12-09 08:49:28] latency sync=on FOREIGN_SHARE=1 повтор 2
+[2026-12-09 08:52:06] latency sync=on FOREIGN_SHARE=1 повтор 3
+[2026-12-09 08:54:58] latency sync=off FOREIGN_SHARE=0 повтор 1
+[2026-12-09 08:57:37] latency sync=off FOREIGN_SHARE=0 повтор 2
+[2026-12-09 09:00:16] latency sync=off FOREIGN_SHARE=0 повтор 3
+[2026-12-09 09:02:55] latency sync=off FOREIGN_SHARE=1 повтор 1
+[2026-12-09 09:05:34] latency sync=off FOREIGN_SHARE=1 повтор 2
+[2026-12-09 09:08:14] latency sync=off FOREIGN_SHARE=1 повтор 3
+[2026-12-09 09:11:20] готово: results/E5/latency/summary_runs.md
+latency rc=0

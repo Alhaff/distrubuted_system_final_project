@@ -68,3 +68,24 @@ dc-b недосяжні з клієнта весь час розділу).
 150-180 с), router під час розділу отримує стару таблицю без помилок, причина не з'ясована. VM dc-c
 недоступна приблизно з 03:18 2026-12-09 (ні ping, ні ssh), E5 не запускався.
 Лишилось: розібрати маршрутизацію, підняти dc-c, E5 (скрипт і прогноз готові, не закомічені).
+
+## E5 на Azure: ціна синхронної реплікації (2026-12-09)
+Зроблено: `experiments/E5.sh latency|loss`, `tools/e5_latency.py`, `results/E5/prediction.md` (до прогонів),
+E6.sh приймає OUT, failover.sh приймає KILL_CMD (E5: kill, тобто SIGKILL) і після rejoin переносить
+`synchronous_standby_names` кластера (з coordinator) на новий primary, з повторами. Підсумок `results/E5/summary.md`.
+Перед запуском: знайдено і вбито завислий цикл очікування run15 з попередньої сесії (`pgrep -f` знаходив сам
+себе, 11 год); VM dc-c знову доступна після перезавантаження, кластер перевірено (HTTP 200, 3 primary sync, rs0).
+Як перевірено: checker 0 FAIL у всіх 12 latency-прогонах і 20 loss-повторах, 0 втрачених квитків,
+`streaming sync` у rejoin серії sync on.
+Результати: sync on +26 мс на hold p50 і COMMIT p50 (8 і 34 мс), +46 мс на hold p99, +60 мс на pay p50;
+foreign +31..36 мс; при SIGKILL primary втрат 0 і в async (лаг 0 B у 9 з 10 повторів), простій однаковий
+4.8 с, rejoin 32 с проти 27 с. Projector lag p95 близько 9 с в обох режимах.
+Сюрпризи:
+- перша серія sync on недійсна (`results/E5/loss-on-v1`): після failover шард мовчки ставав async, бо
+  `ALTER SYSTEM` лишався в томі старого primary. Виправлено, серію повторено.
+- одиничний таймаут psql у run2 лишив run3 async; run3 перегнано, у failover.sh додано повтори і код 3.
+- увімкнення sync після rejoin інколи дає паузу COMMIT 11-28 с (2 з 10 повторів), поки standby наздоганяє.
+- прогноз простою 30-45 с для sync on не збувся: failover.sh тримає новий primary async до rejoin
+  (non-strict); strict дав би простій близько 32 с.
+Лишилось: E1, далі за планом (E8?, E2-E4, звіт). Поточний розклад: шард 1 primary dc-b 25434, шард 2 primary
+dc-b 25433, coordinator dc-c, sync on на всіх primary.

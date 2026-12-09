@@ -1,0 +1,50 @@
+[
+ {
+  "requests": 10817,
+  "err_pct": 0.0,
+  "hold_foreign_p50_ms": 99,
+  "hold_foreign_p99_ms": 369,
+  "hold_foreign_n": 1784,
+  "pay_foreign_p50_ms": 667,
+  "pay_foreign_p99_ms": 2279,
+  "pay_foreign_n": 1595,
+  "projector_lag_p50_s": 4.139,
+  "projector_lag_p95_s": 9.656,
+  "confirm_p50_s": 0.036,
+  "confirm_p99_s": 0.145,
+  "pg_repl_lag_max_s": 0.0,
+  "checker_fail": 0
+ },
+ {
+  "requests": 10834,
+  "err_pct": 0.0,
+  "hold_foreign_p50_ms": 98,
+  "hold_foreign_p99_ms": 158,
+  "hold_foreign_n": 1783,
+  "pay_foreign_p50_ms": 650,
+  "pay_foreign_p99_ms": 2268,
+  "pay_foreign_n": 1636,
+  "projector_lag_p50_s": 3.811,
+  "projector_lag_p95_s": 9.335,
+  "confirm_p50_s": 0.036,
+  "confirm_p99_s": 0.069,
+  "pg_repl_lag_max_s": 0.0,
+  "checker_fail": 0
+ },
+ {
+  "requests": 10834,
+  "err_pct": 0.0,
+  "hold_foreign_p50_ms": 98,
+  "hold_foreign_p99_ms": 137,
+  "hold_foreign_n": 1789,
+  "pay_foreign_p50_ms": 648,
+  "pay_foreign_p99_ms": 2250,
+  "pay_foreign_n": 1624,
+  "projector_lag_p50_s": 3.848,
+  "projector_lag_p95_s": 9.321,
+  "confirm_p50_s": 0.035,
+  "confirm_p99_s": 0.059,
+  "pg_repl_lag_max_s": 0.0,
+  "checker_fail": 0
+ }
+]

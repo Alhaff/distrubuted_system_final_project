@@ -23,7 +23,7 @@ REPS=${REPS:-5}; START=${START:-1}; RATE=${RATE:-5}; DURATION=${DURATION:-4m}; K
 FOREIGN_SHARE=${FOREIGN_SHARE:-0.2}; SHARD=${SHARD:-1}; MONGO_DOWN_S=${MONGO_DOWN_S:-60}; PAUSE_S=${PAUSE_S:-30}
 . tools/citus_lib.sh
 PLAN="python3 deploy/plan.py $INVENTORY"
-OUT=results/E6/$MODE
+OUT=${OUT:-results/E6/$MODE}
 mkdir -p "$OUT"
 SFX=""; [ "$START" -gt 1 ] && SFX="-from$START"  # дозапуск повторів: config і stats окремо, run1..run<START-1> не чіпаємо
 ms() { date +%s%3N; }
@@ -83,7 +83,7 @@ for i in $(seq "$START" "$REPS"); do
   echo "target $target $(dc_of_host "${target%:*}")" > "$d/target"
   t_start=$(ms)
   make regions RATE="$RATE" DURATION="$DURATION" FOREIGN_SHARE="$FOREIGN_SHARE" \
-    K6_ARGS="--out csv=fileName=/results/E6/$MODE/run$i/k6.csv,timeFormat=unix_milli" > "$d/regions.log" 2>&1 &
+    K6_ARGS="--out csv=fileName=/$OUT/run$i/k6.csv,timeFormat=unix_milli" > "$d/regions.log" 2>&1 &
   k6_pid=$!
   sleep "$KILL_AT"
   t_kill=$(ms); echo "$t_kill" > "$d/kill_ms"

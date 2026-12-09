@@ -1,0 +1,21 @@
+date: 2026-12-09T10:17:40+02:00
+git: 637f36b2ba7ec4ac191551f55f5929f8a6dde482 16 змінених файлів
+mode: pg  REPS=10 RATE=5/DC DURATION=2m30s KILL_AT=60s FOREIGN_SHARE=0.2 SHARD=1 MONGO_DOWN_S=60
+load: k6 на client (fedora), reset і seed не виконувались (дані після попередніх прогонів)
+hosts DC: 100.98.93.120 100.119.205.67 100.104.24.26
+--- inventory
+dcs:
+  - { name: dc-a,   host: 100.98.93.120, port_prefix: 1 }
+  - { name: dc-b,   host: 100.119.205.67, port_prefix: 2 }
+  - { name: dc-c,   host: 100.104.24.26, port_prefix: 3 }
+  - { name: client, host: 100.125.25.28, port_prefix: 4, db: false }
+--- tailscale ping з клієнта
+100.98.93.120 pong from dc-a-1 (100.98.93.120) via 74.152.49.197:1029 in 47ms
+100.119.205.67 pong from dc-b (100.119.205.67) via 74.148.50.17:41641 in 37ms
+100.104.24.26 pong from dc-c (100.104.24.26) via 51.12.48.228:41641 in 48ms
+--- PG: synchronous_standby_names і реплікація на primary
+100.104.24.26:35432 sync='*' dc-a_coord_standby sync
+100.98.93.120:15433 sync='*' dc-b_shard_standby sync
+100.119.205.67:25433 sync='*' dc-a_shard_standby sync
+plan_cache_mode (coordinator): force_custom_plan
+--- rs0: MONGO_RS_MEMBERS=100.98.93.120:17017,100.119.205.67:27017,100.104.24.26:37017 primary 100.98.93.120:17017
