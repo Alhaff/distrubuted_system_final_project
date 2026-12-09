@@ -79,7 +79,7 @@ const CLASS_ORDER = ["П", "К", "СВ"];
 async function loadConfig() {
   const r = await call("GET", "/ui/config.json", { quiet: true });
   const self = r.data?.dc || "dc-a";
-  return { self, dcs: (r.data?.dcs || self).split(",").filter(Boolean) };
+  return { self, dcs: (r.data?.dcs || self).split(",").filter(Boolean), ctl: !!r.data?.ctl };
 }
 
 const STATIONS = { list: [], name: new Map(), code: new Map() };

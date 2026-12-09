@@ -68,3 +68,29 @@ def test_no_local_never_degrades():
     for _ in range(10):
         q.failed()
     assert not q.degraded
+
+
+async def test_hanging_main_does_not_stall_ticker(dual, monkeypatch):
+    """Глобальний Redis за розділом мережі не відповідає зовсім: крок черги все одно щосекунди."""
+    import asyncio, time
+    q = main.app.state.q
+    q.switch(True)
+
+    async def hang():
+        await asyncio.sleep(30)
+    monkeypatch.setattr(q.main, "ping", hang)
+    monkeypatch.setattr(main, "MAIN_TIMEOUT_S", 0.2)
+    monkeypatch.setattr(main, "TICK_S", 0.1)
+    await dual.post("/api/queue/join", json={"sale_id": "fb", "user_id": 1})
+    task = asyncio.create_task(main.ticker(q))
+    t0 = time.monotonic()
+    try:
+        while time.monotonic() - t0 < 3:
+            r = await dual.get("/api/queue/status", params={"sale_id": "fb", "user_id": 1})
+            if r.json()["admitted"]:
+                break
+            await asyncio.sleep(0.05)
+    finally:
+        task.cancel()
+    assert r.json()["admitted"], r.text
+    assert time.monotonic() - t0 < 1.5

@@ -76,6 +76,10 @@ FALLBACK = (QUEUE_MODE == "global" and env("QUEUE_FALLBACK", "on") == "on"
             and bool(LOCAL_ADDR) and LOCAL_ADDR != REDIS_ADDR)
 FAIL_AFTER = int(env("QUEUE_FALLBACK_FAILS", "2"))
 RECOVER_AFTER = int(env("QUEUE_RECOVER_OKS", "5"))
+# Межа на будь-яке звернення до глобального Redis. Без неї redis-py на недосяжному хості (розділ мережі,
+# пакети відкидаються) повторює команду після socket_timeout, і ping тривав 10-15 с: крок черги в аварійному
+# режимі ставався раз на 10-15 с замість щосекунди (демо з відрізанням DC, 2026-12-09).
+MAIN_TIMEOUT_S = float(env("QUEUE_MAIN_TIMEOUT_S", "1.0"))
 REJOIN_GRACE_MS = 300_000
 LEADER_KEY = "admission:leader"
 LEADER_TTL_MS = 3000
@@ -214,8 +218,8 @@ class Queue:
         """Запит до активного Redis; помилка глобального одразу перемикає на локальний і повторює."""
         r = self.active()
         try:
-            return await fn(r)
-        except (RedisError, OSError):
+            return await (asyncio.wait_for(fn(r), MAIN_TIMEOUT_S) if r is self.main else fn(r))
+        except (RedisError, OSError, asyncio.TimeoutError):
             if r is not self.main or self.local is None:
                 raise
             self.switch(True)
@@ -246,15 +250,15 @@ async def ticker(q: Queue) -> None:
             except (RedisError, OSError):
                 pass   # і локальний недоступний: черга стоїть, /check працює далі
             try:
-                await q.main.ping()
+                await asyncio.wait_for(q.main.ping(), MAIN_TIMEOUT_S)
                 q.ok()
-            except (RedisError, OSError):
+            except (RedisError, OSError, asyncio.TimeoutError):
                 q.failed()
         else:
             try:
-                await tick(q.main)
+                await asyncio.wait_for(tick(q.main), MAIN_TIMEOUT_S)
                 q.ok()
-            except (RedisError, OSError):
+            except (RedisError, OSError, asyncio.TimeoutError):
                 q.failed()   # без FALLBACK local=None: черга стоїть, /check працює далі
         nxt += TICK_S
         await asyncio.sleep(max(0.0, nxt - time.monotonic()))

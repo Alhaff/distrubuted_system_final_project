@@ -11,6 +11,9 @@ const TECH = {
   diff: new Set(),      // номери місць фокус-вагона, де свіжі DC розходяться
   onDiff: null,         // book.js перемальовує схему, коли diff змінився
   log: [],
+  health: {},           // dc -> відповідь /healthz
+  // Демо-кнопки "відрізати DC" (tools/demo_ctl.py, лише коли сторінку відкрито через вхід на ноутбуці)
+  ctl: { on: false, dcs: {}, cuttable: [], job: null, seen: 0 },
 };
 
 const dcBase = (dc) => (dc === TECH.self ? "" : `/dc/${dc}`);
@@ -50,13 +53,60 @@ function renderLog() {
 // ---------------------------------------------------------------- стан DC і сховищ
 async function pollHealth() {
   if (!TECH.on) return;
-  const out = await Promise.all(TECH.dcs.map(async (dc) => {
-    const r = await call("GET", `${dcBase(dc)}/healthz`, { quiet: true, timeoutMs: 3000 });
-    return el("div", { class: "dcrow" }, el("i", { class: "dot " + (r.ok ? "up" : "down") }),
-      el("b", {}, dc), dc === TECH.self ? el("small", { class: "muted" }, " вхід") : null,
-      el("span", { class: "muted" }, r.ok ? `${r.ms} мс` : r.status ? `код ${r.status}` : "немає відповіді"));
+  await Promise.all(TECH.dcs.map(async (dc) => {
+    TECH.health[dc] = await call("GET", `${dcBase(dc)}/healthz`, { quiet: true, timeoutMs: 3000 });
   }));
-  $("#t-dcs").replaceChildren(...out);
+  renderDcs();
+}
+
+function renderDcs() {
+  const C = TECH.ctl, busy = C.job?.running;
+  const rows = TECH.dcs.map((dc) => {
+    const r = TECH.health[dc] || {}, cut = C.dcs[dc] === "cut";
+    let btn = null;
+    if (C.on && C.cuttable.includes(dc)) {
+      btn = el("button", { class: "secondary ctl", disabled: busy || null,
+        title: cut ? "повернути мережу, rejoin бази, primary шарда назад" : "розділ мережі як в E7, потім failover шарда",
+        onclick: () => ctlRun(cut ? "heal" : "cut", dc) }, cut ? "повернути" : "відрізати");
+    } else if (C.on) {
+      btn = el("small", { class: "muted ctl", title: "тут coordinator Citus, автоматичного failover coordinator-а немає" }, "coordinator");
+    }
+    return el("div", { class: "dcrow" + (cut ? " cut" : "") }, el("i", { class: "dot " + (r.ok ? "up" : "down") }),
+      el("b", {}, dc), dc === TECH.self ? el("small", { class: "muted" }, " вхід") : null,
+      cut ? el("small", { class: "badge-cut" }, "відрізано") : null,
+      el("span", { class: "muted" }, r.ok ? `${r.ms} мс` : r.status ? `код ${r.status}` : r.ms ? "немає відповіді" : ""), btn);
+  });
+  const head = TECH.dcs.includes(TECH.self) ? [] :
+    [el("p", { class: "muted small" }, "Вхід: проксі на ноутбуці, запит іде в перший живий DC (замість GeoDNS)")];
+  const job = C.job ? el("p", { class: "ctl-job" + (C.job.rc ? " fail" : "") },
+    `${C.job.cmd === "cut" ? "Відрізання" : "Повернення"} ${C.job.dc}: `,
+    C.job.running ? `триває, ${Math.round(Date.now() / 1000 - C.job.started)} с` : C.job.rc ? "помилка" : "",
+    C.job.steps.length ? el("small", { class: "muted" }, `${C.job.running ? " · " : ""}${C.job.steps.at(-1).text}`) : null) : null;
+  $("#t-dcs").replaceChildren(...head, ...rows, job);
+}
+
+// ---------------------------------------------------------------- демо: відрізати DC
+async function pollCtl() {
+  if (!TECH.on || !TECH.ctl.on) return;
+  const r = await call("GET", "/ctl/state", { quiet: true, timeoutMs: 5000 });
+  if (!r.ok) return;
+  const C = TECH.ctl, key = (j) => j && `${j.cmd}/${j.dc}/${j.started}`;
+  // нова дія: її кроки в журнал з початку; дія, що завершилась до відкриття сторінки, у журнал не йде
+  if (key(r.data.job) !== key(C.job)) C.seen = C.job === null && r.data.job && !r.data.job.running ? r.data.job.steps.length : 0;
+  Object.assign(C, { dcs: r.data.dcs, cuttable: r.data.cuttable, job: r.data.job });
+  for (const st of (C.job?.steps || []).slice(C.seen)) techNote(`[${C.job.dc} +${Math.round(st.t)} с] ${st.text}`);
+  C.seen = C.job?.steps.length || 0;
+  renderDcs();
+}
+
+async function ctlRun(cmd, dc) {
+  const what = cmd === "cut"
+    ? `Відрізати ${dc} від мережі? Його primary шарда перейде в інший DC (близько 1 хв).`
+    : `Повернути ${dc}? Rejoin бази і повернення primary шарда, 1-3 хв.`;
+  if (!confirm(what)) return;
+  const r = await call("POST", `/ctl/${cmd}/${dc}`, { headers: { "X-Demo-Ctl": "1" }, quiet: true });
+  if (!r.ok) techNote(`демо: ${r.data?.message || "код " + r.status}`);
+  pollCtl();
 }
 
 async function prom(q) {
@@ -152,11 +202,12 @@ function renderConsistency() {
 }
 
 async function techInit(cfg) {
-  TECH.self = cfg.self; TECH.dcs = cfg.dcs;
+  TECH.self = cfg.self; TECH.dcs = cfg.dcs; TECH.ctl.on = cfg.ctl;
   hooks.log = techLog;
   $("#tech-toggle").addEventListener("click", () => techToggle());
   techToggle(TECH.on);
   setInterval(pollHealth, 3000);
   setInterval(pollProm, 5000);
   setInterval(pollConsistency, 1000);
+  if (cfg.ctl) { pollCtl(); setInterval(pollCtl, 2000); }
 }

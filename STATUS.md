@@ -161,3 +161,24 @@ failover 24 с, checker 0, втрат 0. Звіт 6.8 і 7.1 (вимога "вт
 На VM conninfo застосовано через ALTER SYSTEM (postgresql.auto.conf), nginx.conf.template і admission main.py
 скопійовано scp: перед `git pull` на VM потрібно `git checkout -- infra services`.
 Лишилось: автоматичний sync off (23 с з 25-30 с паузи), GeoDNS для користувачів втраченого DC.
+
+## Демо: вхід на ноутбуці і кнопки "відрізати DC" (2026-12-09)
+Зроблено: `tools/demo_entry.sh up` (nginx у podman, 127.0.0.1:48080: ui/, `/api/` в ENTRY_DC=dc-a, при відмові
+з'єднання або 502/504 у dc-b або dc-c, замінник GeoDNS), `tools/demo_ctl.py` (127.0.0.1:48090, POST з заголовком
+X-Demo-Ctl), `tools/demo_dc.sh cut|heal|state <dc>` (розділ як в E7, але ssh з ноутбука лишається; cut: sync off і
+failover усіх втрачених шардів паралельно; heal: мережа, rejoin, sync on, плановий failover назад до розкладу з плану;
+страховка знімає правила через 15 хв). Панель "Під капотом": кнопки "відрізати"/"повернути" біля dc-a і dc-b (лише
+коли config.json має ctl), кроки в журналі запитів.
+Знайдено і виправлено по дорозі: (1) Admission в аварійному режимі робив крок раз на 10-15 с (ping за розривом
+висів у повторах redis-py), тепер QUEUE_MAIN_TIMEOUT_S=1 і тест test_hanging_main_does_not_stall_ticker;
+(2) Booking API після перезапуску вузла PG віддавав 503 AdminShutdown на кожне мертве з'єднання пулу, тепер
+`check=AsyncConnectionPool.check_connection`; (3) якщо на DC primary обох шардів, послідовний failover падав за
+тайм-аутом перевірки, тому паралельно.
+Як перевірено: відрізання dc-b (обидва шарди там) і dc-a: вхід перемикається без жодної помилки на GET; з
+відрізаним dc-a `tools/ui_flow.py` через вхід на рейсі 104 (шард dc-a): hold (виконав dc-b), оплата, друге
+бронювання, скасування, повернення пройшли. Повернення dc-a 116 с, dc-b 158 с, розклад шардів як до відрізання.
+Скріншот `results/ui/demo-ctl.png`. Тести admission 14 passed.
+Сюрпризи: `docker compose up --build --no-deps` на VM перейменував контейнери admission і booking-api
+(dc-x-admission-1 замість dc-x_admission_1), nginx тримав стару IP і давав 502, допоміг `nginx -s reload`.
+У лозі nginx dc-a запити з публічної адреси: nginx VM доступний з інтернету.
+Лишилось: 2-3 сухі прогони перед демо; dc-c не відрізається (coordinator).

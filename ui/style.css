@@ -150,3 +150,10 @@ button.link.small { font-size: 12px; }
 .day.none { color: var(--muted); background: #f1f2f4; }
 .notice { border-color: #e9c46a; background: #fffaf0; margin-bottom: 10px; padding: 10px 16px; }
 .tlog li.note { color: #8a5a00; font-family: system-ui, sans-serif; font-style: italic; }
+/* демо: відрізати DC (tools/demo_ctl.py) */
+.dcrow .ctl { margin-left: 8px; padding: 1px 8px; font-size: 12px; }
+.dcrow.cut b { text-decoration: line-through; }
+.badge-cut { background: var(--bad); color: #fff; border-radius: 4px; padding: 0 6px; font-size: 11px; font-weight: 700; }
+.ctl-job { margin: 6px 0 0; font-size: 13px; }
+.ctl-job.fail { color: var(--bad); }
+.small { font-size: 12px; margin: 0 0 4px; }

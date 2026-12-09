@@ -192,7 +192,12 @@ async def lifespan(app: FastAPI):
         # запит кешує плани по кожному локальному шарду, і довгоживуче з'єднання росло до 350 МБ: 20 з'єднань
         # пулу вичерпали 8 ГБ VM dc-b (E6, 2026-12-08). max_lifetime: з'єднання не живуть вічно в будь-якому разі.
         kwargs={"autocommit": True, "row_factory": dict_row, "prepare_threshold": None},
-        max_lifetime=float(env("POOL_MAX_LIFETIME_S", "600")), open=False)
+        max_lifetime=float(env("POOL_MAX_LIFETIME_S", "600")), open=False,
+        # check: перед видачею з'єднання з пулу короткий запит. Після failover або rejoin вузол PG
+        # перезапускається, і всі з'єднання пулу мертві: без перевірки кожне давало 503 AdminShutdown
+        # по одному разу (до 20 запитів поспіль, демо з відрізанням DC 2026-12-09). Ціна: один round trip
+        # до вузла, з яким з'єднаний Booking API (свій DC).
+        check=AsyncConnectionPool.check_connection)
     await pool.open()
     app.state.pool = pool
     app.state.http = httpx.AsyncClient(timeout=PAYMENT_TIMEOUT_S)
