@@ -11,6 +11,7 @@
 
 Коротко про файли:
 
+- `report/DATA_EXPLAINED.md` - простою мовою: що зроблено, що лежить у PostgreSQL, Citus, MongoDB, Redis, як працює реплікація;
 - `ARCHITECTURE.md` - повний опис архітектури, діаграми в `diagrams/`;
 - `contracts/` - API (OpenAPI, `booking.proto`), схема БД, події;
 - `deploy/` - compose-файл на кожну роль, інвентар хостів і генератор `.env` (`plan.py`);
