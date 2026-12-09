@@ -26,7 +26,7 @@ REPS=${REPS:-3}; START=${START:-1}; RATE=${RATE:-5}; DURATION=${DURATION:-6m}; P
 PART_S=${PART_S:-150}; FOREIGN_SHARE=${FOREIGN_SHARE:-0.2}; PAUSE_S=${PAUSE_S:-30}
 . tools/citus_lib.sh
 PLAN="python3 deploy/plan.py $INVENTORY"
-OUT=results/E7/$TARGET
+OUT=${OUT:-results/E7/$TARGET}
 mkdir -p "$OUT"
 SFX=""; [ "$START" -gt 1 ] && SFX="-from$START"
 ms() { date +%s%3N; }
@@ -120,7 +120,7 @@ for i in $(seq "$START" "$REPS"); do
 
   t_start=$(ms)
   make regions RATE="$RATE" DURATION="$DURATION" FOREIGN_SHARE="$FOREIGN_SHARE" \
-    K6_ARGS="--out csv=fileName=/results/E7/$TARGET/run$i/k6.csv,timeFormat=unix_milli" > "$d/regions.log" 2>&1 &
+    K6_ARGS="--out csv=fileName=/$OUT/run$i/k6.csv,timeFormat=unix_milli" > "$d/regions.log" 2>&1 &
   k6_pid=$!
   sleep "$PART_AT"
 

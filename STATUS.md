@@ -57,3 +57,14 @@ dc-b недосяжні з клієнта весь час розділу).
   зайві primary з цільового DC перед повтором.
 Лишилось: виправлення router (statement_timeout), Booking API (ReadOnly як 503), черга без SPOF; можливо
 повтор E7 після них. Поточний розклад: шард 1 primary dc-b 25434, шард 2 primary dc-a 15434, sync on.
+
+## E7: повтор після виправлень router і Booking API (2026-12-09)
+Зроблено: коміт cd483aa (router statement_timeout 3 с; Booking API: target_session_attrs=read-write зі списком
+вузлів BOOKING_DB_FALLBACK з plan.py, 503 на ReadOnlySqlTransaction), розгорнуто на 3 VM через git bundle
+(push не робимо) і `make up ... UP_FLAGS='--no-deps booking-api router'`. Повтор E7 dc-b, 2 прогони,
+`results/E7/dc-b-fix`, підсумок у кінці `results/E7/summary.md`.
+Як перевірено: checker 0 FAIL, 0 втрачених квитків; 500 після rejoin 2-3 замість близько 150.
+Сюрпризи: маршрутизація не покращилась (рейси втраченого шарда продаються лише після повернення мережі,
+150-180 с), router під час розділу отримує стару таблицю без помилок, причина не з'ясована. VM dc-c
+недоступна приблизно з 03:18 2026-12-09 (ні ping, ні ssh), E5 не запускався.
+Лишилось: розібрати маршрутизацію, підняти dc-c, E5 (скрипт і прогноз готові, не закомічені).
