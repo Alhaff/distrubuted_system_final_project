@@ -1,0 +1,23 @@
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: SOLD 3420
+  holds: CONFIRMED 2434, CANCELLED 258
+  orders: TICKETED 2434, PAYMENT_FAILED 258
+  payments: FAILED 258, SUCCEEDED 2434
+  tickets: ACTIVE 3420
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 525 квитків у лозі, рейсів 5, вікно 09:39:51..09:41:47 UTC, у tickets за вікном і id 3420
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [FAIL] ACTIVE квиток прогону відсутній у лозі k6: 2895
+         {'trip_id': 229, 'ticket_id': UUID('108e2304-e54f-46d6-b8dc-7ef71a1cedd6'), 'order_id': UUID('b60b1971-56e3-45d2-b54f-260934535834'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 39, 56, 356288, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('f012fd9b-9a1d-49c1-beb7-49618aeefe16'), 'order_id': UUID('6b4b028f-e64d-4f52-b3e4-6aa1d9ce5318'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 39, 56, 420260, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('b18c25d2-fe5b-4b5a-a321-064226c631ec'), 'order_id': UUID('6b4b028f-e64d-4f52-b3e4-6aa1d9ce5318'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 39, 56, 420260, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('fe314356-8aea-4a62-9b53-c0cac34435e7'), 'order_id': UUID('473e88bd-122c-471c-abfd-b6169e6f8976'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 39, 57, 121280, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('8678d602-6dc8-4d7b-b83d-5dbf034451b5'), 'order_id': UUID('30c298fc-176e-4d81-9b69-80a18291c0a1'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 39, 57, 599039, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 2895

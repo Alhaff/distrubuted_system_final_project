@@ -1,0 +1,10 @@
+[2026-12-09 13:04:37] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_BACKEND=pg
+[2026-12-09 13:04:52] hold.js results/E3/pg-hot/run1 TRIP=903 WAGON=1 RATE=150 DURATION=2m
+[2026-12-09 13:07:16] hold.js results/E3/pg-all/run1 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 13:09:43] hold.js results/E3/pg-ramp/run1 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 13:12:12] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_BACKEND=mongo
+[2026-12-09 13:12:25] hold.js results/E3/mongo-hot/run1 TRIP=903 WAGON=1 RATE=150 DURATION=2m
+[2026-12-09 13:14:49] hold.js results/E3/mongo-all/run1 TRIP=903 WAGON=all RATE=150 DURATION=2m
+[2026-12-09 13:17:11] hold.js results/E3/mongo-ramp/run1 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1
+[2026-12-09 13:19:36] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 INVENTORY_BACKEND=pg HOLD_TTL_S=600 ADMISSION=on
+[2026-12-09 13:20:03] готово: results/E3/summary_runs.md

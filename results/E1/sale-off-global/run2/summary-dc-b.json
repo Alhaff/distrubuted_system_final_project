@@ -1,0 +1,342 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "search 200": {
+                    "fails": 0,
+                    "name": "search 200",
+                    "path": "::search 200",
+                    "id": "f1430541508c538fdf29bbd85cfe5de5",
+                    "passes": 2391
+                },
+                "seats 200": {
+                    "name": "seats 200",
+                    "path": "::seats 200",
+                    "id": "4e6f5865d4a7e06f6ae2235d6c54c414",
+                    "passes": 2391,
+                    "fails": 0
+                },
+                "hold 201 or 409": {
+                    "passes": 1078,
+                    "fails": 0,
+                    "name": "hold 201 or 409",
+                    "path": "::hold 201 or 409",
+                    "id": "9e27f8cfca66ae31f5da9325159c0690"
+                },
+                "hold seats match": {
+                    "name": "hold seats match",
+                    "path": "::hold seats match",
+                    "id": "b82ddfeb8a70b64fc948cc0dc7c1da0b",
+                    "passes": 807,
+                    "fails": 0
+                },
+                "pay 200, 402 or 410": {
+                    "name": "pay 200, 402 or 410",
+                    "path": "::pay 200, 402 or 410",
+                    "id": "6113250707e1ae5fae67ed2788eb59a5",
+                    "passes": 807,
+                    "fails": 0
+                },
+                "ticketed": {
+                    "name": "ticketed",
+                    "path": "::ticketed",
+                    "id": "d7f29e6b9d34eb61548ee9f4a5475a7e",
+                    "passes": 722,
+                    "fails": 0
+                }
+            }
+    },
+    "metrics": {
+        "holds_conflict": {
+            "rate": 15.44695418121732,
+            "count": 1409
+        },
+        "checks": {
+            "passes": 8196,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "server_errors": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "data_sent": {
+            "count": 1772167,
+            "rate": 19428.37647300593
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 2312.783545061031,
+            "p(50)": 46.62584,
+            "p(95)": 12200.801223799997,
+            "p(99)": 13298.997527779997,
+            "max": 15007.524823
+        },
+        "iteration_duration": {
+            "avg": 7567.062847449185,
+            "p(50)": 1328.900764,
+            "p(95)": 23681.467376499997,
+            "p(99)": 30245.596521699994,
+            "max": 32070.21308
+        },
+        "pays_failed": {
+            "rate": 0.9318602593353245,
+            "count": 85
+        },
+        "http_reqs": {
+            "count": 7815,
+            "rate": 85.67632854947719
+        },
+        "http_req_connecting": {
+            "max": 164.232344,
+            "avg": 1.4043741898912347,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 32.55986116
+        },
+        "http_req_duration": {
+            "avg": 2312.783545061031,
+            "p(50)": 46.62584,
+            "p(95)": 12200.801223799997,
+            "p(99)": 13298.997527779997,
+            "max": 15007.524823
+        },
+        "rate_limited": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "pays_ticketed": {
+            "count": 722,
+            "rate": 7.915330673412991
+        },
+        "vus_max": {
+            "value": 250,
+            "min": 100,
+            "max": 250
+        },
+        "iterations": {
+            "rate": 26.21268094200895,
+            "count": 2391
+        },
+        "holds_gave_up": {
+            "count": 271,
+            "rate": 2.970989767998505
+        },
+        "http_req_duration{name:pay}": {
+            "p(99)": 14228.5036702,
+            "max": 15007.524823,
+            "avg": 9112.015988732343,
+            "p(50)": 12142.455872,
+            "p(95)": 13683.459066099997,
+            "thresholds": {
+                "p(95)<5000": true
+            }
+        },
+        "data_received": {
+            "count": 11707681,
+            "rate": 128352.03121029706
+        },
+        "dropped_iterations": {
+            "count": 1858,
+            "rate": 20.36936896288274
+        },
+        "vus": {
+            "min": 0,
+            "max": 250,
+            "value": 1
+        },
+        "http_req_sending": {
+            "p(99)": 0.21255245999999967,
+            "max": 15.947445,
+            "avg": 0.05692937044145896,
+            "p(50)": 0.044746,
+            "p(95)": 0.10478729999999982
+        },
+        "http_req_waiting": {
+            "max": 15007.330252,
+            "avg": 2311.805159068959,
+            "p(50)": 44.325645,
+            "p(95)": 12200.664895399997,
+            "p(99)": 13298.802920999997
+        },
+        "http_req_receiving": {
+            "avg": 0.9214566216250835,
+            "p(50)": 0.1306,
+            "p(95)": 5.3906745999999925,
+            "p(99)": 8.482089479999999,
+            "max": 122.804528
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "avg": 0,
+            "p(50)": 0
+        },
+        "tickets_issued": {
+            "count": 1010,
+            "rate": 11.072692493278561
+        },
+        "no_free_seats": {
+            "count": 1313,
+            "rate": 14.39450024126213
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 7815,
+            "value": 0
+        },
+        "holds_created": {
+            "count": 807,
+            "rate": 8.847190932748315
+        },
+        "http_req_duration{name:hold}": {
+            "avg": 4743.7336418908,
+            "p(50)": 5658.76869,
+            "p(95)": 6640.530706250001,
+            "p(99)": 7098.10712825,
+            "max": 7258.186126,
+            "thresholds": {
+                "p(95)<2000": true
+            }
+        },
+        "http_req_blocked": {
+            "avg": 1.4220629500959623,
+            "p(50)": 0.011428,
+            "p(95)": 0.02944069999999995,
+            "p(99)": 32.846571959999984,
+            "max": 164.406845
+        }
+    },
+    "setup_data": {
+        "saleId": "e1-sale-1796810162",
+        "trips": [
+            {
+                "date": "2027-01-08",
+                "from": "KYIV",
+                "id": 129,
+                "to": "LVIV",
+                "wagons": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ]
+            },
+            {
+                "date": "2027-01-08",
+                "from": "KYIV",
+                "id": 229,
+                "to": "ODESA",
+                "wagons": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ]
+            },
+            {
+                "wagons": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ],
+                "date": "2027-01-08",
+                "from": "KYIV",
+                "id": 329,
+                "to": "KHARKIV"
+            },
+            {
+                "date": "2027-01-08",
+                "from": "LVIV",
+                "id": 429,
+                "to": "KYIV",
+                "wagons": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ]
+            },
+            {
+                "from": "KYIV",
+                "id": 529,
+                "to": "DNIPRO",
+                "wagons": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11,
+                    12,
+                    13,
+                    14,
+                    15
+                ],
+                "date": "2027-01-08"
+            }
+        ]
+    }
+}

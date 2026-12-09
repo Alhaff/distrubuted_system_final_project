@@ -1,0 +1,47 @@
+time="2026-12-09T13:07:21+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    http_req_duration{name:hold}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m1.06s[0m[0K
+[0K
+    server_errors[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m17913[0m   [2;36m147.932955/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m100.00%[0m [2;36m17913 out of 17913[0m[0K
+    checks_failed[2;37m......:[0m [36m0.00%[0m   [2;36m0 out of 17913[0m[0K
+[0K
+    [32m✓ hold 201 or 409[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    hold_req_body_bytes[2;37m............:[0m avg=[36m57.105357[0m  p(50)=[36m57[0m       p(95)=[36m58[0m       p(99)=[36m58[0m       max=[36m58[0m   [0K
+    hold_resp_body_bytes[2;37m...........:[0m avg=[36m206.263393[0m p(50)=[36m206[0m      p(95)=[36m207[0m      p(99)=[36m207[0m      max=[36m207[0m  [0K
+    holds_conflict[2;37m.................:[0m [36m5612[0m   [2;36m46.346215/s[0m[0K
+    holds_created[2;37m..................:[0m [36m12301[0m  [2;36m101.58674/s[0m[0K
+    server_errors[2;37m..................:[0m [36m0[0m      [2;36m0/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m..............:[0m avg=[36m170.03ms[0m   p(50)=[36m111.66ms[0m p(95)=[36m445.78ms[0m p(99)=[36m782.16ms[0m max=[36m1.06s[0m[0K
+      { expected_response:true }[2;37m...:[0m avg=[36m170.14ms[0m   p(50)=[36m111.71ms[0m p(95)=[36m445.82ms[0m p(99)=[36m782.27ms[0m max=[36m1.06s[0m[0K
+      { name:hold }[2;37m................:[0m avg=[36m170.14ms[0m   p(50)=[36m111.71ms[0m p(95)=[36m445.82ms[0m p(99)=[36m782.27ms[0m max=[36m1.06s[0m[0K
+    http_req_failed[2;37m................:[0m [36m0.09%[0m  [2;36m17 out of 17930[0m[0K
+    http_reqs[2;37m......................:[0m [36m17930[0m  [2;36m148.073348/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.............:[0m [36m88[0m     [2;36m0.72674/s[0m[0K
+    iteration_duration[2;37m.............:[0m avg=[36m172.24ms[0m   p(50)=[36m114.01ms[0m p(95)=[36m448.18ms[0m p(99)=[36m788.24ms[0m max=[36m1.06s[0m[0K
+    iterations[2;37m.....................:[0m [36m17913[0m  [2;36m147.932955/s[0m[0K
+    vus[2;37m............................:[0m [36m14[0m     [2;36mmin=0[0m           [2;36mmax=112[0m[0K
+    vus_max[2;37m........................:[0m [36m125[0m    [2;36mmin=50[0m          [2;36mmax=125[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m..................:[0m [36m6.3 MB[0m [2;36m52 kB/s[0m[0K
+    data_sent[2;37m......................:[0m [36m5.8 MB[0m [2;36m48 kB/s[0m[0K
+[0K
+[0K
+[0K

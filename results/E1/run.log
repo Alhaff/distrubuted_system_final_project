@@ -1,0 +1,24 @@
+[2026-12-09 11:07:50] вирівнювання: шард 1 на 100.98.93.120:15433
+[2026-12-09 11:08:43] seed
+[2026-12-09 11:09:46] edge: ADMISSION=on QUEUE_MODE=global
+[2026-12-09 11:10:17] regions DCS=dc-a RATE=15 ADMISSION=on
+[2026-12-09 11:12:57] regions DCS=dc-a,dc-b RATE=15 ADMISSION=on
+[2026-12-09 11:15:35] regions DCS=dc-a,dc-b,dc-c RATE=15 ADMISSION=on
+[2026-12-09 11:18:15] regions DCS=dc-a RATE=30 ADMISSION=on
+[2026-12-09 11:20:55] regions DCS=dc-a,dc-b RATE=30 ADMISSION=on
+[2026-12-09 11:23:39] regions DCS=dc-a,dc-b,dc-c RATE=30 ADMISSION=on
+[2026-12-09 11:26:32] regions DCS=dc-a,dc-b,dc-c RATE=50 ADMISSION=on
+[2026-12-09 11:29:20] regions DCS=dc-a,dc-b,dc-c RATE=80 ADMISSION=on
+[2026-12-09 11:33:15] sale results/E1/sale-on-global/run1 ADMISSION=on RATES=100 50 25 sale_id=e1-sale-1796808795
+[2026-12-09 11:36:27] sale results/E1/sale-on-global/run2 ADMISSION=on RATES=100 50 25 sale_id=e1-sale-1796808987
+[2026-12-09 11:38:35] edge: ADMISSION=on QUEUE_MODE=per-dc
+[2026-12-09 11:39:51] sale results/E1/sale-on-per-dc/run1 ADMISSION=on RATES=100 50 25 sale_id=e1-sale-1796809191
+[2026-12-09 11:43:17] sale results/E1/sale-on-per-dc/run2 ADMISSION=on RATES=100 50 25 sale_id=e1-sale-1796809397
+[2026-12-09 11:45:34] edge: ADMISSION=off QUEUE_MODE=global
+[2026-12-09 11:45:48] regions DCS=dc-a,dc-b,dc-c RATE=50 ADMISSION=off
+[2026-12-09 11:48:36] regions DCS=dc-a,dc-b,dc-c RATE=80 ADMISSION=off
+[2026-12-09 11:52:45] sale results/E1/sale-off-global/run1 ADMISSION=off RATES=100 50 25 sale_id=e1-sale-1796809965
+[2026-12-09 11:56:02] sale results/E1/sale-off-global/run2 ADMISSION=off RATES=100 50 25 sale_id=e1-sale-1796810162
+[2026-12-09 11:58:05] edge: ADMISSION=on QUEUE_MODE=global
+[2026-12-09 11:59:00] готово: results/E1/summary_runs.md
+rc=0

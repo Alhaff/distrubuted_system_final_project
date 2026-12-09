@@ -1,0 +1,13 @@
+date: 2026-12-09T11:59:57+02:00
+git: 74365613693a1c2335bc279c98151ba01e2daf2f 27 змінених файлів
+REPS=3 RATE=15/DC NEW_DC=dc-c NODE=100.104.24.26:35433 WARM_S=60 HOLD_S=60; reset і seed не виконувались
+pg_dist_node: 0=100.104.24.26:35432 primary, 1=100.98.93.120:15433 primary, 2=100.119.205.67:25433 primary
+розміщення:
+100.98.93.120:15433  shards=161  221 MB
+100.119.205.67:25433  shards=161  231 MB
+100.104.24.26:35432  shards=1  9848 kB
+routes: {'dc-a': 1480, 'dc-b': 1520}
+--- tailscale ping
+dc-a pong from dc-a-1 (100.98.93.120) via 74.152.49.197:1029 in 41ms
+dc-b pong from dc-b (100.119.205.67) via 74.148.50.17:41641 in 29ms
+dc-c pong from dc-c (100.104.24.26) via 51.12.48.228:41641 in 42ms

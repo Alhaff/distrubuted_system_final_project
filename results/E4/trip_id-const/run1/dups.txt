@@ -1,0 +1,1 @@
+hold_dups: holds=12283 seats=684 dups=0

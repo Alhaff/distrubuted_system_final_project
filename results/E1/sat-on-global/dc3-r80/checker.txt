@@ -1,0 +1,18 @@
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: SOLD 62868
+  holds: CONFIRMED 42400, CANCELLED 4605
+  orders: EXPIRED 1, TICKETED 42400, PAYMENT_FAILED 4604
+  payments: FAILED 4604, SUCCEEDED 42400
+  tickets: ACTIVE 62868
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 11284 квитків у лозі, рейсів 40, вікно 09:29:30..09:31:47 UTC, у tickets за вікном і id 11284
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

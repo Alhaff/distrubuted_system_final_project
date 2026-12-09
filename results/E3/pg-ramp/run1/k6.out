@@ -1,0 +1,48 @@
+time="2026-12-09T13:09:48+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0061] Insufficient VUs, reached 400 active VUs and cannot initialize more  [33mexecutor[0m=ramping-arrival-rate [33mscenario[0m=hold[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    http_req_duration{name:hold}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m3.37s[0m[0K
+[0K
+    server_errors[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m20050[0m   [2;36m162.885334/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m100.00%[0m [2;36m20050 out of 20050[0m[0K
+    checks_failed[2;37m......:[0m [36m0.00%[0m   [2;36m0 out of 20050[0m[0K
+[0K
+    [32m✓ hold 201 or 409[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    hold_req_body_bytes[2;37m............:[0m avg=[36m57.118454[0m  p(50)=[36m57[0m    p(95)=[36m58[0m    p(99)=[36m58[0m    max=[36m58[0m   [0K
+    hold_resp_body_bytes[2;37m...........:[0m avg=[36m206.269207[0m p(50)=[36m206[0m   p(95)=[36m207[0m   p(99)=[36m207[0m   max=[36m207[0m  [0K
+    holds_conflict[2;37m.................:[0m [36m7294[0m   [2;36m59.256141/s[0m[0K
+    holds_created[2;37m..................:[0m [36m12756[0m  [2;36m103.629193/s[0m[0K
+    server_errors[2;37m..................:[0m [36m0[0m      [2;36m0/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m..............:[0m avg=[36m1.41s[0m      p(50)=[36m1.71s[0m p(95)=[36m2.65s[0m p(99)=[36m3.16s[0m max=[36m3.37s[0m[0K
+      { expected_response:true }[2;37m...:[0m avg=[36m1.41s[0m      p(50)=[36m1.71s[0m p(95)=[36m2.65s[0m p(99)=[36m3.16s[0m max=[36m3.37s[0m[0K
+      { name:hold }[2;37m................:[0m avg=[36m1.41s[0m      p(50)=[36m1.71s[0m p(95)=[36m2.65s[0m p(99)=[36m3.16s[0m max=[36m3.37s[0m[0K
+    http_req_failed[2;37m................:[0m [36m0.08%[0m  [2;36m17 out of 20067[0m[0K
+    http_reqs[2;37m......................:[0m [36m20067[0m  [2;36m163.023441/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.............:[0m [36m15948[0m  [2;36m129.560863/s[0m[0K
+    iteration_duration[2;37m.............:[0m avg=[36m1.41s[0m      p(50)=[36m1.72s[0m p(95)=[36m2.65s[0m p(99)=[36m3.16s[0m max=[36m3.37s[0m[0K
+    iterations[2;37m.....................:[0m [36m20050[0m  [2;36m162.885334/s[0m[0K
+    vus[2;37m............................:[0m [36m49[0m     [2;36mmin=0[0m           [2;36mmax=400[0m[0K
+    vus_max[2;37m........................:[0m [36m400[0m    [2;36mmin=50[0m          [2;36mmax=400[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m..................:[0m [36m6.9 MB[0m [2;36m56 kB/s[0m[0K
+    data_sent[2;37m......................:[0m [36m6.5 MB[0m [2;36m53 kB/s[0m[0K
+[0K
+[0K
+[0K

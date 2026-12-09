@@ -1,0 +1,12 @@
+date: 2026-12-09T13:04:22+02:00
+git: 74365613693a1c2335bc279c98151ba01e2daf2f 29 змінених файлів
+3 VM Azure (dc-a 100.98.93.120; dc-b 100.119.205.67; dc-c 100.104.24.26; ), k6 на клієнті fedora; BASE=http://100.98.93.120:18080
+workers: 100.98.93.120:15433 100.119.205.67:25433 
+100.98.93.120:15433 synchronous_standby_names='*' synchronous_commit=on replicas: dc-b_shard_standby sync
+100.119.205.67:25433 synchronous_standby_names='*' synchronous_commit=on replicas: dc-a_shard_standby sync
+--- tailscale ping
+dc-a pong from dc-a-1 (100.98.93.120) via 74.152.49.197:1029 in 49ms
+dc-b pong from dc-b (100.119.205.67) via 74.148.50.17:41641 in 39ms
+dc-c pong from dc-c (100.104.24.26) via 51.12.48.228:1029 in 44ms
+TRIP=903 HOT_WAGON=1 RATE=150 RAMP_RATE=600 DURATION=2m BACKENDS=pg mongo HOLD_TTL_S=2 ADMISSION=off
+Mongo: writeConcern majority (services/booking_api/app/inventory.py), rs0: 100.98.93.120:17017 PRIMARY 2026-12-09T11:04:33.000Z;100.119.205.67:27017 SECONDARY 2026-12-09T11:04:33.000Z;100.104.24.26:37017 SECONDARY 2026-12-09T11:04:33.000Z;

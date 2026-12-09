@@ -89,3 +89,44 @@ foreign +31..36 мс; при SIGKILL primary втрат 0 і в async (лаг 0 
   (non-strict); strict дав би простій близько 32 с.
 Лишилось: E1, далі за планом (E8?, E2-E4, звіт). Поточний розклад: шард 1 primary dc-b 25434, шард 2 primary
 dc-b 25433, coordinator dc-c, sync on на всіх primary.
+
+## E1 на Azure: пік і масштабування (2026-12-09)
+Зроблено: `experiments/E1.sh all` (scale, sat, sale; режим edge через ssh `make up --no-deps nginx admission`),
+`tools/e1_report.py`, `results/E1/prediction.md` (до прогонів), підсумок `results/E1/summary.md`.
+Як перевірено: checker 0 FAIL у 10 точках regions.js і 5 з 6 прогонів продажу (run1 global не перевірити, див.
+сюрпризи), дублів 0, 5xx 0 (одна точка 0.01 %), CPU k6 до 138 % з 800 %.
+Результати: лінійне масштабування до насичення (87, 175, 264 RPS для 1, 2, 3 DC), стеля близько 63 hold/с і
+84 квитків/с з чергою, 73 і 97 без неї; ADMIT_RATE 100 більший за місткість (близько 70 користувачів/с), тож
+черга не захищає бекенд; per-dc нечесна (queue_wait p95 dc-a 13 с, dc-c 1 с); розпродаж 3420 місць 76-86 с.
+Сюрпризи: checker на склеєному лозі трьох k6 бачить лише останній RUN_START, перевірено повторно склеєним
+логом з одним RUN_START (`checker_fixed.txt`); `admission_queue_length` не довжина черги (усі позиції, старі
+sale_id); VM без навантаження вже близько 100 % CPU з 200 %.
+
+## E8 на Azure: додавання і виведення worker під навантаженням (2026-12-09)
+Зроблено: `experiments/E8.sh` (worker на dc-c роллю shard-primary у проєкті dc-c, join_node.sh, drain_node.sh,
+видалення worker), `tools/e8_windows.py`, прогноз і підсумок у `results/E8/`. 3 повтори.
+Як перевірено: checker 0 FAIL у кожному повторі, routing 1/3 рейсів на dc-c після join і назад після drain.
+Результати: rebalance 152-157 с (101 розміщення, 165 МБ), drain 223-226 с, hold p50 без змін, p99 до 533-733 мс
+під час переносу, 23-35 помилок за перенос (503 hold і pay, обриви queue/join), поза переносом 0.
+Сюрпризи: після видалення worker лишаються записи `pg_dist_cleanup`, наступний перенос тих самих шардів
+безкінечно повторює помилку orphaned shard (повтор 3: 607 с, вручну видалено записи для неіснуючих груп);
+E8.sh тепер їх прибирає.
+
+## E2, E3, E4 на Azure (2026-12-09)
+Зроблено: план був один хост, за рішенням команди перенесено на 3 VM до прогонів (позначено в prediction.md).
+`load/hold.js` (лише hold, лог HOLD для звірки дублів, розміри тіл), `experiments/hold_lib.sh` (ssh `make up
+--no-deps booking-api nginx` з ADMISSION=off HOLD_TTL_S=2, `docker update --cpus`, `docker stats`, n_tup_upd
+шардів з `SET citus.override_table_visibility = off`), `experiments/E2.sh`, `E3.sh`, `E4.sh`,
+`tools/hold_report.py`, `tools/hold_dups.py`. Рейс 903 (129 розпродано в E1).
+Як перевірено: дублів 0 в усіх 19 прогонах (hold_dups за логом k6), 5xx 0-4 на прогін, підсумки в
+`results/E{2,3,4}/summary.md`.
+Результати: E4 trip_id: 100 % UPDATE на один worker (CPU до 102 % з ліміту 100 %), p99 833-1327 мс при 150/с;
+trip_wagon: 52/48 між workers, p99 380 мс, ramp +31 % (не 2x, вузьке місце переїхало в Booking API або клієнт).
+E3: Mongo p99 189 проти PG 782 мс при 150/с, ramp 325 проти 224/с, гарячий вагон 94 % 409 в обох; Mongo робить
+менше роботи (1 документ проти 4 таблиць і sync standby). E2: тіло hold 57 і 206 Б (json) проти 12 і 95 Б (proto),
+повний обмін -10 і -24 %, CPU і пропускна здатність без змін.
+Сюрпризи: `docker update --cpus 0` не знімає ліміт (виправлено на 2); перший запуск E4 на рейсі 129 дав 100 % 409
+(розпродано), перезапущено на 903; таблиці-шарди сховані від pg_stat_user_tables без override_table_visibility.
+Поточний стан VM: edge з ADMISSION=on, HOLD_TTL 600, INVENTORY_KEY trip_id, backend pg; workers --cpus 2; шард 1
+primary dc-a, шард 2 dc-b.
+Лишилось: звіт S14 і демо S15; VM можна вимикати.

@@ -1,0 +1,9 @@
+[2026-12-09 13:20:03] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 
+[2026-12-09 13:20:32] hold.js results/E2/json-const/run1 TRIP=903 WAGON=all RATE=150 DURATION=2m FORMAT=json
+[2026-12-09 13:22:58] hold.js results/E2/json-const/run2 TRIP=903 WAGON=all RATE=150 DURATION=2m FORMAT=json
+[2026-12-09 13:25:24] hold.js results/E2/json-ramp/run1 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1 FORMAT=json
+[2026-12-09 13:27:50] hold.js results/E2/proto-const/run1 TRIP=903 WAGON=all RATE=150 DURATION=2m FORMAT=proto
+[2026-12-09 13:30:15] hold.js results/E2/proto-const/run2 TRIP=903 WAGON=all RATE=150 DURATION=2m FORMAT=proto
+[2026-12-09 13:32:41] hold.js results/E2/proto-ramp/run1 TRIP=903 WAGON=all RATE=600 DURATION=2m RAMP=1 FORMAT=proto
+[2026-12-09 13:35:09] booking-api і nginx: ADMISSION=off HOLD_TTL_S=2 HOLD_TTL_S=600 ADMISSION=on
+[2026-12-09 13:35:34] готово: results/E2/summary_runs.md

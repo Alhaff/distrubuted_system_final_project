@@ -1,0 +1,13 @@
+date: 2026-12-09T11:08:35+02:00
+git: 74365613693a1c2335bc279c98151ba01e2daf2f 14 змінених файлів
+SCALE_RATES=15 30 SAT_RATES=50 80 SALE_RATES=100 50 25 SALE_REPS=2 DURATION=2m SALE_DURATION=90s
+DCS: dc-a dc-b dc-c; k6 на клієнті (fedora, 8 ядер); ADMIT_RATE 100 (edge.yml)
+розклад: шард 1 100.98.93.120:15433; шард 2 100.119.205.67:25433; 
+--- tailscale ping з клієнта
+dc-a 100.98.93.120 pong from dc-a-1 (100.98.93.120) via 74.152.49.197:1029 in 46ms
+dc-b 100.119.205.67 pong from dc-b (100.119.205.67) via 74.148.50.17:1034 in 35ms
+dc-c 100.104.24.26 pong from dc-c (100.104.24.26) via 51.12.48.228:41641 in 46ms
+--- VM
+dc-a cpu=2 7G
+dc-b cpu=2 7G
+dc-c cpu=2 7G

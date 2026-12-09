@@ -1,0 +1,137 @@
+test -d .venv || python3 -m venv .venv
+.venv/bin/pip install -q -r services/booking_api/requirements-dev.txt -r services/admission/requirements-dev.txt \
+  -r services/payment_mock/requirements-dev.txt -r services/hold_expirer/requirements-dev.txt \
+  -r services/search_api/requirements-dev.txt -r services/outbox_relay/requirements-dev.txt \
+  -r services/availability_projector/requirements-dev.txt -r services/router/requirements-dev.txt
+
+[notice] A new release of pip is available: 26.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+mkdir -p results/regions && rm -f results/regions/k6.log && RATE=50 DURATION=2m FORMAT=json ADMISSION=on podman-compose -p client --env-file deploy/hosts/client.env -f deploy/roles/load.yml run --rm k6 run --quiet --summary-export=/results/regions/summary.json --console-output=/results/regions/k6.log -e DCS=dc-a,dc-b,dc-c --out csv=fileName=/results/E1/sat-on-global/dc3-r50/k6.csv,timeFormat=unix_milli /load/regions.js
+time="2026-12-09T11:26:34+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0017] Insufficient VUs, reached 300 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_b[0K
+[33mWARN[0m[0017] Insufficient VUs, reached 300 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_c[0K
+[33mWARN[0m[0018] Insufficient VUs, reached 300 active VUs and cannot initialize more  [33mexecutor[0m=constant-arrival-rate [33mscenario[0m=region_dc_a[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [32m✓[0m [37m'rate>0.99'[0m [37mrate[0m=[36m100.00%[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.82s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.21s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.3s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.81s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m4.86s[0m[0K
+[0K
+    http_req_duration{name:hold,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m10.92s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-a,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m10.43s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m9.65s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-b,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m11.24s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:foreign}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m11.18s[0m[0K
+[0K
+    http_req_duration{name:pay,dc:dc-c,region:local}[0K
+    [32m✓[0m [37m'max>=0'[0m [37mmax[0m=[36m0s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m50730[0m   [2;36m379.662022/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m100.00%[0m [2;36m50730 out of 50730[0m[0K
+    checks_failed[2;37m......:[0m [36m0.00%[0m   [2;36m0 out of 50730[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [32m✓ hold 201 or 409[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [32m✓ pay 200, 402 or 410[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    holds_conflict[2;37m...........................:[0m [36m1620[0m  [2;36m12.124039/s[0m[0K
+    holds_created[2;37m............................:[0m [36m8511[0m  [2;36m63.696106/s[0m[0K
+    holds_gave_up[2;37m............................:[0m [36m132[0m   [2;36m0.987885/s[0m[0K
+    no_free_seats[2;37m............................:[0m [36m63[0m    [2;36m0.47149/s[0m[0K
+    pays_failed[2;37m..............................:[0m [36m858[0m   [2;36m6.42125/s[0m[0K
+    pays_ticketed[2;37m............................:[0m [36m7653[0m  [2;36m57.274856/s[0m[0K
+    queue_wait[2;37m...............................:[0m avg=[36m1.16s[0m  p(50)=[36m1.14s[0m   p(95)=[36m1.26s[0m  p(99)=[36m2.19s[0m  max=[36m3.34s[0m [0K
+    rate_limited[2;37m.............................:[0m [36m0[0m     [2;36m0/s[0m[0K
+    server_errors[2;37m............................:[0m [36m0[0m     [2;36m0/s[0m[0K
+    tickets_issued[2;37m...........................:[0m [36m11240[0m [2;36m84.119872/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m........................:[0m avg=[36m1.83s[0m  p(50)=[36m77.26ms[0m p(95)=[36m8.18s[0m  p(99)=[36m8.97s[0m  max=[36m11.24s[0m[0K
+      { expected_response:true }[2;37m.............:[0m avg=[36m1.83s[0m  p(50)=[36m77.26ms[0m p(95)=[36m8.18s[0m  p(99)=[36m8.97s[0m  max=[36m11.24s[0m[0K
+      { name:hold,dc:dc-a,region:foreign }[2;37m...:[0m avg=[36m3.71s[0m  p(50)=[36m3.78s[0m   p(95)=[36m4.39s[0m  p(99)=[36m4.59s[0m  max=[36m4.82s[0m [0K
+      { name:hold,dc:dc-a,region:local }[2;37m.....:[0m avg=[36m2.99s[0m  p(50)=[36m3.07s[0m   p(95)=[36m3.83s[0m  p(99)=[36m4.05s[0m  max=[36m4.21s[0m [0K
+      { name:hold,dc:dc-b,region:foreign }[2;37m...:[0m avg=[36m2.99s[0m  p(50)=[36m3.1s[0m    p(95)=[36m3.91s[0m  p(99)=[36m4.13s[0m  max=[36m4.3s[0m  [0K
+      { name:hold,dc:dc-b,region:local }[2;37m.....:[0m avg=[36m3.63s[0m  p(50)=[36m3.74s[0m   p(95)=[36m4.33s[0m  p(99)=[36m4.65s[0m  max=[36m4.81s[0m [0K
+      { name:hold,dc:dc-c,region:foreign }[2;37m...:[0m avg=[36m3.39s[0m  p(50)=[36m3.54s[0m   p(95)=[36m4.3s[0m   p(99)=[36m4.66s[0m  max=[36m4.86s[0m [0K
+      { name:hold,dc:dc-c,region:local }[2;37m.....:[0m avg=[36m0s[0m     p(50)=[36m0s[0m      p(95)=[36m0s[0m     p(99)=[36m0s[0m     max=[36m0s[0m    [0K
+      { name:pay,dc:dc-a,region:foreign }[2;37m....:[0m avg=[36m8.02s[0m  p(50)=[36m8.3s[0m    p(95)=[36m9.35s[0m  p(99)=[36m10.46s[0m max=[36m10.92s[0m[0K
+      { name:pay,dc:dc-a,region:local }[2;37m......:[0m avg=[36m6.62s[0m  p(50)=[36m6.76s[0m   p(95)=[36m8.24s[0m  p(99)=[36m9.08s[0m  max=[36m10.43s[0m[0K
+      { name:pay,dc:dc-b,region:foreign }[2;37m....:[0m avg=[36m6.49s[0m  p(50)=[36m6.73s[0m   p(95)=[36m8.33s[0m  p(99)=[36m9.06s[0m  max=[36m9.65s[0m [0K
+      { name:pay,dc:dc-b,region:local }[2;37m......:[0m avg=[36m7.99s[0m  p(50)=[36m8.27s[0m   p(95)=[36m9.4s[0m   p(99)=[36m10.46s[0m max=[36m11.24s[0m[0K
+      { name:pay,dc:dc-c,region:foreign }[2;37m....:[0m avg=[36m7.4s[0m   p(50)=[36m7.66s[0m   p(95)=[36m9.08s[0m  p(99)=[36m10.02s[0m max=[36m11.18s[0m[0K
+      { name:pay,dc:dc-c,region:local }[2;37m......:[0m avg=[36m0s[0m     p(50)=[36m0s[0m      p(95)=[36m0s[0m     p(99)=[36m0s[0m     max=[36m0s[0m    [0K
+    http_req_failed[2;37m..........................:[0m [36m0.00%[0m [2;36m1 out of 53676[0m[0K
+    http_reqs[2;37m................................:[0m [36m53676[0m [2;36m401.70981/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.......................:[0m [36m9295[0m  [2;36m69.563542/s[0m[0K
+    iteration_duration[2;37m.......................:[0m avg=[36m12.35s[0m p(50)=[36m12.49s[0m  p(95)=[36m16.99s[0m p(99)=[36m19.96s[0m max=[36m23.81s[0m[0K
+    iterations[2;37m...............................:[0m [36m8706[0m  [2;36m65.155481/s[0m[0K
+    vus[2;37m......................................:[0m [36m5[0m     [2;36mmin=0[0m          [2;36mmax=900[0m[0K
+    vus_max[2;37m..................................:[0m [36m900[0m   [2;36mmin=300[0m        [2;36mmax=900[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m............................:[0m [36m52 MB[0m [2;36m386 kB/s[0m[0K
+    data_sent[2;37m................................:[0m [36m16 MB[0m [2;36m116 kB/s[0m[0K
+[0K
+[0K
+[0K
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: SOLD 51584
+  holds: CONFIRMED 34719, CANCELLED 3774
+  orders: EXPIRED 1, TICKETED 34719, PAYMENT_FAILED 3773
+  payments: FAILED 3773, SUCCEEDED 34719
+  tickets: ACTIVE 51584
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 11240 квитків у лозі, рейсів 40, вікно 09:26:37..09:28:55 UTC, у tickets за вікном і id 11240
+  [OK  ] квиток з логу k6 відсутній у tickets: 0
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [OK  ] ACTIVE квиток прогону відсутній у лозі k6: 0
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 0

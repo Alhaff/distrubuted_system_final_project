@@ -1,0 +1,11 @@
+k6_start 1796811045107
+routes_before {'dc-a': 1483, 'dc-b': 1517}
+join_start 1796811105434
+join_rc 0
+join_end 1796811271889
+routes_joined {'dc-a': 1000, 'dc-b': 1043, 'dc-c': 957}
+drain_start 1796811332192
+drain_rc 0
+drain_end 1796811556873
+routes_after {'dc-a': 1483, 'dc-b': 1517}
+k6_stop 1796811617141

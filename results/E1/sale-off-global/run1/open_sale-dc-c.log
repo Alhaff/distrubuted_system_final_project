@@ -1,0 +1,68 @@
+time="2026-12-09T11:52:46+02:00" level=warning msg="The input device is not a TTY. The --tty and --interactive flags might not work properly"
+[33mWARN[0m[0016] Insufficient VUs, reached 125 active VUs and cannot initialize more  [33mexecutor[0m=ramping-arrival-rate [33mscenario[0m=open_sale[0K
+[0K
+[0K
+  █ [1mTHRESHOLDS[0m [0K
+[0K
+    checks[0K
+    [32m✓[0m [37m'rate>0.99'[0m [37mrate[0m=[36m100.00%[0m[0K
+[0K
+    http_req_duration{name:hold}[0K
+    [31m✗[0m [37m'p(95)<2000'[0m [37mp(95)[0m=[36m7.26s[0m[0K
+[0K
+    http_req_duration{name:pay}[0K
+    [31m✗[0m [37m'p(95)<5000'[0m [37mp(95)[0m=[36m14.16s[0m[0K
+[0K
+    rate_limited[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+    server_errors[0K
+    [32m✓[0m [37m'count==0'[0m [37mcount[0m=[36m0[0m[0K
+[0K
+[0K
+  █ [1mTOTAL RESULTS[0m [0K
+[0K
+    checks_total[2;37m.......:[0m [36m3970[0m    [2;36m43.629544/s[0m[0K
+    checks_succeeded[2;37m...:[0m [36m100.00%[0m [2;36m3970 out of 3970[0m[0K
+    checks_failed[2;37m......:[0m [36m0.00%[0m   [2;36m0 out of 3970[0m[0K
+[0K
+    [32m✓ search 200[0m[0K
+    [32m✓ seats 200[0m[0K
+    [32m✓ hold 201 or 409[0m[0K
+    [32m✓ hold seats match[0m[0K
+    [32m✓ pay 200, 402 or 410[0m[0K
+    [32m✓ ticketed[0m[0K
+[0K
+    [1mCUSTOM[0m[0K
+    holds_conflict[2;37m.................:[0m [36m708[0m    [2;36m7.780785/s[0m[0K
+    holds_created[2;37m..................:[0m [36m392[0m    [2;36m4.308005/s[0m[0K
+    holds_gave_up[2;37m..................:[0m [36m124[0m    [2;36m1.362736/s[0m[0K
+    no_free_seats[2;37m..................:[0m [36m642[0m    [2;36m7.055458/s[0m[0K
+    pays_failed[2;37m....................:[0m [36m38[0m     [2;36m0.417613/s[0m[0K
+    pays_ticketed[2;37m..................:[0m [36m354[0m    [2;36m3.890393/s[0m[0K
+    rate_limited[2;37m...................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    server_errors[2;37m..................:[0m [36m0[0m      [2;36m0/s[0m[0K
+    tickets_issued[2;37m.................:[0m [36m498[0m    [2;36m5.472925/s[0m[0K
+[0K
+    [1mHTTP[0m[0K
+    http_req_duration[2;37m..............:[0m avg=[36m2.42s[0m p(50)=[36m70.44ms[0m p(95)=[36m12.38s[0m p(99)=[36m13.76s[0m max=[36m15.95s[0m[0K
+      { expected_response:true }[2;37m...:[0m avg=[36m2.42s[0m p(50)=[36m70.44ms[0m p(95)=[36m12.38s[0m p(99)=[36m13.76s[0m max=[36m15.95s[0m[0K
+      { name:hold }[2;37m................:[0m avg=[36m4.91s[0m p(50)=[36m5.89s[0m   p(95)=[36m7.26s[0m  p(99)=[36m7.39s[0m  max=[36m7.84s[0m [0K
+      { name:pay }[2;37m.................:[0m avg=[36m9.52s[0m p(50)=[36m12.34s[0m  p(95)=[36m14.16s[0m p(99)=[36m14.86s[0m max=[36m15.95s[0m[0K
+    http_req_failed[2;37m................:[0m [36m0.00%[0m  [2;36m0 out of 3818[0m[0K
+    http_reqs[2;37m......................:[0m [36m3818[0m   [2;36m41.959093/s[0m[0K
+[0K
+    [1mEXECUTION[0m[0K
+    dropped_iterations[2;37m.............:[0m [36m966[0m    [2;36m10.616156/s[0m[0K
+    iteration_duration[2;37m.............:[0m avg=[36m8.01s[0m p(50)=[36m2.32s[0m   p(95)=[36m21.21s[0m p(99)=[36m30.13s[0m max=[36m33.04s[0m[0K
+    iterations[2;37m.....................:[0m [36m1158[0m   [2;36m12.7262/s[0m[0K
+    vus[2;37m............................:[0m [36m2[0m      [2;36mmin=0[0m         [2;36mmax=125[0m[0K
+    vus_max[2;37m........................:[0m [36m125[0m    [2;36mmin=50[0m        [2;36mmax=125[0m[0K
+[0K
+    [1mNETWORK[0m[0K
+    data_received[2;37m..................:[0m [36m5.7 MB[0m [2;36m63 kB/s[0m[0K
+    data_sent[2;37m......................:[0m [36m864 kB[0m [2;36m9.5 kB/s[0m[0K
+[0K
+[0K
+[0K
+[31mERRO[0m[0091] thresholds on metrics 'http_req_duration{name:hold}, http_req_duration{name:pay}' have been crossed [0K

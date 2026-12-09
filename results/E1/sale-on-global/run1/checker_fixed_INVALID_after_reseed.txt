@@ -1,0 +1,28 @@
+Invariant Checker v1, PG 100.104.24.26:35432, усі рейси
+  місця: HELD 371, SOLD 2828
+  holds: CONFIRMED 1974, CANCELLED 232, ACTIVE 282
+  orders: PAYMENT_PENDING 156, CREATED 126, TICKETED 1974, PAYMENT_FAILED 232
+  payments: PENDING 156, FAILED 232, SUCCEEDED 1974
+  tickets: ACTIVE 2828
+  [OK  ] місце з двома і більше ACTIVE квитками: 0
+  [OK  ] SOLD або ACTIVE квитків більше за місткість рейсу: 0
+  [OK  ] SOLD-місце без ACTIVE квитка: 0
+  [OK  ] ACTIVE квиток на місце, яке не SOLD: 0
+  [OK  ] SUCCEEDED-платіж без квитка і не REFUNDED: 0
+  [OK  ] HELD-місце без ACTIVE hold, що його містить: 0
+Звірка з логом k6: 3415 квитків у лозі, рейсів 5, вікно 09:33:15..09:37:44 UTC, у tickets за вікном і id 2828
+  [FAIL] квиток з логу k6 відсутній у tickets: 3415
+         ('3855e381-4146-4e94-8312-ec8883ab7c14', (429, '548550d8-698c-4184-9156-2bc1b3885a93'))
+         ('108ece02-5a80-4fa4-b9d7-ad95fc7fc4fa', (329, '28300d75-d137-4f15-9513-afa513326153'))
+         ('3ea22198-72a1-46f9-a1ae-0c892d620a91', (529, '9974e6fe-2f8c-4e73-a40b-80e975ab680b'))
+         ('4cd970cc-54bf-415a-80f1-156d943d6051', (229, '6cd96130-84ba-47e3-a7cc-22e5ca0a5ff6'))
+         ('4b362084-53d0-4130-bcc7-0bf13e56ce1e', (229, '6cd96130-84ba-47e3-a7cc-22e5ca0a5ff6'))
+  [OK  ] квиток з логу k6 не ACTIVE: 0
+  [FAIL] ACTIVE квиток прогону відсутній у лозі k6: 2828
+         {'trip_id': 229, 'ticket_id': UUID('2682c7d2-f47e-4cdf-8d35-f646e33524d6'), 'order_id': UUID('64bae939-44ba-4648-ac6b-3fb0e60ae408'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 36, 32, 665056, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('a89aa8f6-1a31-41bc-b6e5-5b50dff1f5a9'), 'order_id': UUID('24d844b0-f094-4b26-83aa-a2ca410ff3be'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 36, 32, 720581, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('dcaa2726-c273-4921-b833-8296a46b6608'), 'order_id': UUID('9c02318d-6ef6-4abb-9128-ac3ddd37cdc3'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 36, 33, 456013, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('4af84b1a-5789-44a2-b1f4-138df762f967'), 'order_id': UUID('9c02318d-6ef6-4abb-9128-ac3ddd37cdc3'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 36, 33, 456013, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+         {'trip_id': 229, 'ticket_id': UUID('59c920f0-74fe-42dd-8ece-92fc308b29bc'), 'order_id': UUID('95400c58-cff0-435d-bef6-e844271d44c3'), 'status': 'ACTIVE', 'created_at': datetime.datetime(2026, 12, 9, 9, 36, 33, 799898, tzinfo=zoneinfo.ZoneInfo(key='Etc/UTC'))}
+  [INFO] оплат без відповіді в k6: 0 PAY_UNKNOWN, 0 перервано кінцем тесту; квитків з них у tickets: 0 (невідомий результат для клієнта, не розбіжність)
+Порушень: 6243
